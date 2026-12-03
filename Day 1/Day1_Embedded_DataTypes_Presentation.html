@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 1: C Compilation, Syntax &amp; Data Types (C17)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12.5px, 1.1vw, 14.5px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    .codeblock-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+    .svg-bar { transform-box: fill-box; transform-origin: left center; animation: barGrow 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .mem-bar { transition: width 0.25s ease; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">C17 • 90-MIN CLASS</span>
+          <h1>C Programming: Compilation, Syntax &amp; Data Types</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Today's 90-Minute C17 & Data Types Roadmap",
+        notes: "Welcome the class! Set the agenda clearly: in Part 1 we cover how C compiles and its core syntax rules, and then we spend the rest of the session mastering Data Types in C17—memory sizes, primitive types, signed vs unsigned, exact-width <stdint.h> types, memory optimization, overflow, and casting.",
+        question: "\"Why do you think C asks you to declare the exact type of every variable before using it?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>1. Day 1 Roadmap: Compilation, Syntax &amp; Data Types</h2>
+              <span class="badge">90-Min • C17 Standard</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box">
+                <strong style="color:var(--c1);">Part 1: How C Builds &amp; Runs (18 mins)</strong>
+                <ul class="small muted">
+                  <li>Compiled vs. Interpreted vs. Hybrid languages</li>
+                  <li>The 4-stage C Build Pipeline (Preprocess → Link)</li>
+                  <li>Essential C syntax: comments, keywords, escape sequences</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong style="color:var(--primary);">Part 2: Memory, Primitives &amp; Ranges (24 mins)</strong>
+                <ul class="small muted">
+                  <li>Bits, bytes, <code>char</code>, <code>int</code>, <code>float</code>, <code>double</code>, <code>void</code></li>
+                  <li>How <code>signed</code> vs. <code>unsigned</code> works (8-bit visual)</li>
+                  <li>Modifiers &amp; exact ranges (<code>short</code>, <code>long</code>, <code>long long</code>)</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box highlight">
+                <strong style="color:var(--c2);">Part 3: Fixed-Width Types &amp; Memory Optimization (34 mins)</strong>
+                <ul class="small muted">
+                  <li><code>&lt;stdint.h&gt;</code> &amp; <code>&lt;stdbool.h&gt;</code> + Memory Calculator</li>
+                  <li>Balancing memory savings vs. required value range</li>
+                  <li>Overflow, wrap-around, casting &amp; <code>&lt;limits.h&gt;</code> examples</li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box">
+                <strong style="color:var(--c4);">Part 4: Live Code, Lab &amp; Homework (14 mins)</strong>
+                <ul class="small muted">
+                  <li>Walkthrough of <code>data_types_demo.c</code> with <code>sizeof()</code></li>
+                  <li>In-class mini-lab on sizes, overflow &amp; casting</li>
+                  <li>Exit quiz &amp; Day 1 homework</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Compiled?",
+        time: "04–10 min",
+        subtitle: "Compiled vs. Interpreted vs. Hybrid Languages",
+        notes: "Give a crystal-clear answer: C is an ahead-of-time COMPILED language. Use the book-translation analogy: compiling translates a book once and prints it (runs directly on the CPU with minimal overhead); interpreting hires a live translator sentence-by-sentence. That speed and tiny footprint is why C works everywhere from desktop tools to embedded systems.",
+        question: "\"If I send my compiled macOS binary file to a friend on Windows, will it run? Why or why not?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>2. Is C Compiled or Interpreted?</h2>
+              <span class="badge" style="font-size:13px;">Answer: Ahead-of-Time COMPILED</span>
+            </div>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Compiled (C, C++, Rust, Go)</strong>
+                <div class="codeblock-inline" style="margin:8px 0;">Source (.c) → Compiler → Machine Code → CPU</div>
+                <ul class="xs muted">
+                  <li>Translated <b>once</b> before running</li>
+                  <li>Fastest execution directly on CPU</li>
+                  <li>Errors caught early (compile-time)</li>
+                  <li>Small footprint, ideal for systems &amp; embedded</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box">
+                <strong style="color:var(--c2);">Interpreted (Python, Ruby)</strong>
+                <div class="codeblock-inline" style="margin:8px 0;">Source (.py) → Interpreter ⇄ CPU (Live)</div>
+                <ul class="xs muted">
+                  <li>Executed instruction-by-instruction</li>
+                  <li>Slower raw CPU execution</li>
+                  <li>Needs interpreter installed to run</li>
+                  <li>Many bugs only appear at run-time</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box">
+                <strong style="color:var(--c4);">Hybrid / JIT (Java, C#)</strong>
+                <div class="codeblock-inline" style="margin:8px 0;">Source → Bytecode → JVM / CLR → CPU</div>
+                <ul class="xs muted">
+                  <li>Compiled to intermediate bytecode</li>
+                  <li>Virtual machine + JIT runs it</li>
+                  <li>Cross-platform bytecode</li>
+                  <li>Middle ground in speed &amp; memory</li>
+                </ul>
+              </div>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Book Analogy:</b> Compiling translates a book once and prints it; interpreting hires a live translator every time you read a page.
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Pipeline",
+        time: "10–16 min",
+        subtitle: "Inside the 4-Stage C Build Pipeline",
+        notes: "Show that typing `gcc app.c -o app` triggers four stages behind the scenes! If you have a terminal open, you can demo `gcc -E`, `gcc -S`, and `gcc -c` so students see `.i`, `.s`, and `.o` files.",
+        question: "\"Where does the actual code for `printf()` live? We never wrote it inside our `.c` file!\"",
+        beats: 5,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>3. The 4 Stages of Compiling a C Program</h2>
+            <div class="grid-4">
+              <div class="${b(step,1)} box">
+                <div class="xs" style="color:var(--c1);font-weight:700;">1. PREPROCESSOR</div>
+                <strong><code>.c</code> → <code>.i</code></strong>
+                <p class="xs muted">Handles lines starting with <code>#</code> (<code>#include</code>, <code>#define</code>), strips comments, outputs expanded C code.</p>
+                <code class="xs">gcc -E app.c</code>
+              </div>
+              <div class="${b(step,2)} box">
+                <div class="xs" style="color:var(--c2);font-weight:700;">2. COMPILER</div>
+                <strong><code>.i</code> → <code>.s</code></strong>
+                <p class="xs muted">Checks grammar (syntax) &amp; data types. Optimizes logic and translates C into CPU Assembly.</p>
+                <code class="xs">gcc -S app.c</code>
+              </div>
+              <div class="${b(step,3)} box">
+                <div class="xs" style="color:var(--c3);font-weight:700;">3. ASSEMBLER</div>
+                <strong><code>.s</code> → <code>.o</code></strong>
+                <p class="xs muted">Translates Assembly instructions into binary machine object code (<code>.o</code>), still missing library calls.</p>
+                <code class="xs">gcc -c app.c</code>
+              </div>
+              <div class="${b(step,4)} box highlight">
+                <div class="xs" style="color:var(--primary);font-weight:700;">4. LINKER</div>
+                <strong><code>.o</code> + <code>libc</code> → Executable</strong>
+                <p class="xs muted">Connects your object file with standard library functions (like <code>printf</code>) to produce the final runnable binary!</p>
+                <code class="xs">gcc app.c -o app</code>
+              </div>
+            </div>
+            <div class="${b(step,5)} box small">
+              <b>Why Split Compilation &amp; Linking?</b> In large projects with hundreds of <code>.c</code> files, editing 1 file only recompiles that 1 <code>.o</code> file before re-linking—saving huge build time!
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Syntax",
+        time: "16–22 min",
+        subtitle: "Essential C Syntax: Comments, Keywords, Identifiers & Escape Sequences",
+        notes: "Give students the quick grammar rules before diving into Data Types: C17 supports `//` and `/* ... */` comments, C is case-sensitive (`count` != `Count`), keywords are reserved (`int`, `const`, `volatile`, `sizeof`), and `{ }` + `;` define blocks and statement endings.",
+        question: "\"In Python, indentation controls code blocks. What controls code blocks in C?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>4. Essential C Building Blocks (Syntax Rules)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box small">
+                <strong>Comments (For Humans Only)</strong>
+                <pre class="codeblock" style="margin-top:8px;">// Single-line comment (C99 / C17)
+/* Multi-line
+   comment (All C standards) */</pre>
+                <p class="muted xs" style="margin-top:6px;">Stripped out during preprocessing—zero effect on executable size or speed.</p>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong>Identifiers &amp; Case-Sensitivity</strong>
+                <pre class="codeblock" style="margin-top:8px;">int max_speed = 100; // letters, digits, _
+int Max_Speed = 100; // DIFFERENT variable!
+// int 2fast = 50;   // INVALID: starts with digit</pre>
+                <p class="muted xs" style="margin-top:6px;">Braces <code>{ }</code> and semicolons <code>;</code> define structure, not spaces or tabs.</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong>Reserved Keywords (Cannot Reuse as Names)</strong>
+                <p class="muted">Includes type &amp; control keywords: <code>char</code>, <code>int</code>, <code>float</code>, <code>double</code>, <code>void</code>, <code>signed</code>, <code>unsigned</code>, <code>short</code>, <code>long</code>, <code>sizeof</code>, <code>if</code>, <code>while</code>, <code>return</code>.</p>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong>Escape Sequences Inside Strings</strong>
+                <p class="muted"><code>\\n</code> Newline &nbsp;|&nbsp; <code>\\t</code> Tab &nbsp;|&nbsp; <code>\\r</code> Carriage return &nbsp;|&nbsp; <code>\\"</code> Print quote &nbsp;|&nbsp; <code>\\\\</code> Print backslash.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Why Types?",
+        time: "22–28m",
+        subtitle: "Bits, Bytes & Why C Needs Explicit Data Types",
+        notes: "Transition into Data Types! Draw a row of 8 boxes on the whiteboard = 1 Byte. Explain that memory is just a huge street of numbered byte boxes holding 0s and 1s. A data type tells the C compiler TWO critical things: (1) how many bytes to reserve, and (2) how to decode those 0s and 1s. Picking the right size keeps programs fast, accurate, and memory-efficient (essential when targeting smaller devices later!).",
+        question: "\"The exact same 8 bits `01000001` sit in memory. How does C know whether to treat them as the number 65 or the letter `'A'`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>5. Bits, Bytes &amp; Why Data Types Exist</h2>
+              <span class="badge">Static &amp; Strongly Typed</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong>What a Data Type Tells the Compiler</strong>
+                <ul class="small muted">
+                  <li><b>1. Storage Size:</b> How many bytes of memory to reserve (1, 2, 4, or 8 bytes).</li>
+                  <li><b>2. Interpretation:</b> How to read the 0s and 1s (signed integer, unsigned integer, character, or decimal float).</li>
+                  <li><b>3. Valid Operations:</b> Which math/logic instructions the CPU should emit.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box">
+                <strong>Bits &amp; Bytes Refresher</strong>
+                <svg viewBox="0 0 320 110" style="width:100%;height:auto;margin-top:6px;">
+                  ${[0,1,2,3,4,5,6,7].map(i => `
+                    <rect x="${12 + i*37}" y="18" width="32" height="32" rx="5" fill="none" stroke="var(--primary)" stroke-width="1.8"/>
+                    <text x="${28 + i*37}" y="39" text-anchor="middle" fill="var(--fg)" font-size="12" font-family="monospace">${i%2===0?'1':'0'}</text>
+                  `).join("")}
+                  <text x="160" y="72" text-anchor="middle" fill="var(--fg)" font-size="13" font-weight="bold">8 Bits = 1 Byte → 2⁸ = 256 possible values</text>
+                  <text x="160" y="94" text-anchor="middle" fill="var(--muted)" font-size="12">16 Bits (2 Bytes) = 65,536  |  32 Bits (4 Bytes) = 4.29 Billion</text>
+                </svg>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small"><b>Efficiency Matters:</b> Using a 1-byte type instead of an 8-byte type for small values uses <b>8× less memory</b> and keeps caches &amp; hardware buffers lean.</div>
+              <div class="${b(step,4)} box small"><b>Check Size Anytime:</b> C gives you the compile-time operator <code>sizeof(type)</code> to check exact byte size on any machine.</div>
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Primitives",
+        time: "28–34m",
+        subtitle: "Primary Data Types in C (char, int, float, double, void)",
+        notes: "Walk through all 5 fundamental built-in types in C. Highlight two important C facts: (1) `char` is actually a 1-byte integer holding an ASCII code (`'A'` == `65`), and (2) `int` size is architecture-dependent (2 bytes on some 16-bit targets, 4 bytes on modern 32/64-bit systems). Also show why floating-point (`float` vs `double`) has precision limits and why `3.14f` avoids promoting to `double`.",
+        question: "\"If `char` is 1 byte, why does both `char c = 'A';` and `char c = 65;` work in C?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>6. Primary (Primitive) Data Types &amp; Ranges</h2>
+            <div class="${b(step,1)} box" style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Type</th><th>Typical Size</th><th>Approximate Range</th><th>Format</th><th>Key Detail</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>char</code></td><td>1 byte (8 bits)</td><td><code>-128 to +127</code> or <code>0 to 255</code></td><td><code>%c</code> / <code>%d</code></td><td>Stores ASCII code (<code>'A' = 65</code>)</td></tr>
+                  <tr><td><code>int</code></td><td>4 bytes (2B on 16-bit)</td><td><code>-2,147,483,648 to +2,147,483,647</code></td><td><code>%d</code></td><td>Whole numbers; size depends on target</td></tr>
+                  <tr><td><code>float</code></td><td>4 bytes</td><td><code>±3.4 × 10³⁸</code> (~6–7 decimal digits)</td><td><code>%f</code></td><td>Use trailing <code>f</code> (e.g. <code>3.14f</code>)</td></tr>
+                  <tr><td><code>double</code></td><td>8 bytes</td><td><code>±1.7 × 10³⁰⁸</code> (~15 decimal digits)</td><td><code>%lf</code> / <code>%f</code></td><td>Default for literals like <code>3.14</code></td></tr>
+                  <tr><td><code>void</code></td><td>—</td><td>No value</td><td>—</td><td>Empty function return / generic pointer</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <pre class="${b(step,2)} codeblock xs">#include &lt;stdio.h&gt;
+int main(void) {
+    char   grade = 'A';       // ASCII 65
+    int    score = -42;       // whole number
+    float  avg   = 87.5f;     // single precision
+    double pi    = 3.1415926; // double precision
+    printf("%c %d %.1f %.4lf\\n", grade, score, avg, pi);
+    return 0;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,3)} box small"><b>Under the Hood of <code>char</code>:</b> <code>'A'</code> is stored in memory as binary <code>01000001</code> (65 decimal), so <code>char</code> can hold letters or small numbers.</div>
+                <div class="${b(step,4)} box small"><b>Exactness Note:</b> Binary floats approximate decimals (<code>0.1 + 0.2</code> isn't exact)—use integers when exact counting is required!</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Signed/Unsigned",
+        time: "34–40m",
+        subtitle: "How signed vs. unsigned Works (8-Bit Visual)",
+        notes: "Walk through this 8-bit (1 byte) visual diagram step-by-step! In a signed 8-bit integer, the leftmost bit (MSB) is the Sign Bit (0 = non-negative, 1 = negative in two's complement), leaving 7 bits for value: max is 2^7 - 1 = 127, min is -2^7 = -128. In an unsigned 8-bit integer, there is NO sign bit—all 8 bits (128, 64, 32, 16, 8, 4, 2, 1) contribute to the value, giving 0 to 255!",
+        question: "\"Why is the minimum 8-bit signed value `-128` while the maximum positive value is `+127`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>7. How <code>signed</code> vs. <code>unsigned</code> Works (8-Bit = 1 Byte)</h2>
+            <div class="grid-2" style="align-items:stretch;">
+              <div class="${b(step,1)} box" style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="color:var(--c3);">1. Signed — 1 bit for Sign (MSB)</strong>
+                  <code>-128 to +127</code>
+                </div>
+                <svg viewBox="0 0 360 120" style="width:100%;height:auto;">
+                  <text x="27" y="16" text-anchor="middle" fill="var(--c3)" font-size="12" font-weight="bold">MSB</text>
+                  <rect x="8" y="24" width="38" height="38" rx="7" fill="color-mix(in srgb, var(--c3) 14%, transparent)" stroke="var(--c3)" stroke-width="2"/>
+                  <text x="27" y="49" text-anchor="middle" fill="var(--fg)" font-size="17" font-weight="bold" font-family="monospace">0</text>
+                  <text x="27" y="79" text-anchor="middle" fill="var(--c3)" font-size="11" font-weight="bold">Sign</text>
+
+                  ${[0,1,2,3,4,5,6].map(i => `
+                    <rect x="${54 + i*43}" y="24" width="38" height="38" rx="7" fill="color-mix(in srgb, var(--primary) 12%, transparent)" stroke="var(--primary)" stroke-width="1.8"/>
+                    <text x="${73 + i*43}" y="49" text-anchor="middle" fill="var(--fg)" font-size="17" font-weight="bold" font-family="monospace">1</text>
+                  `).join("")}
+                  <path d="M54 70 L54 75 L351 75 L351 70" fill="none" stroke="var(--primary)" stroke-width="1.6"/>
+                  <text x="202" y="92" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="bold">Remaining 7 bits → Value = 2⁷ - 1 = 127</text>
+                  <text x="180" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">MSB = 0 → Non-negative (+/0)  |  MSB = 1 → Negative (min -2⁷ = -128)</text>
+                </svg>
+              </div>
+
+              <div class="${b(step,2)} box highlight" style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="color:var(--primary);">2. Unsigned — All 8 bits for Value</strong>
+                  <code>0 to 255</code>
+                </div>
+                <svg viewBox="0 0 360 120" style="width:100%;height:auto;">
+                  ${[128,64,32,16,8,4,2,1].map((w,i) => `
+                    <text x="${27 + i*43}" y="16" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="bold">${w}</text>
+                    <rect x="${8 + i*43}" y="24" width="38" height="38" rx="7" fill="color-mix(in srgb, var(--primary) 12%, transparent)" stroke="var(--primary)" stroke-width="1.8"/>
+                    <text x="${27 + i*43}" y="49" text-anchor="middle" fill="var(--fg)" font-size="17" font-weight="bold" font-family="monospace">1</text>
+                  `).join("")}
+                  <path d="M8 70 L8 75 L351 75 L351 70" fill="none" stroke="var(--primary)" stroke-width="1.6"/>
+                  <text x="180" y="92" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="bold">All 8 bits → 128+64+32+16+8+4+2+1 = 255</text>
+                  <text x="180" y="112" text-anchor="middle" fill="var(--muted)" font-size="11">No sign bit! Every bit adds positive weight → Max = 2⁸ - 1 = 255</text>
+                </svg>
+              </div>
+            </div>
+            <div class="${b(step,3)} box small">
+              <b>General Formula for <i>n</i> bits:</b> &nbsp; <b>Signed</b> = <code>-2ⁿ⁻¹ to 2ⁿ⁻¹ - 1</code> &nbsp;|&nbsp; <b>Unsigned</b> = <code>0 to 2ⁿ - 1</code> (same 2ⁿ total patterns, shifted to start at 0!).
+            </div>
+          </div>`
+      },
+      {
+        short: "8. Modifiers",
+        time: "40–46m",
+        subtitle: "Type Modifiers: signed, unsigned, short, long",
+        notes: "Now connect that 8-bit visual to C's type modifiers! Walk through the full range table for 1, 2, 4, and 8-byte integer types and the code example.",
+        question: "\"If 8 bits can represent 256 patterns, why is `signed char` capped at `+127` while `unsigned char` goes up to `255`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>8. Modifiers &amp; Ranges: <code>signed</code>, <code>unsigned</code>, <code>short</code>, <code>long</code></h2>
+            <div class="${b(step,1)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Modifier + Type</th><th>Typical Size</th><th>Range</th><th>Format</th></tr></thead>
+                <tbody>
+                  <tr><td><code>signed char</code> / <code>unsigned char</code></td><td>1 byte</td><td><code>-128 to 127</code> &nbsp;/&nbsp; <code>0 to 255</code></td><td><code>%hhd</code> / <code>%hhu</code></td></tr>
+                  <tr><td><code>short</code> / <code>unsigned short</code></td><td>2 bytes</td><td><code>-32,768 to 32,767</code> &nbsp;/&nbsp; <code>0 to 65,535</code></td><td><code>%hd</code> / <code>%hu</code></td></tr>
+                  <tr><td><code>int</code> / <code>unsigned int</code></td><td>4 bytes</td><td><code>-2.14B to +2.14B</code> &nbsp;/&nbsp; <code>0 to 4,294,967,295</code></td><td><code>%d</code> / <code>%u</code></td></tr>
+                  <tr><td><code>long long</code> / <code>unsigned long long</code></td><td>8 bytes</td><td><code>±9.22 × 10¹⁸</code> &nbsp;/&nbsp; <code>0 to 1.84 × 10¹⁹</code></td><td><code>%lld</code> / <code>%llu</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <pre class="${b(step,2)} codeblock xs">signed char   temp  = -15;         // negative allowed
+unsigned char level = 250;         // 0..255 only
+unsigned short port = 65535;       // 0..65,535
+long long     big   = 9000000000LL;
+printf("%d %u %hu %lld\\n", temp, level, port, big);</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,3)} box small"><b>Why <code>unsigned</code> Doubles Max Range:</b> <code>signed</code> reserves 1 bit (MSB) for <code>+/-</code>; <code>unsigned</code> uses all bits for positive values.</div>
+                <div class="${b(step,4)} box small"><b>Portability Gotcha:</b> Plain <code>char</code> (without <code>signed</code>/<code>unsigned</code>) may be signed on one platform and unsigned on another—be explicit for math!</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. stdint.h",
+        time: "46–52m",
+        subtitle: "Fixed-Width Types (<stdint.h> & <stdbool.h> in C17)",
+        notes: "Highlight why `<stdint.h>` is one of the best habits in modern C (and essential for systems, file formats, networking, and embedded code): plain `int` can be 2 bytes on one system and 4 bytes on another, and `long` can be 4 bytes on Windows 64-bit vs 8 bytes on Linux/macOS 64-bit! `<stdint.h>` guarantees exact bit widths everywhere.",
+        question: "\"Which `<stdint.h>` type should you pick for: (a) values 0–255, (b) values 0–4095, and (c) temperatures from -40 to +125?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>9. Exact-Width Types: <code>&lt;stdint.h&gt;</code> &amp; <code>&lt;stdbool.h&gt;</code></h2>
+              <code>#include &lt;stdint.h&gt;</code>
+            </div>
+            <div class="${b(step,1)} box small">
+              <b>Why plain <code>int</code> / <code>long</code> can surprise you:</b> The C standard only sets <i>minimum</i> sizes—<code>int</code> can be 2 or 4 bytes, and <code>long</code> is 4 bytes on 64-bit Windows vs. 8 bytes on 64-bit macOS/Linux!
+            </div>
+            <div class="${b(step,2)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Fixed-Width Type</th><th>Exact Size</th><th>Exact Range</th><th>Common Uses</th></tr></thead>
+                <tbody>
+                  <tr><td><code>uint8_t</code> / <code>int8_t</code></td><td>1 byte (8 bits)</td><td><code>0..255</code> / <code>-128..127</code></td><td>Raw bytes, ASCII, small counters, RGB channels</td></tr>
+                  <tr><td><code>uint16_t</code> / <code>int16_t</code></td><td>2 bytes (16 bits)</td><td><code>0..65,535</code> / <code>-32,768..32,767</code></td><td>Port numbers, 10/12-bit sensor readings, scores</td></tr>
+                  <tr><td><code>uint32_t</code> / <code>int32_t</code></td><td>4 bytes (32 bits)</td><td><code>0..4.29B</code> / <code>-2.14B..2.14B</code></td><td>Bitmasks, timestamps, IPv4 addresses, registers</td></tr>
+                  <tr><td><code>bool</code> (<code>&lt;stdbool.h&gt;</code>)</td><td>1 byte</td><td><code>true</code> (1) / <code>false</code> (0)</td><td>Status flags, active/inactive conditions</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <pre class="${b(step,3)} codeblock xs">#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+uint8_t  byte_val = 200;
+int16_t  delta    = -450;
+uint32_t mask     = 0xFF00FF00U;
+bool     ready    = true;</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,3)} box small"><b>Self-Documenting Code:</b> Writing <code>uint16_t count;</code> tells anyone reading your code the exact bit width and sign—on any architecture.</div>
+                <div class="${b(step,4)} box small"><b>C17 Standard Ready:</b> Both <code>&lt;stdint.h&gt;</code> and <code>&lt;stdbool.h&gt;</code> are built into C17 (<code>gcc -std=c17</code>)—widely used in systems &amp; embedded C!</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Memory Opt",
+        time: "52–60m",
+        subtitle: "Why Fixed-Width Data Types Matter: Memory Optimization in Embedded C",
+        notes: "Explain clearly: (1) An array allocates memory for EVERY element, so element size multiplies across the whole array. (2) Picking uint8_t (1 byte) vs a typical 32-bit int (4 bytes) cuts RAM usage from 4,000 bytes to 1,000 bytes—saving 3,000 bytes (75%)! (3) Embedded microcontrollers have strict RAM limits, and fixed-width types give exact, predictable sizes across hardware. Note: smaller types save RAM, though arithmetic speed still depends on the CPU's native word size.",
+        question: "1) How much memory will 500 uint16_t elements consume?  2) How much memory can we save by replacing 1,000 32-bit ints with 8-bit ints?",
+        beats: 3,
+        render: (step) => {
+          const n = calcElements;
+          const b8 = n, b16 = n * 2, b32 = n * 4, b64 = n * 8;
+          const saved = b32 - b8;
+          const maxScale = Math.max(16000, b64);
+          const pct = (v) => Math.max(1.5, (v / maxScale) * 100).toFixed(2);
+          return `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>10. Why Fixed-Width Data Types Matter: Memory Optimization</h2>
+              <span class="badge">75% Less Memory</span>
+            </div>
+
+            <div class="grid-2" style="align-items:stretch;">
+              <div class="${b(step,1)} box" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                  <strong>1. Visual Memory Comparison (1,000 Elements)</strong>
+                  <span class="xs muted"><code>int</code> (4B) vs. <code>uint8_t</code> (1B)</span>
+                </div>
+                <svg viewBox="0 0 460 198" style="width:100%;height:auto;">
+                  <text x="6" y="16" fill="var(--c3)" font-size="11" font-weight="bold">int brightness[1000]; → 4 bytes / element = 4,000 bytes</text>
+                  ${[0,1,2].map(idx => {
+                    const gx = 6 + idx * 110;
+                    return [0,1,2,3].map(c => `<rect x="${gx + c*24}" y="22" width="22" height="22" rx="3" fill="color-mix(in srgb, var(--c3) 18%, transparent)" stroke="var(--c3)" stroke-width="1.3"/>`).join("")
+                      + `<text x="${gx + 46}" y="37" text-anchor="middle" fill="var(--fg)" font-size="10" font-family="monospace">[${idx}]</text>`;
+                  }).join("")}
+                  <text x="346" y="37" fill="var(--muted)" font-size="13" font-weight="bold">...</text>
+                  ${[0,1,2,3].map(c => `<rect x="${364 + c*22}" y="22" width="20" height="22" rx="3" fill="color-mix(in srgb, var(--c3) 18%, transparent)" stroke="var(--c3)" stroke-width="1.3"/>`).join("")}
+                  <text x="408" y="55" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="monospace">[999]</text>
+
+                  <text x="6" y="76" fill="var(--primary)" font-size="11" font-weight="bold">uint8_t brightness[1000]; → 1 byte / element = 1,000 bytes</text>
+                  ${[0,1,2].map(idx => {
+                    const gx = 6 + idx * 36;
+                    return `<rect x="${gx}" y="82" width="26" height="22" rx="3" fill="color-mix(in srgb, var(--primary) 20%, transparent)" stroke="var(--primary)" stroke-width="1.5"/>`
+                      + `<text x="${gx + 13}" y="97" text-anchor="middle" fill="var(--fg)" font-size="10" font-family="monospace">[${idx}]</text>`;
+                  }).join("")}
+                  <text x="122" y="97" fill="var(--muted)" font-size="13" font-weight="bold">...</text>
+                  <rect x="142" y="82" width="34" height="22" rx="3" fill="color-mix(in srgb, var(--primary) 20%, transparent)" stroke="var(--primary)" stroke-width="1.5"/>
+                  <text x="159" y="97" text-anchor="middle" fill="var(--fg)" font-size="10" font-family="monospace">[999]</text>
+
+                  <text x="6" y="128" fill="var(--fg)" font-size="11" font-weight="bold">Memory Bar Comparison:</text>
+                  <rect x="6" y="136" width="360" height="18" rx="4" fill="var(--c3)" class="svg-bar"/>
+                  <text x="372" y="149" fill="var(--fg)" font-size="11" font-weight="bold">4,000 B</text>
+
+                  <rect x="6" y="162" width="90" height="18" rx="4" fill="var(--primary)" class="svg-bar"/>
+                  <rect x="98" y="162" width="268" height="18" rx="4" fill="color-mix(in srgb, var(--ok) 18%, transparent)" stroke="var(--ok)" stroke-dasharray="4 3" stroke-width="1.4" class="svg-bar"/>
+                  <text x="232" y="175" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="bold">3,000 B Saved (75%)</text>
+                  <text x="372" y="175" fill="var(--fg)" font-size="11" font-weight="bold">1,000 B</text>
+                </svg>
+              </div>
+
+              <div class="${b(step,2)} box highlight" style="display:flex;flex-direction:column;gap:8px;">
+                <strong>2. Memory Calculation Formula</strong>
+                <div class="codeblock-inline" style="text-align:center;font-weight:700;font-size:13px;">
+                  Total Memory = Number of Elements × Size of Each Element
+                </div>
+                <ul class="small muted" style="margin-top:2px;">
+                  <li><code>int</code>: 1000 × 4 = <b>4000 bytes</b></li>
+                  <li><code>uint8_t</code>: 1000 × 1 = <b>1000 bytes</b></li>
+                  <li>Memory saved: 4000 − 1000 = <b style="color:var(--ok);">3000 bytes</b></li>
+                  <li>Percentage saved: (3000 / 4000) × 100 = <b style="color:var(--ok);">75%</b></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="${b(step,3)} box" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <strong>3. Interactive Memory Calculator</strong>
+                <label class="small" style="display:flex;align-items:center;gap:10px;">
+                  <span>Elements: <b id="calcCount" style="color:var(--primary);font-family:monospace;">${n.toLocaleString()}</b></span>
+                  <input id="memSlider" type="range" min="1" max="10000" value="${n}" style="width:210px;accent-color:var(--primary);cursor:pointer;" />
+                </label>
+                <span id="calcSavedBadge" class="xs" style="font-weight:700;color:var(--ok);">Saved (uint8_t vs uint32_t): ${saved.toLocaleString()} B (75%)</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+                <div>
+                  <div class="xs" style="display:flex;justify-content:space-between;"><code>uint8_t (1B)</code><b id="val-u8">${b8.toLocaleString()} B</b></div>
+                  <div style="height:10px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);"><div id="bar-u8" class="mem-bar" style="height:100%;width:${pct(b8)}%;background:var(--ok);"></div></div>
+                </div>
+                <div>
+                  <div class="xs" style="display:flex;justify-content:space-between;"><code>uint16_t (2B)</code><b id="val-u16">${b16.toLocaleString()} B</b></div>
+                  <div style="height:10px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);"><div id="bar-u16" class="mem-bar" style="height:100%;width:${pct(b16)}%;background:var(--c2);"></div></div>
+                </div>
+                <div>
+                  <div class="xs" style="display:flex;justify-content:space-between;"><code>uint32_t (4B)</code><b id="val-u32">${b32.toLocaleString()} B</b></div>
+                  <div style="height:10px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);"><div id="bar-u32" class="mem-bar" style="height:100%;width:${pct(b32)}%;background:var(--c3);"></div></div>
+                </div>
+                <div>
+                  <div class="xs" style="display:flex;justify-content:space-between;"><code>uint64_t (8B)</code><b id="val-u64">${b64.toLocaleString()} B</b></div>
+                  <div style="height:10px;background:var(--card);border-radius:6px;overflow:hidden;border:1px solid var(--border);"><div id="bar-u64" class="mem-bar" style="height:100%;width:${pct(b64)}%;background:var(--err);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }
+      },
+      {
+        short: "11. Size vs Range",
+        time: "60–68m",
+        subtitle: "Why Fixed-Width Data Types Matter: Code Demo & Correctness",
+        notes: "Reinforce that saving memory must NEVER sacrifice correctness! Walk through the C17 sizeof() output (emphasizing that sizeof(int) varies by target architecture/compiler), then contrast uint8_t sensor = 300 (wraps mod 256 to 44) with uint16_t sensor = 300. Remind students to pick the smallest safe type that holds the full required range—and note that smaller types don't automatically make CPU arithmetic faster.",
+        question: "1) Can uint8_t store a sensor reading of 1023?  2) Will the size of an int array be identical on every microcontroller?",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:11px;">
+            <h2>11. C17 Code Demo &amp; Why Not Always Use <code>uint8_t</code>?</h2>
+            <div class="grid-2" style="align-items:stretch;">
+              <div class="${b(step,1)} box" style="display:flex;flex-direction:column;gap:6px;">
+                <strong>4. Working C17 Demonstration (<code>sizeof</code>)</strong>
+                <pre class="codeblock xs">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void) {
+    int a[1000];
+    uint8_t b[1000];
+    printf("int size: %zu bytes\\n", sizeof(int));
+    printf("uint8_t size: %zu bytes\\n", sizeof(uint8_t));
+    printf("Array a: %zu bytes\\n", sizeof(a));
+    printf("Array b: %zu bytes\\n", sizeof(b));
+    printf("Memory saved: %zu bytes\\n", sizeof(a) - sizeof(b));
+    return 0;
+}</pre>
+                <div class="codeblock-inline xs"><b>Output (4-byte int):</b> int size: 4 bytes | uint8_t size: 1 bytes | Array a: 4000 bytes | Array b: 1000 bytes | Memory saved: 3000 bytes</div>
+                <div class="xs muted">Note: The exact size of <code>int</code> depends on the target architecture and compiler.</div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box">
+                  <strong>5. Don't Sacrifice Correctness for Size</strong>
+                  <div class="grid-2" style="margin-top:8px;">
+                    <pre class="codeblock xs" style="border-color:var(--err);">// Incorrect (0..255 only)
+uint8_t sensor = 300;
+// Stored value: 44
+// (300 mod 256 = 44)</pre>
+                    <pre class="codeblock xs" style="border-color:var(--ok);">// Correct (0..65,535)
+uint16_t sensor = 300;
+// Stored value: 300</pre>
+                  </div>
+                  <p class="xs muted" style="margin-top:6px;"><code>uint8_t</code> only supports <b>0 to 255</b>; assigning <code>300</code> converts modulo 256 (<code>300 − 256 = 44</code>).</p>
+                </div>
+
+                <div class="${b(step,3)} box" style="overflow-x:auto;">
+                  <table>
+                    <thead><tr><th>Hardware Application</th><th>Required Range</th><th>Suitable Type</th></tr></thead>
+                    <tbody>
+                      <tr><td>LED brightness</td><td>0–255</td><td><code>uint8_t</code></td></tr>
+                      <tr><td>Temperature</td><td>-40 to 125</td><td><code>int8_t</code></td></tr>
+                      <tr><td>12-bit ADC sensor</td><td>0–4095</td><td><code>uint16_t</code></td></tr>
+                      <tr><td>Millisecond counter</td><td>0–1,000,000</td><td><code>uint32_t</code></td></tr>
+                      <tr><td>Motor running status</td><td>True/False</td><td><code>bool</code></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="${b(step,4)} box highlight small">
+              <b>Key Takeaway:</b> In embedded C, choosing a data type is not just about storing a value. It is about balancing <b>memory consumption</b>, <b>required value range</b>, <b>correctness</b> and <b>hardware compatibility</b>.
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Overflow",
+        time: "68–73m",
+        subtitle: "Integer Overflow, Underflow & Wrap-Around",
+        notes: "Show what happens when a number exceeds its type's bit capacity! With `uint8_t val = 255; val = val + 1;`, `11111111 + 1` drops the 9th bit and wraps to `0` (like a car odometer). Contrast that with `signed` overflow (`int8_t x = 127; x + 1`), which is Undefined Behavior in C!",
+        question: "\"If `uint8_t x = 0;` and you subtract `1` (`x = x - 1;`), what value does `x` wrap around to?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>12. Integer Overflow &amp; Underflow (Range Limits)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong>Unsigned Wrap-Around (Odometer Effect)</strong>
+                <pre class="codeblock" style="margin-top:8px;">uint8_t val = 255; // 1111 1111 in binary
+val = val + 1;     // wraps to 0000 0000 (0)!
+
+uint8_t zero = 0;
+zero = zero - 1;   // underflows to 255!</pre>
+                <p class="xs muted" style="margin-top:8px;">Unsigned arithmetic wraps cleanly modulo 2<sup>N</sup>—useful when expected, dangerous when unintended!</p>
+              </div>
+              <div class="${b(step,2)} box">
+                <strong style="color:var(--err);">Signed Overflow = Undefined Behavior!</strong>
+                <pre class="codeblock" style="margin-top:8px;">int8_t score = 127; // 0111 1111 (max +127)
+score = score + 1;  // UNDEFINED BEHAVIOR!</pre>
+                <p class="xs muted" style="margin-top:8px;">May wrap to <code>-128</code>, or the compiler optimizer may assume signed overflow never happens and break your bounds checks!</p>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small"><b>Intermediate Math Trap:</b> Multiplying <code>uint16_t a = 500, b = 200;</code> equals <code>100,000</code>—which overflows <code>uint16_t</code> (max <code>65,535</code>)! Store the product in <code>uint32_t</code>.</div>
+              <div class="${b(step,4)} box small"><b>Rule of Thumb:</b> Always size your variable type for both the largest possible input <i>and</i> intermediate calculations.</div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Casting",
+        time: "73–78m",
+        subtitle: "Implicit Conversion & Explicit Type Casting",
+        notes: "Walk through one of the #1 beginner C bugs! When dividing two integers like `5 / 2` or `512 / 1023`, C performs integer division FIRST (throwing away the fractional part) and only afterward converts to `float`. Show how `(float)a / b` fixes it, and warn about narrowing float-to-int truncation.",
+        question: "\"What does `float r = 5 / 2;` store vs. `float r = (float)5 / 2;`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Implicit Conversion &amp; Explicit Type Casting</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box">
+                <strong style="color:var(--err);">The Integer Division Trap</strong>
+                <pre class="codeblock" style="margin-top:8px;">int total = 5, count = 2;
+float avg = total / count;
+// BUG: 5 / 2 = 2 (integer division!)
+// Result: avg = 2.00 instead of 2.50</pre>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong style="color:var(--ok);">Fixed with Explicit Casting</strong>
+                <pre class="codeblock" style="margin-top:8px;">int total = 5, count = 2;
+float avg = (float)total / count;
+// (float) promotes division to floating-point
+// Result: avg = 2.50</pre>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small"><b>Implicit Promotion:</b> Small types (<code>char</code>, <code>short</code>) automatically promote to <code>int</code> in expressions; mixing <code>int</code> and <code>float</code> promotes to <code>float</code>.</div>
+              <div class="${b(step,4)} box small"><b>Narrowing Truncation:</b> <code>float x = 3.99f; int y = x;</code> silently drops <code>.99</code> → <code>y = 3</code> (it truncates, never rounds!).</div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Examples",
+        time: "78–82m",
+        subtitle: "More C17 Data Type Code Examples (ASCII, limits.h & sizeof)",
+        notes: "Walk through these 3 practical examples so students build strong intuition: (1) char arithmetic ('A' + 1 = 'B'), (2) inspecting exact system ranges at runtime using <limits.h> (CHAR_MIN, INT_MAX, UINT_MAX), and (3) checking byte sizes with sizeof() using %zu.",
+        question: "\"Why does printing `char ch = 'A' + 2;` with `%c` print `'C'` while `%d` prints `67`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>14. More Code Examples: ASCII, <code>&lt;limits.h&gt;</code> &amp; <code>sizeof()</code></h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c1);">1. <code>char</code> as Number &amp; Letter</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">char letter = 'A';
+char next   = letter + 2;
+
+printf("%c = %d\\n", letter, letter);
+printf("%c = %d\\n", next, next);
+// Output:
+// A = 65
+// C = 67</pre>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);">2. Printing Exact Ranges (<code>&lt;limits.h&gt;</code>)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">#include &lt;limits.h&gt;
+
+printf("signed char: %d..%d\\n",
+       SCHAR_MIN, SCHAR_MAX);
+printf("int: %d..%d\\n",
+       INT_MIN, INT_MAX);
+printf("uint max: %u\\n", UINT_MAX);</pre>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c2);">3. Checking Sizes with <code>sizeof()</code></strong>
+                <pre class="codeblock xs" style="margin:8px 0;">printf("char:   %zu B\\n", sizeof(char));
+printf("short:  %zu B\\n", sizeof(short));
+printf("int:    %zu B\\n", sizeof(int));
+printf("double: %zu B\\n", sizeof(double));
+// Output (typical 64-bit): 1, 2, 4, 8</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "15. Live Code",
+        time: "82–86m",
+        subtitle: "Live C17 Walkthrough: data_types_demo.c",
+        notes: "Put everything from today together in one clean C17 program! Walk line-by-line through `#include <stdint.h>` and `<stdbool.h>`, `uint8_t`, `uint16_t`, `bool`, `(float)` casting, and `sizeof()` with `%zu`.",
+        question: "\"Notice `%zu` for `sizeof(...)` and `%u` for unsigned—what warning does `-Wall` give if you use `%d` instead of `%zu`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>15. Putting It Together (<code>data_types_demo.c</code>)</h2>
+              <code>gcc -std=c17 -Wall -Wextra data_types_demo.c -o demo</code>
+            </div>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock">#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+
+int main(void) {
+    float    tax      = 0.05f;
+    uint8_t  items    = 3;
+    uint16_t price    = 250;
+    bool     in_stock = true;
+
+    float avg = ((float)price * (1.0f + tax)) / items;
+    printf("Items: %u | Stock: %d | Avg: %.2f\\n", items, in_stock, avg);
+    printf("Sizes -&gt; char:%zuB int:%zuB uint16_t:%zuB float:%zuB\\n",
+           sizeof(char), sizeof(int), sizeof(uint16_t), sizeof(float));
+    return 0;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>Headers:</b> <code>stdio.h</code> + <code>stdint.h</code> + <code>stdbool.h</code> give I/O, fixed-width integers, and booleans in C17.</div>
+                <div class="${b(step,2)} box small"><b>Right-Sized Types:</b> <code>items</code> fits in 1 byte (<code>uint8_t</code>); larger <code>price</code> uses 2 bytes (<code>uint16_t</code>).</div>
+                <div class="${b(step,3)} box small"><b>Safe Casting:</b> Casting <code>(float)price</code> avoids integer division truncation.</div>
+                <div class="${b(step,4)} box small"><b><code>sizeof()</code> Check:</b> Prints byte sizes using <code>%zu</code> (the C17 specifier for <code>size_t</code>).</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "16. Lab & H.W",
+        time: "86–90m",
+        subtitle: "In-Class Mini-Lab, Exit Quiz & Day 1 Homework",
+        notes: "Wrap up with hands-on practice! Have students create `data_types_demo.c` on their machines, run `sizeof()` on every primitive & `<stdint.h>` type, observe `uint8_t` wrap-around (`255 + 1`), and test integer vs float division. Preview Day 2: Operators, Bitwise Logic (`&`, `|`, `^`, `<<`, `>>`), and `scanf()`!",
+        question: "\"Preview of Day 2: How do we read user input with `scanf()` and manipulate individual bits with bitwise operators?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>16. Live Mini-Lab, Quick Check &amp; Day 1 Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10 mins)</strong>
+                <ul>
+                  <li>Type &amp; compile <code>data_types_demo.c</code> with <code>-std=c17 -Wall -Wextra</code>.</li>
+                  <li>Print <code>sizeof()</code> for <code>char</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>uint8_t</code>, <code>uint32_t</code>.</li>
+                  <li>Test <code>uint8_t x = 255; x = x + 1;</code> and print <code>x</code>!</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>Is C compiled or interpreted?</li>
+                  <li>Name the 4 compilation stages.</li>
+                  <li><code>uint8_t</code> vs. <code>int8_t</code> range?</li>
+                  <li>Why use <code>&lt;stdint.h&gt;</code> over plain <code>int</code>?</li>
+                  <li>Why does <code>5 / 2</code> equal <code>2</code> in C?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 1 Homework</strong>
+                <ul>
+                  <li>Write <code>type_explorer.c</code> printing sizes of all primitive &amp; fixed-width types plus <code>5 / 2</code> vs. <code>(float)5 / 2</code>.</li>
+                  <li>Include <code>&lt;limits.h&gt;</code> and print <code>INT_MAX</code> &amp; <code>UINT_MAX</code>.</li>
+                  <li>Preview <b>Operators, Bitwise Ops &amp; <code>scanf()</code></b> for Day 2!</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true, calcElements = 1000;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function bindMemoryCalculator() {
+      const slider = document.getElementById("memSlider");
+      if (!slider) return;
+      const update = (n) => {
+        calcElements = n;
+        const b8 = n, b16 = n * 2, b32 = n * 4, b64 = n * 8;
+        const saved = b32 - b8;
+        const maxScale = Math.max(16000, b64);
+        const countEl = document.getElementById("calcCount");
+        if (countEl) countEl.textContent = n.toLocaleString();
+        const savedEl = document.getElementById("calcSavedBadge");
+        if (savedEl) savedEl.textContent = `Saved (uint8_t vs uint32_t): ${saved.toLocaleString()} B (75%)`;
+        const map = [["u8", b8], ["u16", b16], ["u32", b32], ["u64", b64]];
+        map.forEach(([k, val]) => {
+          const vEl = document.getElementById(`val-${k}`);
+          const bEl = document.getElementById(`bar-${k}`);
+          if (vEl) vEl.textContent = `${val.toLocaleString()} B`;
+          if (bEl) bEl.style.width = `${Math.max(1.5, (val / maxScale) * 100).toFixed(2)}%`;
+        });
+      };
+      slider.addEventListener("input", (e) => update(+e.target.value));
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindMemoryCalculator();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

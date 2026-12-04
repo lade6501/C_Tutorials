@@ -1,0 +1,17 @@
+#include <stdio.h>
+#include <stdint.h>
+
+int main(void) {
+    uint8_t a = 12;
+    uint8_t b = 10;
+
+    printf("Bitwise AND: %u\n", (unsigned)(a & b));
+    printf("Bitwise OR:  %u\n", (unsigned)(a | b));
+    printf("Bitwise XOR: %u\n", (unsigned)(a ^ b));
+    printf("Bitwise NOT: %u\n", (unsigned)(uint8_t)(~a));
+
+    printf("Left Shift:  %u\n", (unsigned)(a << 1));
+    printf("Right Shift: %u\n", (unsigned)(a >> 1));
+
+    return 0;
+}

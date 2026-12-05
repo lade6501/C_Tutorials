@@ -10,8 +10,32 @@ int main(void) {
     printf("Bitwise XOR: %u\n", (unsigned)(a ^ b));
     printf("Bitwise NOT: %u\n", (unsigned)(uint8_t)(~a));
 
-    printf("Left Shift:  %u\n", (unsigned)(a << 1));
+    printf("Left Shift:  %u\n", (unsigned)(a << 2));
     printf("Right Shift: %u\n", (unsigned)(a >> 1));
 
     return 0;
 }
+
+// //binary representation of 12 = 
+
+// 00001100 = 12
+// 00001010 = 10 &
+
+// 00001000 = 8 
+
+// 00001100 = 12
+// 00001010 = 10 |
+
+// 00001110 = 14 
+
+// 00001100 = 12
+// 00001010 = 10 ^
+
+// 00000110 = 6
+
+// 00001100 = 12 ~
+// 11110011 = 243
+
+
+// 00001010 = 10
+// 00001100 = 12

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 3: Operators (Part 2), I/O &amp; Pre-Conditional Essentials (C17)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12.5px, 1.1vw, 14.5px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    .shift-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .shift-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .shift-slider {
+      width: 100%;
+      margin: 2px 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .shift-pills { display: flex; gap: 6px; align-items: center; }
+    .shift-pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .shift-pill.active {
+      background: var(--content);
+      color: var(--fg);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .shift-bits-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .shift-cell {
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    button.shift-cell { cursor: pointer; padding: 0; }
+    .shift-cell.on {
+      background: color-mix(in srgb, var(--primary) 16%, var(--card));
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      font-weight: 700;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 3 • C17 • 90-MIN</span>
+          <h1>C Programming: Operators (Part 2), I/O &amp; Pre-Conditionals</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+
+    // Interactive shift demonstration state (Slide 4)
+    let shiftVal = 5;
+    let shiftPos = 2;
+    let shiftDir = "SHL";
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Today's 90-Minute Day 3 Plan",
+        notes: "Welcome back for Day 3! Yesterday we finished Arithmetic, Assignment, Prefix/Postfix, and Relational operators. Today we finish the remaining operators (Logical, Bitwise + Interactive Bit Lab, Precedence, sizeof & Ternary), master Input/Output with printf and scanf, and cover essential building blocks (constants, truthiness, ASCII chars, math helpers) so we're 100% ready for Conditional Statements (if/else/switch) on Day 4!",
+        question: "\"Quick Day 2 warmup: What does `10 < 5 < 20` evaluate to in C, and how should we actually write a range check?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>1. Day 3 Roadmap: Operators (Part 2), I/O &amp; Day 4 Prep</h2>
+              <span class="badge">90-Min • C17 Standard</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Part 1: Finishing Operators (37 mins)</strong>
+                <ul class="small muted">
+                  <li>Logical (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) &amp; short-circuit evaluation</li>
+                  <li>Bitwise ops (<code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code>) + Interactive 8-Bit Lab</li>
+                  <li>Operator precedence, <code>sizeof</code> &amp; ternary (<code>?:</code>)</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong style="color:var(--c2);">Part 2: Getting Input &amp; Output (22 mins)</strong>
+                <ul class="small muted">
+                  <li>Formatted output with <code>printf()</code> (width, decimals, escapes)</li>
+                  <li>Reading user input with <code>scanf()</code> &amp; why <code>&amp;</code> matters</li>
+                  <li>Common <code>scanf</code> buffer traps &amp; <code>getchar()</code>/<code>putchar()</code></li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box">
+                <strong style="color:var(--c3);">Part 3: Essentials Before Conditionals (20 mins)</strong>
+                <ul class="small muted">
+                  <li>Constants: <code>const</code> vs. <code>#define</code></li>
+                  <li>Truthiness (<code>0</code> vs non-zero) &amp; <code>&lt;stdbool.h&gt;</code></li>
+                  <li>ASCII character tricks &amp; quick <code>&lt;math.h&gt;</code> helpers</li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box">
+                <strong style="color:var(--c4);">Part 4: Live Code, Lab &amp; Homework (11 mins)</strong>
+                <ul class="small muted">
+                  <li>Interactive walkthrough: <code>student_check.c</code></li>
+                  <li>In-class mini-lab &amp; 5-question exit quiz</li>
+                  <li>Day 3 homework leading into Day 4 (<code>if/else</code>)</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Logical",
+        time: "04–11 min",
+        subtitle: "Logical Operators (&&, ||, !) & Short-Circuit Evaluation",
+        notes: "Show the truth tables for AND (`&&`), OR (`||`), and NOT (`!`). Explain C's truthiness rule: `0` is false, ANY non-zero value (`1`, `-5`, `255`) is treated as true! Then demonstrate Short-Circuit Evaluation: in `A && B`, if `A` is false, C skips `B`; in `A || B`, if `A` is true, C skips `B`.",
+        question: "\"In `(denom != 0) && (100 / denom > 5)`, what happens when `denom` is `0`? Why doesn't it crash?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>2. Logical Operators (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) &amp; Short-Circuiting</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box" style="overflow-x:auto;">
+                <table>
+                  <thead><tr><th><code>A</code></th><th><code>B</code></th><th><code>A &amp;&amp; B</code> (AND)</th><th><code>A || B</code> (OR)</th><th><code>!A</code> (NOT)</th></tr></thead>
+                  <tbody>
+                    <tr><td>0 (false)</td><td>0 (false)</td><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td></tr>
+                    <tr><td>0 (false)</td><td>1 (true)</td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+                    <tr><td>1 (true)</td><td>0 (false)</td><td><code>0</code></td><td><code>1</code></td><td><code>0</code></td></tr>
+                    <tr><td>1 (true)</td><td>1 (true)</td><td><code>1</code></td><td><code>1</code></td><td><code>0</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small"><b>C's Truthiness Rule:</b> <code>0</code> = false. <b>Any non-zero</b> value (<code>1</code>, <code>-3</code>, <code>42</code>) = true! Logical ops always return <code>0</code> or <code>1</code>.</div>
+                <div class="${b(step,3)} box highlight small">
+                  <strong>Short-Circuit Guard (Zero Crash!)</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">int denom = 0;
+int ok = (denom != 0) &amp;&amp; (100 / denom &gt; 5);
+// denom != 0 is FALSE (0), so 100/denom is SKIPPED!</pre>
+                </div>
+              </div>
+            </div>
+            <div class="${b(step,4)} box small"><b>Side-Effect Warning:</b> Because of short-circuiting, in <code>(a == 0) || (b++)</code>, <code>b++</code> will NOT run when <code>a == 0</code>!</div>
+          </div>`
+      },
+      {
+        short: "3. Bitwise",
+        time: "11–19 min",
+        subtitle: "Bitwise Operators (&, |, ^, ~) — Operating Bit-by-Bit",
+        notes: "Contrast logical (`&&`, `||` — whole value true/false) with bitwise (`&`, `|`, `^`, `~` — compares each individual bit column 0..7!). Teach the 4 classic bit patterns using standard `unsigned int` / `unsigned char`: `&` clears/masks bits, `|` sets bits to 1, `^` toggles/flips bits, and `~` inverts every bit.",
+        question: "\"How do you test if an integer `n` is odd using `&` instead of `%`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>3. Bitwise Operators (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>)</h2>
+              <span class="badge">Bit-by-Bit Control</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box" style="overflow-x:auto;">
+                <table>
+                  <thead><tr><th>Op</th><th>Name</th><th>Rule (Per Bit)</th><th>Primary Job</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>&amp;</code></td><td>Bitwise AND</td><td><code>1</code> only if both bits are <code>1</code></td><td><b>Mask / Clear</b> bits</td></tr>
+                    <tr><td><code>|</code></td><td>Bitwise OR</td><td><code>1</code> if either bit is <code>1</code></td><td><b>Set</b> bits to <code>1</code></td></tr>
+                    <tr><td><code>^</code></td><td>Bitwise XOR</td><td><code>1</code> if bits are <b>different</b></td><td><b>Toggle / Flip</b> bits</td></tr>
+                    <tr><td><code>~</code></td><td>Bitwise NOT</td><td>Flips <code>0→1</code> and <code>1→0</code></td><td><b>Invert</b> mask</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="${b(step,2)} box">
+                <strong>Bit-by-Bit Example (<code>12 &amp; 10</code>)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">  12 = 0000 1100
+&amp; 10 = 0000 1010
+----------------
+   8 = 0000 1000   (AND keeps only matching 1s)
+| 10 = 0000 1110   (OR = 14)
+^ 10 = 0000 0110   (XOR = 6)</pre>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small"><b>The 4 Golden Bit Idioms (Bit 3):</b><br/>Set: <code>reg |= (1U &lt;&lt; 3);</code> &nbsp;|&nbsp; Clear: <code>reg &amp;= ~(1U &lt;&lt; 3);</code><br/>Toggle: <code>reg ^= (1U &lt;&lt; 3);</code> &nbsp;|&nbsp; Read: <code>(reg &gt;&gt; 3) &amp; 1U</code></div>
+              <div class="${b(step,4)} box small"><b>Fast Odd Check:</b> <code>(n &amp; 1)</code> checks bit 0—<code>1</code> if odd, <code>0</code> if even! Always use <code>unsigned</code> types for bitwise ops!</div>
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Shifts << >>",
+        time: "19–23 min",
+        subtitle: "Bitwise Shifts (<< Left Shift & >> Right Shift)",
+        notes: "Demonstrate << (left shift fills 0s on right, multiplying by 2^k) and >> (right shift divides unsigned values by 2^k). Explain that bits shifted off the 8-bit boundary disappear, and emphasize using unsigned types when shifting so sign bits never cause surprises. Next slide is our interactive shift lab!",
+        question: "\"If `unsigned char x = 5;` (`00000101`), what is `x << 2` in binary and decimal?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>4. Bitwise Shifts (<code>&lt;&lt;</code>, <code>&gt;&gt;</code>)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Left Shift (<code>&lt;&lt;</code>) → Multiply by 2<sup>k</sup></strong>
+                <pre class="codeblock xs" style="margin:8px 0;">unsigned char x = 5;  // 0000 0101 (5)
+x &lt;&lt; 1                // 0000 1010 (10 = 5 * 2)
+x &lt;&lt; 2                // 0001 0100 (20 = 5 * 4)
+1U &lt;&lt; 3               // 0000 1000 (8  = bit 3 mask)</pre>
+                <p class="muted">Fills <code>0</code>s on the right; each step left doubles the value.</p>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Right Shift (<code>&gt;&gt;</code>) → Divide by 2<sup>k</sup> (Unsigned)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">unsigned char y = 20; // 0001 0100 (20)
+y &gt;&gt; 1                // 0000 1010 (10 = 20 / 2)
+y &gt;&gt; 2                // 0000 0101 (5  = 20 / 4)
+y &gt;&gt; 5                // 0000 0000 (bits fall off!)</pre>
+                <p class="muted">Bits shifted past bit 0 drop off (integer division by 2<sup>k</sup>).</p>
+              </div>
+            </div>
+            <div class="${b(step,3)} box small"><b>Safety Rule:</b> Always shift <code>unsigned</code> values, and keep shift count <code>&lt; bit width</code> (shifting an 8-bit/32-bit type by its full width or negative amounts is undefined behavior!).</div>
+          </div>`
+      },
+      {
+        short: "5. Shift Lab",
+        time: "23–28 min",
+        subtitle: "Interactive Shift Demonstration (8-Bit Visualizer)",
+        notes: "Use this dedicated Interactive Shift Demonstration! Slide Initial value (0–255), toggle Left shift << vs Right shift >>, adjust Number of positions (0–7), or click individual Original bits—and ask students to predict the 8-bit result and C17 expression before sliding!",
+        question: "\"Try setting Initial value = 128 (`10000000`) and Left shift << 1 on an 8-bit result—why does it become `0`?\"",
+        beats: 1,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>5. Interactive Shift Demonstration</h2>
+            <div class="${b(step,1)} shift-card">
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="shift-row-head">
+                  <span class="muted">Initial value</span>
+                  <strong id="shiftValNum" style="font-size:15px;">${shiftVal}</strong>
+                </div>
+                <input id="shiftValSlider" class="shift-slider" type="range" min="0" max="255" value="${shiftVal}" />
+                <div class="shift-pills">
+                  <button type="button" id="btnShiftLeft" class="shift-pill ${shiftDir === "SHL" ? "active" : ""}">Left shift &lt;&lt;</button>
+                  <button type="button" id="btnShiftRight" class="shift-pill ${shiftDir === "SHR" ? "active" : ""}">Right shift &gt;&gt;</button>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div class="shift-row-head">
+                  <span class="muted">Number of positions</span>
+                  <strong id="shiftPosNum" style="font-size:15px;">${shiftPos}</strong>
+                </div>
+                <input id="shiftPosSlider" class="shift-slider" type="range" min="0" max="7" value="${shiftPos}" />
+                <div style="display:flex;justify-content:space-between;font-size:11px;" class="muted">
+                  <span>0</span>
+                  <span>7</span>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="shift-row-head">
+                  <span class="muted">Original <span class="xs">(click a bit to toggle)</span></span>
+                  <strong id="shiftOrigNum">${shiftVal}</strong>
+                </div>
+                <div id="shiftOrigBits" class="shift-bits-grid"></div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <div class="shift-row-head">
+                  <span class="muted">8-bit result</span>
+                  <strong id="shiftResNum"></strong>
+                </div>
+                <div id="shiftResBits" class="shift-bits-grid"></div>
+              </div>
+
+              <pre id="shiftCodeOut" class="codeblock xs" style="padding:10px 13px;"></pre>
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Precedence",
+        time: "28–35 min",
+        subtitle: "Operator Precedence & Associativity",
+        notes: "Explain that C has ~15 precedence levels, and nobody memorizes all 15—memorize the top tiers and use parentheses `( )` for everything else! Point out one infamous C precedence trap: relational `==` and `!=` have HIGHER precedence than bitwise `&` and `|`! So `flags & 0x04 == 0` parses as `flags & (0x04 == 0)` unless you write `(flags & 0x04) == 0`!",
+        question: "\"Without parentheses, does `2 + 3 * 4` evaluate `(2 + 3) * 4` or `2 + (3 * 4)`? What about `flags & 1 == 1`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>6. Operator Precedence &amp; Associativity</h2>
+            <div class="${b(step,1)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Priority</th><th>Operators</th><th>Associativity</th></tr></thead>
+                <tbody>
+                  <tr><td><b>1 (Highest)</b></td><td><code>( )</code>, <code>[ ]</code>, postfix <code>++ --</code></td><td>Left → Right</td></tr>
+                  <tr><td><b>2</b></td><td>Unary: prefix <code>++ --</code>, <code>!</code>, <code>~</code>, <code>(type)</code> cast, <code>sizeof</code></td><td>Right → Left</td></tr>
+                  <tr><td><b>3</b></td><td>Multiplicative: <code>*</code>, <code>/</code>, <code>%</code> &nbsp;then&nbsp; Additive: <code>+</code>, <code>-</code></td><td>Left → Right</td></tr>
+                  <tr><td><b>4</b></td><td>Shifts: <code>&lt;&lt;</code>, <code>&gt;&gt;</code> &nbsp;then&nbsp; Relational: <code>&lt; &lt;= &gt; &gt;=</code> &nbsp;then&nbsp; <code>== !=</code></td><td>Left → Right</td></tr>
+                  <tr><td><b>5</b></td><td>Bitwise <code>&amp;</code> → <code>^</code> → <code>|</code> &nbsp;then&nbsp; Logical <code>&amp;&amp;</code> → <code>||</code></td><td>Left → Right</td></tr>
+                  <tr><td><b>6 (Lowest)</b></td><td>Ternary <code>?:</code> &nbsp;then&nbsp; Assignment <code>= += -= *= /= %=</code></td><td>Right → Left</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,2)} box small" style="border-color:var(--err);"><strong style="color:var(--err);">Infamous Precedence Bug:</strong><br/><code>(flags &amp; 0x04 == 0)</code> parses as <code>flags &amp; (0x04 == 0)</code>!<br/><b>Always write:</b> <code>((flags &amp; 0x04) == 0)</code></div>
+              <div class="${b(step,3)} box highlight small"><b>Golden Rule:</b> When mixing arithmetic, bitwise, or logical operators, <b>always add parentheses <code>( )</code></b>—they cost 0 CPU cycles and prevent bugs!</div>
+            </div>
+            <div class="${b(step,4)} box small"><b>Associativity Example:</b> <code>100 / 10 * 2</code> goes Left → Right: <code>(100 / 10) * 2 = 20</code> (not 5!).</div>
+          </div>`
+      },
+      {
+        short: "7. sizeof & ?:",
+        time: "35–41 min",
+        subtitle: "sizeof, Ternary (?:) & Comma Operators",
+        notes: "Review `sizeof` as a true compile-time operator (NOT a function!)—explain why `sizeof(x++)` never increments `x`, and remind students to print `sizeof` results with `%zu`. Also cover Ternary (`?:`) as a compact value-picker and `,` in `for` loops.",
+        question: "\"In `int x = 5; size_t s = sizeof(x++);`, what is `x` on the next line? `5` or `6`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>7. <code>sizeof</code>, Ternary (<code>?:</code>) &amp; Comma Operators</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. <code>sizeof</code> Is an Operator!</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">int x = 5;
+size_t s = sizeof(x++);
+// s = 4 (typical), x is STILL 5!
+printf("int=%zuB\\n", sizeof(int));</pre>
+                <p class="muted">Evaluated at compile-time—never runs side effects inside <code>( )</code>. Always print with <code>%zu</code>!</p>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">2. Ternary Conditional (<code>?:</code>)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">int a = 12, b = 20;
+int max = (a &gt; b) ? a : b;
+// max = 20
+// cond ? if_true : if_false</pre>
+                <p class="muted">Clean shorthand for picking between two values.</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">3. Comma Operator (<code>,</code>)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">int y = (x = 3, x + 7);
+// Evaluates left→right, returns 10
+for (int i=0, j=10; i&lt;j; i++, j--)</pre>
+                <p class="muted">Mostly used inside <code>for</code> loop headers.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "8. printf I/O",
+        time: "41–48 min",
+        subtitle: "Formatted Output with printf()",
+        notes: "Now shift to Part 2: Getting Input & Output! So far we only printed basic values with `printf`. Show students full control over `printf`: specifiers (`%d`, `%u`, `%f`, `%lf`, `%c`, `%s`), decimal precision (`%.2f`), field width & zero-padding (`%5d`, `%04d`), and escape sequences (`\\n`, `\\t`).",
+        question: "\"If `float gpa = 3.8567f;`, what does `printf(\"%.2f\", gpa);` print?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>8. Mastering Output with <code>printf()</code></h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box" style="overflow-x:auto;">
+                <table>
+                  <thead><tr><th>Specifier</th><th>Data Type</th><th>Example Output</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>%d</code></td><td><code>int</code></td><td><code>-42</code></td></tr>
+                    <tr><td><code>%u</code></td><td><code>unsigned int</code></td><td><code>255</code></td></tr>
+                    <tr><td><code>%f</code> / <code>%.2f</code></td><td><code>float</code> / <code>double</code></td><td><code>3.141593</code> / <code>3.14</code></td></tr>
+                    <tr><td><code>%c</code></td><td><code>char</code></td><td><code>A</code></td></tr>
+                    <tr><td><code>%s</code></td><td>String literal / char array</td><td><code>Hello</code></td></tr>
+                    <tr><td><code>%zu</code></td><td><code>sizeof(...)</code></td><td><code>4</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box highlight small">
+                  <strong>Width, Alignment &amp; Precision</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">printf("|%5d|\\n", 42);    // |   42| (right-align)
+printf("|%-5d|\\n", 42);   // |42   | (left-align)
+printf("%04d\\n", 7);      // 0007   (zero-padded)
+printf("%.2f\\n", 3.856f); // 3.86   (rounded!)</pre>
+                </div>
+                <div class="${b(step,3)} box small"><b>Multiple Values:</b> Match placeholders left-to-right in exact order and type: <code>printf("Age:%d GPA:%.1f\\n", age, gpa);</code></div>
+                <div class="${b(step,4)} box small"><b>Escape Sequences:</b> <code>\\n</code> Newline | <code>\\t</code> Tab | <code>%%</code> Prints literal <code>%</code> (e.g. <code>"95%%"</code>).</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. scanf Input",
+        time: "48–56 min",
+        subtitle: "Reading User Input with scanf()",
+        notes: "Introduce `scanf()`! Explain WHY `&` (the address-of operator) is required: `printf` only needs to READ the value of `age`, whereas `scanf` needs to MODIFY `age` inside memory, so you must hand `scanf` the memory address `&age`! Also show reading multiple values in one call and checking return value.",
+        question: "\"Why does `printf(\"%d\", age);` NOT use `&`, while `scanf(\"%d\", &age);` MUST use `&`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>9. Getting User Input with <code>scanf()</code></h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong>Basic <code>scanf()</code> Pattern</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">#include &lt;stdio.h&gt;
+
+int main(void) {
+    int age;
+    printf("Enter your age: ");
+    scanf("%d", &amp;age); // &amp; = address of age!
+    printf("Next year: %d\\n", age + 1);
+    return 0;
+}</pre>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small"><b>What Is <code>&amp;age</code>?</b> <code>&amp;</code> is the <b>Address-of Operator</b>. It tells <code>scanf()</code> <i>where in memory</i> to store what the user typed!</div>
+                <div class="${b(step,3)} box small">
+                  <strong>Reading Multiple Inputs</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">int a; float b;
+scanf("%d %f", &amp;a, &amp;b);
+// User can type: 10 3.5 (space or Enter)</pre>
+                </div>
+                <div class="${b(step,4)} box small"><b>Return Value Tip:</b> <code>scanf()</code> returns how many items were successfully read (<code>int count = scanf("%d", &amp;x);</code> → <code>1</code> if valid!).</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. scanf Traps",
+        time: "56–63 min",
+        subtitle: "Common scanf() Traps & Single-Char I/O (getchar / putchar)",
+        notes: "Save your students from the #1 beginner C frustration! When they read an `int` and then a `char`, the `Enter` key (`\\n`) stays in the input buffer and `scanf(\"%c\", &ch)` grabs `\\n` instead of waiting! Putting a space before `%c` (`scanf(\" %c\", &ch)`) tells scanf to skip leftover whitespace/newlines! Also introduce `getchar()` and `putchar()`.",
+        question: "\"If you run `scanf(\"%d\", &num);` then `scanf(\"%c\", &grade);`, why does the second `scanf` seem to skip waiting for input?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>10. <code>scanf()</code> Traps &amp; Character I/O (<code>getchar</code> / <code>putchar</code>)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Trap 1 — Missing <code>&amp;</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">int age;
+scanf("%d", age);  // CRASH / Undefined Behavior!
+scanf("%d", &amp;age); // CORRECT!</pre>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--ok);">Trap 2 — The Leftover <code>\\n</code> Before <code>%c</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">int id; char grade;
+scanf("%d", &amp;id);      // leaves '\\n' in buffer!
+scanf(" %c", &amp;grade);  // SPACE before %c skips '\\n'!</pre>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong>Trap 3 — Extra Text Inside Format String</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">// Avoid: scanf("%d\\n", &amp;x); // waits extra input!
+// Use:   scanf("%d", &amp;x);</pre>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong><code>getchar()</code> &amp; <code>putchar()</code> (Single Char)</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">int ch = getchar(); // reads 1 char (as int for EOF)
+putchar(ch);        // prints 1 char fast</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Constants",
+        time: "63–69 min",
+        subtitle: "Constants Before Conditionals: const vs. #define",
+        notes: "Now cover Part 3: three essential basics right before Day 4's Conditional Statements! First: Constants (`const` and `#define`). When students write `if (score >= 40)` in Day 4, hardcoding `40` everywhere is messy—naming `const int PASS_MARK = 40;` or `#define MAX_RETRY 3` makes code clean and readable.",
+        question: "\"Why is `const int PASS_MARK = 40;` better than scattering the raw number `40` in 10 different places?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>11. Defining Constants: <code>const</code> vs. <code>#define</code></h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. <code>const</code> Read-Only Variable</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">const int PASS_MARK = 40;
+const float TAX_RATE = 0.05f;
+// PASS_MARK = 50; // COMPILE ERROR!</pre>
+                <p class="muted">Type-checked by compiler, obeys scope, prevents accidental edits.</p>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c3);">2. <code>#define</code> Preprocessor Macro</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">#define PI 3.14159f
+#define MAX_SCORE 100</pre>
+                <p class="muted">Replaced purely as text in Stage 1 (no semicolon at end, no type checking).</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c2);">Why Teach This Before Day 4?</strong>
+                <p class="muted">Tomorrow with <code>if / else</code>, you'll compare inputs against fixed rules (<code>score &gt;= PASS_MARK</code>). Clean constants eliminate "magic numbers"!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Truthiness",
+        time: "69–75 min",
+        subtitle: "Truthiness & <stdbool.h> (Bridge to Day 4 Conditionals)",
+        notes: "Bridge directly to Day 4 (`if` statements)! Every `if (condition)` simply evaluates an expression and checks if it is `0` (false) or non-zero (true). Introduce `<stdbool.h>` (`bool`, `true`, `false` in C17) so students can store comparison results cleanly before branching tomorrow.",
+        question: "\"If `int x = -5;`, is `x` considered true or false by C? What does `bool flag = -5;` store?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>12. Truthiness &amp; <code>&lt;stdbool.h&gt;</code> (Direct Prep for Day 4!)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box">
+                <strong>How C Evaluates Conditions</strong>
+                <ul class="small muted">
+                  <li><code>0</code> (or <code>0.0</code>, <code>'\\0'</code>) → <b>FALSE</b></li>
+                  <li><b>Any non-zero value</b> (<code>1</code>, <code>-5</code>, <code>42</code>, <code>'A'</code>) → <b>TRUE</b></li>
+                  <li>Comparisons (<code>&gt;</code>, <code>==</code>) &amp; logical ops (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) return <code>1</code> or <code>0</code>.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong>Clean Booleans with <code>&lt;stdbool.h&gt;</code> (C17)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">#include &lt;stdbool.h&gt;
+
+int score = 75;
+bool passed = (score &gt;= 40); // 1 (true)
+bool is_even = (score % 2 == 0); // 0 (false)</pre>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small"><b>Normalization Note:</b> Assigning any non-zero value to a <code>bool</code> (<code>bool b = -5;</code>) normalizes it to <code>1</code> (<code>true</code>)!</div>
+              <div class="${b(step,4)} box small"><b>Day 4 Preview:</b> Tomorrow, <code>if (passed)</code> simply checks whether <code>passed</code> is non-zero—you already know how conditions evaluate!</div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. ASCII & Chars",
+        time: "75–80 min",
+        subtitle: "ASCII Character Codes & Range Checks (Prep for Day 4)",
+        notes: "Show the 3 key ASCII landmarks (`'0' = 48`, `'A' = 65`, `'a' = 97`). Explain how students can test if a `char ch` is a digit, uppercase, or lowercase using relational + logical operators (`ch >= '0' && ch <= '9'`) and convert uppercase to lowercase (`ch + ('a' - 'A')`).",
+        question: "\"Without looking at an ASCII table, what expression checks if `char ch` is an uppercase letter `'A'` to `'Z'`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. ASCII Character Codes &amp; Comparisons</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c1);">3 Must-Know ASCII Anchors</strong>
+                <ul class="muted">
+                  <li><code>'0'</code> .. <code>'9'</code> → <b>48 .. 57</b></li>
+                  <li><code>'A'</code> .. <code>'Z'</code> → <b>65 .. 90</b></li>
+                  <li><code>'a'</code> .. <code>'z'</code> → <b>97 .. 122</b></li>
+                  <li>Difference <code>'a' - 'A'</code> = <b>32</b></li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);">Range Checks (No Magic Numbers!)</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">char ch = 'G';
+int is_upper = (ch &gt;= 'A' &amp;&amp; ch &lt;= 'Z'); // 1
+int is_digit = (ch &gt;= '0' &amp;&amp; ch &lt;= '9'); // 0</pre>
+                <p class="muted">Use character literals (<code>'A'</code>), not raw <code>65</code>!</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c2);">Char Digit ↔ Int &amp; Case Flip</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">char d = '7';
+int num = d - '0';          // 7!
+char low = 'G' + ('a'-'A'); // 'g'</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Math & Cast",
+        time: "80–83 min",
+        subtitle: "Quick <math.h> Helpers & Casting Reminder",
+        notes: "Give a quick 3-minute tour of `<math.h>` (`sqrt`, `pow`, `fabs`, `abs` in `<stdlib.h>`) so students can solve math exercises cleanly. Remind Linux GCC users about `-lm` if linking math functions, and recap `(float)a / b` casting before printing percentages.",
+        question: "\"Why do we write `(float)marks / total * 100` instead of `marks / total * 100` when calculating a percentage?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>14. Quick <code>&lt;math.h&gt;</code> Helpers &amp; Percentage Casting</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c1);">Common <code>&lt;math.h&gt;</code> Functions</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">#include &lt;math.h&gt;
+double r = sqrt(25.0);     // 5.0
+double p = pow(2.0, 3.0);  // 8.0
+double a = fabs(-4.5);     // 4.5</pre>
+                <p class="muted">For integer absolute value, use <code>abs(-7)</code> from <code>&lt;stdlib.h&gt;</code>.</p>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c3);">Linker Flag Note (Linux)</strong>
+                <p class="muted">On Linux GCC, linking <code>&lt;math.h&gt;</code> with variables uses <code>-lm</code> at the end: <code>gcc app.c -lm -o app</code> (macOS links it automatically).</p>
+              </div>
+              <div class="${b(step,3)} box highlight small">
+                <strong style="color:var(--primary);">Percentage Formula Pattern</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">int got = 42, max = 50;
+float pct = ((float)got / max) * 100.0f;
+printf("Score: %.1f%%\\n", pct); // 84.0%</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "15. Live Code",
+        time: "83–87 min",
+        subtitle: "Live C17 Walkthrough: student_check.c",
+        notes: "Put today's operators, I/O (`printf` + `scanf` with leading space for `%c`), `const`, `bool`, ASCII checks, ternary `?:`, and bitwise odd check into one runnable program!",
+        question: "\"Look at line `scanf(\" %c\", &section);`—what bug would happen if we removed that space before `%c`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>15. Putting It Together (<code>student_check.c</code>)</h2>
+              <code>gcc -std=c17 -Wall -Wextra student_check.c -o check</code>
+            </div>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+
+int main(void) {
+    const int PASS_MARK = 40;
+    int score;
+    char section;
+
+    printf("Enter score (0-100) and section (A-Z): ");
+    scanf("%d %c", &amp;score, &amp;section);
+
+    bool passed = (score &gt;= PASS_MARK) &amp;&amp; (score &lt;= 100);
+    bool valid_sec = (section &gt;= 'A' &amp;&amp; section &lt;= 'Z');
+
+    printf("Sec %c (valid:%d) | Passed:%s | Odd score? %s\\n",
+           section, valid_sec,
+           passed ? "YES" : "NO",
+           (score &amp; 1) ? "Yes" : "No");
+    return 0;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>Constants &amp; Types:</b> Uses <code>const int PASS_MARK</code>, <code>int</code>, <code>char</code>, and <code>bool</code> (<code>&lt;stdbool.h&gt;</code>).</div>
+                <div class="${b(step,2)} box small"><b>Safe <code>scanf</code>:</b> <code>"%d %c"</code> automatically skips the space/newline before reading <code>section</code>!</div>
+                <div class="${b(step,3)} box small"><b>Logical + ASCII:</b> Validates both score range and uppercase letter <code>'A'..'Z'</code> without <code>if</code> yet!</div>
+                <div class="${b(step,4)} box small"><b>Ternary + Bitwise:</b> Uses <code>?:</code> for YES/NO text and <code>(score &amp; 1)</code> to check odd/even!</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "16. Lab & H.W",
+        time: "87–90 min",
+        subtitle: "In-Class Mini-Lab, Exit Quiz & Day 3 Homework",
+        notes: "Finish with a 5-minute hands-on mini-lab, 5-question verbal exit quiz, and Day 3 homework leading directly into Day 4: Conditional Statements (if, else if, else, switch)!",
+        question: "\"Preview of Day 4: Right now we can print YES/NO with `?:`. Tomorrow with `if / else / switch`, how do we run completely different blocks of code?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>16. Live Mini-Lab, Quick Check &amp; Day 3 Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Compile &amp; run <code>student_check.c</code> with <code>-std=c17 -Wall -Wextra</code>.</li>
+                  <li>Read 2 integers via <code>scanf</code> and print their average formatted to 2 decimals (<code>%.2f</code>).</li>
+                  <li>Read a lowercase letter and print its uppercase version!</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>What is short-circuit evaluation?</li>
+                  <li>Set, clear, and toggle bit <code>k</code>?</li>
+                  <li>Does <code>sizeof(x++)</code> increment <code>x</code>?</li>
+                  <li>Why does <code>scanf("%d", &amp;x)</code> need <code>&amp;</code>?</li>
+                  <li>Why put a space in <code>scanf(" %c", &amp;c)</code>?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 3 Homework</strong>
+                <ul>
+                  <li>Write <code>bill_calc.c</code>: read price &amp; qty with <code>scanf</code>, apply a <code>const float TAX = 0.05f;</code>, print formatted receipt (<code>%.2f</code>).</li>
+                  <li>Write <code>bit_ops.c</code>: read an <code>unsigned int</code> and print <code>n &amp; 1</code>, <code>n &lt;&lt; 1</code>, <code>n &gt;&gt; 1</code>.</li>
+                  <li>Preview <b>Conditional Statements (<code>if/else</code>, <code>switch</code>)</b> for Day 4!</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function bindShiftDemo() {
+      const valSlider = document.getElementById("shiftValSlider");
+      const posSlider = document.getElementById("shiftPosSlider");
+      const btnLeft = document.getElementById("btnShiftLeft");
+      const btnRight = document.getElementById("btnShiftRight");
+      const origGrid = document.getElementById("shiftOrigBits");
+      const resGrid = document.getElementById("shiftResBits");
+      if (!valSlider || !posSlider || !btnLeft || !btnRight || !origGrid || !resGrid) return;
+
+      const update = () => {
+        const res = shiftDir === "SHL" ? ((shiftVal << shiftPos) & 0xFF) : ((shiftVal >> shiftPos) & 0xFF);
+        const opSym = shiftDir === "SHL" ? "<<" : ">>";
+
+        document.getElementById("shiftValNum").textContent = shiftVal;
+        document.getElementById("shiftPosNum").textContent = shiftPos;
+        document.getElementById("shiftOrigNum").textContent = shiftVal;
+        document.getElementById("shiftResNum").textContent = res;
+        valSlider.value = shiftVal;
+        posSlider.value = shiftPos;
+
+        btnLeft.classList.toggle("active", shiftDir === "SHL");
+        btnRight.classList.toggle("active", shiftDir === "SHR");
+
+        origGrid.innerHTML = [7,6,5,4,3,2,1,0].map(bit => {
+          const on = (shiftVal >> bit) & 1;
+          return `<button type="button" class="shift-cell ${on ? "on" : ""}" data-bit="${bit}" title="Bit ${bit} (2^${bit})">${on}</button>`;
+        }).join("");
+
+        resGrid.innerHTML = [7,6,5,4,3,2,1,0].map(bit => {
+          const on = (res >> bit) & 1;
+          return `<span class="shift-cell ${on ? "on" : ""}">${on}</span>`;
+        }).join("");
+
+        document.getElementById("shiftCodeOut").textContent =
+          `unsigned char x = ${shiftVal};\nunsigned char result = (unsigned char)(x ${opSym} ${shiftPos});\n// result = ${res}`;
+
+        origGrid.querySelectorAll("button").forEach(btn => {
+          btn.onclick = () => {
+            shiftVal = (shiftVal ^ (1 << +btn.dataset.bit)) & 0xFF;
+            update();
+          };
+        });
+      };
+
+      valSlider.oninput = (e) => { shiftVal = +e.target.value; update(); };
+      posSlider.oninput = (e) => { shiftPos = +e.target.value; update(); };
+      btnLeft.onclick = () => { shiftDir = "SHL"; update(); };
+      btnRight.onclick = () => { shiftDir = "SHR"; update(); };
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindShiftDemo();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

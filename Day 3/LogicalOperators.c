@@ -2,7 +2,7 @@
 
 int main(void) {
     int a = 1;
-    int b = 0;
+    int b = 18;
 
     printf("Logical AND: %d\n", a && b);
     printf("Logical OR:  %d\n", a || b);

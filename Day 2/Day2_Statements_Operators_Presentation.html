@@ -137,6 +137,14 @@
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .box.highlight { border: 2px solid var(--primary); }
+    .theory-box {
+      background: color-mix(in srgb, var(--c2) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--c2) 45%, var(--border));
+      border-left: 4px solid var(--c2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
     .muted { color: var(--muted); }
     .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
     .small { font-size: 13px; }
@@ -331,15 +339,41 @@
           </div>`
       },
       {
-        short: "2. Identifiers",
-        time: "04–09 min",
+        short: "2. Syntax Theory",
+        time: "04–08 min",
+        subtitle: "Theory: Why Names, Phrases, Sentences & Rooms Matter in C",
+        notes: "Before showing syntax rules, give non-CS students the plain-English picture! Explain: (1) Why identifiers cannot start with digits or contain spaces/hyphens (so the compiler can tell `my-var` apart from `my - var`); (2) Why an expression is a phrase that produces a value while a statement ends in `;` to perform an action; (3) Why `{ }` braces act like rooms that create and destroy temporary local variables.",
+        question: "\"Why do you think C forbids a variable name like `total-cost` or `2nd_score`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>2. Theory: Names, Expressions, Statements &amp; Scope</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Identifiers (Name Tags)</strong>
+                <p class="muted">Custom names you pick for RAM boxes and functions. C bans spaces, hyphens (<code>-</code>), and leading digits so the compiler never confuses a name with math (<code>a - b</code>) or a number!</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. Phrase vs. Sentence</strong>
+                <p class="muted">An <b>expression</b> computes a value (<code>5 + 3</code> → <code>8</code>). A <b>statement</b> ends with <code>;</code> and tells the CPU to actually <i>do</i> something (<code>sum = 5 + 3;</code>).</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">3. Rooms &amp; Scope (<code>{ }</code>)</strong>
+                <p class="muted">Curly braces <code>{ ... }</code> group statements into a single room. Variables born inside a room live only until the exit door <code>}</code>!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Identifiers",
+        time: "08–12 min",
         subtitle: "Identifiers & Rules for Naming Them in C",
-        notes: "Before writing expressions, teach students what an Identifier is: any user-chosen name for a variable, function, constant, or struct. Walk through all 5 official rules: (1) allowed characters are A-Z, a-z, 0-9, and _; (2) must start with a letter or _ (NEVER a digit); (3) no spaces or special symbols like -, @, $; (4) case-sensitive (count != Count); (5) cannot reuse reserved C keywords (int, return, if, for). Also share clean naming habits: descriptive snake_case and avoiding leading underscores like _temp (reserved for compiler/standard library internals).",
+        notes: "Walk through all 5 official rules: (1) allowed characters are A-Z, a-z, 0-9, and _; (2) must start with a letter or _ (NEVER a digit); (3) no spaces or special symbols like -, @, $; (4) case-sensitive (count != Count); (5) cannot reuse reserved C keywords (int, return, if, for). Also share clean naming habits: descriptive snake_case and avoiding leading underscores like _temp (reserved for compiler/standard library internals).",
         question: "\"Which of these are VALID C identifiers: `sensor_1`, `1_sensor`, `_ready`, `max-speed`, `return`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>2. Identifiers &amp; Rules for Naming Identifiers</h2>
+            <h2>3. Identifiers &amp; Rules for Naming Identifiers</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box highlight">
                 <strong>The 5 Official C Naming Rules</strong>
@@ -374,15 +408,15 @@ int return = 1;   // keyword</pre>
           </div>`
       },
       {
-        short: "3. Expr vs Stmt",
-        time: "09–14 min",
+        short: "4. Expr vs Stmt",
+        time: "12–16 min",
         subtitle: "Expressions vs. Statements in C",
         notes: "Clarify the core vocabulary! An Expression is any combination of variables, constants, and operators that evaluates to a value (like `5 + 3` -> `8`, or `x > 10` -> `1` or `0`). A Statement is a complete instruction that performs an action and usually ends with a semicolon `;` (or `{ ... }` for a block).",
         question: "\"Is `a + b` by itself a valid C statement, or is it an expression? What turns it into a statement?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>3. Expression vs. Statement (Building Blocks of C Code)</h2>
+            <h2>4. Expression vs. Statement (Building Blocks of C Code)</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box">
                 <strong style="color:var(--c2);">Expression (Produces a Value)</strong>
@@ -408,15 +442,15 @@ return 0;              // jump statement</pre>
           </div>`
       },
       {
-        short: "4. Blocks & Scope",
-        time: "14–20 min",
+        short: "5. Blocks & Scope",
+        time: "16–20 min",
         subtitle: "Compound Statements ({ }) & Block Scope",
         notes: "Show how curly braces `{ }` group multiple statements into a single Compound Statement (a block), and explain Block Scope: variables declared inside `{ }` only exist until the closing `}`! Also warn students about putting a stray `;` right after an `if` or `for` condition.",
         question: "\"If you declare `int temp = 50;` inside an inner `{ ... }` block, can you print `temp` after the closing `}`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>4. Compound Statements (<code>{ }</code>), Scope &amp; Stray Semicolons</h2>
+            <h2>5. Compound Statements (<code>{ }</code>), Scope &amp; Stray Semicolons</h2>
             <div class="grid-2" style="align-items:start;">
               <div class="${b(step,1)} box">
                 <strong>Compound Statement &amp; Block Scope</strong>
@@ -451,15 +485,41 @@ printf("%d\\n", outer);    // OK: 35</pre>
           </div>`
       },
       {
-        short: "5. Arithmetic",
-        time: "20–26 min",
+        short: "6. Math & = Theory",
+        time: "20–25 min",
+        subtitle: "Theory: Whole-Number Division, Remainder (%), and How '=' Works",
+        notes: "Address the two biggest conceptual surprises for non-CS students before showing operator tables! First: why `7 / 2` gives `3` (whole-number sharing) and `%` gives the leftover (`1`). Second: why `x = x + 1` makes complete sense in C—because `=` is NOT algebra equality, it is the 'Compute Right, Store Into Left Box' command! Also preview `++a` vs `a++` timing.",
+        question: "\"In algebra `x = x + 1` is impossible. Why does `x = x + 1;` work cleanly in C?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>6. Theory: Sharing Math (<code>/</code>, <code>%</code>) &amp; How Assignment (<code>=</code>) Works</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c2);">1. Whole-Number <code>/</code> &amp; Remainder <code>%</code></strong>
+                <p class="muted">Imagine sharing <b>7 cookies</b> equally between <b>2 friends</b>: each gets <b>3</b> whole cookies (<code>7 / 2 == 3</code>), and <b>1</b> cookie is left over (<code>7 % 2 == 1</code>)!</p>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);">2. <code>=</code> Means "Store Into", Not "Equals"</strong>
+                <p class="muted">In C, <code>x = x + 5;</code> happens in two steps:<br/>(a) Read current box <code>x</code> and add <code>5</code>.<br/>(b) Overwrite box <code>x</code> with the new answer!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">3. Timing of <code>++a</code> vs. <code>a++</code></strong>
+                <p class="muted"><b>Prefix (<code>++a</code>):</b> Change the box <i>first</i>, then hand out the new value.<br/><b>Postfix (<code>a++</code>):</b> Hand out the <i>old</i> value first, then update the box.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Arithmetic",
+        time: "25–29 min",
         subtitle: "Arithmetic Operators (+, -, *, /, %) & Modulo Tricks",
-        notes: "Review the 5 binary arithmetic operators (`+`, `-`, `*`, `/`, `%`) plus unary `+` / `-`. Spend extra time on two things: (1) integer division truncates toward zero (`7 / 2 == 3`, `-7 / 2 == -3`), and (2) Modulo `%` gives the remainder—it ONLY works on integers (`float % int` is a compile error!) and is super useful for even/odd checks, wrapping counters (`idx = (idx + 1) % 8`), and extracting digits (`123 % 10 == 3`).",
+        notes: "Review the 5 binary arithmetic operators (`+`, `-`, `*`, `/`, `%`) plus unary `+` / `-`. Highlight Modulo `%`: it ONLY works on integers (`float % int` is a compile error!) and is great for even/odd checks, wrapping counters (`idx = (idx + 1) % 8`), and extracting digits (`47 % 10 == 7`).",
         question: "\"What does `17 % 5` evaluate to? What happens if you try `17.5 % 5` in C?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:13px;">
-            <h2>5. Arithmetic Operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>)</h2>
+            <h2>7. Arithmetic Operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>)</h2>
             <div class="${b(step,1)} box" style="overflow-x:auto;">
               <table>
                 <thead><tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th><th>Important Rule</th></tr></thead>
@@ -479,15 +539,15 @@ printf("%d\\n", outer);    // OK: 35</pre>
           </div>`
       },
       {
-        short: "6. Assignment",
-        time: "26–31 min",
+        short: "8. Assignment",
+        time: "29–34 min",
         subtitle: "Assignment (=) & Compound Assignment (+=, -=, *=, /=, %=)",
-        notes: "Hammer home this rule: in math `x = x + 1` makes no sense, but in C `=` means STORE, NOT EQUAL! Evaluate the right-hand side completely first, then copy the result into the left-hand side variable (lvalue). Show compound operators (`+=`, `-=`, `*=`, `/=`, `%=`) and note chained assignment (`a = b = 0;`).",
+        notes: "Hammer home lvalue vs rvalue: the left side must be a writable variable box, while the right side computes a value first. Show compound shortcuts (`+=`, `-=`, `*=`, `/=`, `%=`) and precedence (`x *= 2 + 3` means `x = x * (2 + 3)`).",
         question: "\"Why is `x + 1 = 5;` a compile error in C, while `x = x + 1;` works?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>6. Assignment (<code>=</code>) &amp; Compound Operators</h2>
+            <h2>8. Assignment (<code>=</code>) &amp; Compound Operators</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box highlight">
                 <strong><code>=</code> Means "Compute Right → Store Left"</strong>
@@ -518,15 +578,15 @@ x = x + 5;   // Step 1: 10 + 5 = 15
           </div>`
       },
       {
-        short: "7. ++ and --",
-        time: "31–38 min",
+        short: "9. ++ and --",
+        time: "34–38 min",
         subtitle: "Increment (++) & Decrement (--): Prefix vs. Postfix",
-        notes: "One of the most tested C interview & exam topics! Walk slowly through `++a` (Prefix: increment FIRST, then return new value) vs `a++` (Postfix: return OLD value first, then increment). When written alone as a standalone statement (`i++;` or `++i;`), both do the exact same thing. Warn strongly against modifying the same variable twice in one expression (`i++ + ++i` is Undefined Behavior!).",
+        notes: "Walk slowly through `++a` (Prefix: increment FIRST, then return new value) vs `a++` (Postfix: return OLD value first, then increment). When written alone (`i++;` or `++i;`), both do the exact same thing. Warn strongly against modifying the same variable twice in one expression (`i++ + ++i` is Undefined Behavior!).",
         question: "\"Trace carefully: `int x = 5; int y = x++ * 2;` — what are `x` and `y` afterward?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>7. Increment (<code>++</code>) &amp; Decrement (<code>--</code>): Prefix vs. Postfix</h2>
+            <h2>9. Increment (<code>++</code>) &amp; Decrement (<code>--</code>): Prefix vs. Postfix</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box highlight">
                 <strong style="color:var(--primary);">Prefix (<code>++a</code> / <code>--a</code>) — "Change, then Use"</strong>
@@ -552,15 +612,41 @@ int b = a++;
           </div>`
       },
       {
-        short: "8. Relational",
-        time: "38–44 min",
+        short: "10. Logic Theory",
+        time: "38–43 min",
+        subtitle: "Theory: How C Represents Yes/No & Short-Circuit Evaluation",
+        notes: "Give non-CS students the conceptual foundation for comparisons and logic BEFORE the truth tables! Explain: (1) C represents Yes as `1` (or any non-zero) and No as `0`; (2) Why `10 < 5 < 20` evaluates left-to-right into `0 < 20` -> `1`; (3) Why Short-Circuiting (`&&` / `||`) stops reading the moment the answer is guaranteed.",
+        question: "\"If `A` is false in `A && B`, does checking `B` even matter? Why can skipping `B` prevent a crash?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>10. Theory: True, False &amp; Short-Circuit Logic</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c1);">1. Truthiness (<code>0</code> vs. Non-Zero)</strong>
+                <p class="muted">Computers represent Yes/No as numbers: <code>0</code> means <b>False</b>, and <b>any non-zero value</b> (<code>1</code>, <code>-3</code>, <code>42</code>) is treated as <b>True</b>. Comparisons always return <code>1</code> or <code>0</code>.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">2. Combining Rules (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>)</strong>
+                <p class="muted"><b>AND (<code>&amp;&amp;</code>)</b> requires <i>all</i> conditions true; <b>OR (<code>||</code>)</b> needs <i>at least one</i> true; <b>NOT (<code>!</code>)</b> flips true ↔ false. Always join range checks with <code>&amp;&amp;</code>!</p>
+              </div>
+              <div class="${b(step,3)} box highlight small">
+                <strong style="color:var(--primary);">3. Short-Circuiting (Smart Stopping)</strong>
+                <p class="muted">C reads left-to-right and stops the instant the answer is certain—so if the left side of <code>&amp;&amp;</code> is false, C skips the right side completely (preventing crashes like divide-by-zero)!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Relational",
+        time: "43–47 min",
         subtitle: "Relational Operators (==, !=, <, >, <=, >=)",
-        notes: "Explain that relational operators compare two values and ALWAYS return `int` `1` (true) or `0` (false). Call out the two classic bugs: (1) writing `=` instead of `==`, and (2) math-style chaining `10 < x < 20` (in C, `10 < x` evaluates first to `0` or `1`, and BOTH `0 < 20` and `1 < 20` are ALWAYS true!).",
+        notes: "Show the 6 relational operators and highlight the two classic traps: `=` vs `==`, and math-style chaining `10 < x < 20`.",
         question: "\"Why does `int ok = (10 < 5 < 20);` evaluate to `1` (true) in C?!\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>8. Relational Operators (Comparisons → <code>1</code> or <code>0</code>)</h2>
+            <h2>11. Relational Operators (Comparisons → <code>1</code> or <code>0</code>)</h2>
             <div class="${b(step,1)} box" style="overflow-x:auto;">
               <table>
                 <thead><tr><th>Operator</th><th>Meaning</th><th>Example (<code>a=5, b=8</code>)</th><th>Result</th></tr></thead>
@@ -580,15 +666,15 @@ int b = a++;
           </div>`
       },
       {
-        short: "9. Logical",
-        time: "44–50 min",
+        short: "12. Logical",
+        time: "47–52 min",
         subtitle: "Logical Operators (&&, ||, !) & Short-Circuit Evaluation",
-        notes: "Show the truth tables for AND (`&&`), OR (`||`), and NOT (`!`). Explain C's truthiness rule: `0` is false, ANY non-zero value (`1`, `-5`, `255`) is treated as true! Then demonstrate Short-Circuit Evaluation—one of C's coolest safety features: in `A && B`, if `A` is false, C NEVER evaluates `B`! In `A || B`, if `A` is true, C NEVER evaluates `B`!",
+        notes: "Show the truth tables for AND (`&&`), OR (`||`), and NOT (`!`), plus the Short-Circuit divide-by-zero guard and side-effect warning.",
         question: "\"In `(denom != 0) && (100 / denom > 5)`, what happens when `denom` is `0`? Why doesn't it crash?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>9. Logical Operators (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) &amp; Short-Circuiting</h2>
+            <h2>12. Logical Operators (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) &amp; Short-Circuiting</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box" style="overflow-x:auto;">
                 <table>
@@ -616,16 +702,42 @@ if (denom != 0 &amp;&amp; (100 / denom &gt; 5)) {
           </div>`
       },
       {
-        short: "10. Bitwise",
-        time: "50–58 min",
+        short: "13. Bit Theory",
+        time: "52–56 min",
+        subtitle: "Theory: Why Think in Bits (8 Switches) & Order of Operations",
+        notes: "Give non-CS students the intuition behind bitwise operators BEFORE showing `&`, `|`, `^`, `~`! Explain: a single 8-bit byte can hold 8 independent ON/OFF light switches (Power, Wi-Fi, Mute, Alert...)—saving 8× memory and controlling hardware pins directly. Also introduce why Precedence & Associativity (BODMAS for C) decide which operator executes first.",
+        question: "\"Why would an engineer store 8 ON/OFF settings inside ONE `unsigned char` instead of 8 separate `int` variables?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Theory: Thinking in Bits &amp; Order of Operations</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Byte as "8 Light Switches"</strong>
+                <p class="muted">Logical <code>&amp;&amp;</code>/<code>||</code> look at a number as one Yes/No. <b>Bitwise ops</b> treat each <code>unsigned char</code> as <b>8 separate ON/OFF switches</b>—letting 1 byte pack 8 hardware or setting flags!</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. What Bit Masks Do</strong>
+                <p class="muted">Think of a <b>mask</b> like tape over a wall switchboard: <b>OR (<code>|</code>)</b> turns specific switches ON, <b>AND (<code>&amp;</code>)</b> reads or clears switches, and <b>XOR (<code>^</code>)</b> flips switches!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">3. BODMAS / Precedence in C</strong>
+                <p class="muted">Just like <code>2 + 3 * 4</code> multiplies before adding, C assigns priorities to every operator. When mixing families (e.g., bitwise + <code>==</code>), parentheses <code>( )</code> keep your intent 100% clear!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Bitwise",
+        time: "56–62 min",
         subtitle: "Bitwise Operators (&, |, ^, ~) — Operating Bit-by-Bit",
-        notes: "Crucial for systems & embedded C! Contrast logical (`&&`, `||` — whole value true/false) with bitwise (`&`, `|`, `^`, `~` — compares each individual bit column 0..7!). Teach the 4 classic bit patterns: `&` clears/masks bits, `|` sets bits to 1, `^` toggles/flips bits, and `~` inverts every bit.",
+        notes: "Walk through the bitwise truth table, bit-by-bit alignment (`12 & 10`), and the 4 Golden Bit Idioms using `unsigned` types.",
         question: "\"How do you test if an integer `n` is odd using `&` instead of `%`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:13px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>10. Bitwise Operators (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>)</h2>
+              <h2>14. Bitwise Operators (<code>&amp;</code>, <code>|</code>, <code>^</code>, <code>~</code>)</h2>
               <span class="badge">Bit-by-Bit Hardware Control</span>
             </div>
             <div class="grid-2">
@@ -657,15 +769,15 @@ if (denom != 0 &amp;&amp; (100 / denom &gt; 5)) {
           </div>`
       },
       {
-        short: "11. Bit Lab",
-        time: "58–66 min",
+        short: "15. Bit Lab",
+        time: "62–69 min",
         subtitle: "Bitwise Shifts (<<, >>) & Interactive 8-Bit Playground",
         notes: "Demonstrate << (left shift fills 0s on right, multiplying by 2^k) and >> (right shift divides unsigned values by 2^k). Then use the LIVE Interactive 8-Bit Playground right on screen! Click individual bits in A and B, switch operations (AND, OR, XOR, NOT, << 1, >> 1), and ask students to predict the binary, hex, and decimal result before clicking!",
         question: "\"If `unsigned char x = 5;` (`00000101`), what is `x << 2` in binary and decimal?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <h2>11. Bitwise Shifts (<code>&lt;&lt;</code>, <code>&gt;&gt;</code>) &amp; Interactive 8-Bit Playground</h2>
+            <h2>15. Bitwise Shifts (<code>&lt;&lt;</code>, <code>&gt;&gt;</code>) &amp; Interactive 8-Bit Playground</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box small">
                 <strong>Left Shift (<code>&lt;&lt;</code>) → Multiply by 2<sup>k</sup></strong>
@@ -718,15 +830,15 @@ y &gt;&gt; 2                // 0000 0101 (5  = 20 / 4)</pre>
           </div>`
       },
       {
-        short: "12. Ternary/sizeof",
-        time: "66–71 min",
+        short: "16. Ternary/sizeof",
+        time: "69–74 min",
         subtitle: "Ternary (?:), sizeof & Comma Operators",
         notes: "Cover C's only 3-operand operator (`?:` Ternary conditional), review `sizeof` as a true compile-time operator (NOT a function!), and explain why `sizeof(x++)` never increments `x` because `sizeof` only inspects the expression's type at compile-time.",
         question: "\"In `int x = 5; size_t s = sizeof(x++);`, what is `x` on the next line? `5` or `6`?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>12. Ternary (<code>?:</code>), <code>sizeof</code> &amp; Comma Operators</h2>
+            <h2>16. Ternary (<code>?:</code>), <code>sizeof</code> &amp; Comma Operators</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">1. Ternary Conditional (<code>?:</code>)</strong>
@@ -755,15 +867,15 @@ for (int i=0, j=10; i&lt;j; i++, j--)</pre>
           </div>`
       },
       {
-        short: "13. Precedence",
-        time: "71–80 min",
+        short: "17. Precedence",
+        time: "74–80 min",
         subtitle: "Operator Precedence & Associativity",
         notes: "Explain that C has ~15 precedence levels, and nobody memorizes all 15—you memorize the top tiers and use parentheses `( )` for everything else! Point out one infamous C precedence trap: relational `==` and `!=` have HIGHER precedence than bitwise `&` and `|`! So `flags & 0x04 == 0` actually parses as `flags & (0x04 == 0)` (`flags & 0`) unless you write `(flags & 0x04) == 0`!",
         question: "\"Without parentheses, does `2 + 3 * 4 == 14` evaluate `(2 + 3) * 4` or `2 + (3 * 4)`? What about `flags & 1 == 1`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:13px;">
-            <h2>13. Operator Precedence &amp; Associativity</h2>
+            <h2>17. Operator Precedence &amp; Associativity</h2>
             <div class="${b(step,1)} box" style="overflow-x:auto;">
               <table>
                 <thead><tr><th>Priority</th><th>Operators</th><th>Associativity</th></tr></thead>
@@ -785,7 +897,7 @@ for (int i=0, j=10; i&lt;j; i++, j--)</pre>
           </div>`
       },
       {
-        short: "14. Live Code",
+        short: "18. Live Code",
         time: "80–85 min",
         subtitle: "Live C17 Walkthrough: operators_demo.c",
         notes: "Run through one clean, self-contained C17 demo combining modulo, prefix vs postfix, short-circuit logic, ternary, and bitwise set/clear/toggle!",
@@ -794,7 +906,7 @@ for (int i=0, j=10; i&lt;j; i++, j--)</pre>
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>14. Putting It Together (<code>operators_demo.c</code>)</h2>
+              <h2>18. Putting It Together (<code>operators_demo.c</code>)</h2>
               <code>gcc -std=c17 -Wall -Wextra operators_demo.c -o ops</code>
             </div>
             <div class="grid-2" style="align-items:start;">
@@ -827,15 +939,15 @@ int main(void) {
           </div>`
       },
       {
-        short: "15. Lab & H.W",
+        short: "19. Lab & H.W",
         time: "85–90 min",
         subtitle: "In-Class Mini-Lab, Exit Quiz & Day 2 Homework",
-        notes: "Finish with a 5-minute hands-on mini-lab, 5-question verbal exit check, and Day 2 homework leading straight into Day 3 (Control Flow: if/else, switch, for/while loops)!",
-        question: "\"Preview of Day 3: How do we make decisions (`if`/`else`/`switch`) and repeat code (`for`/`while`)?\"",
+        notes: "Finish with a 5-minute hands-on mini-lab, 5-question verbal exit check, and Day 2 homework leading straight into Day 3 (Bitwise Shifts, printf/scanf I/O & Constants)!",
+        question: "\"Preview of Day 3: How do we read user input from the keyboard with `scanf()` and format output cleanly with `printf()`?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>15. Live Mini-Lab, Quick Check &amp; Day 2 Homework</h2>
+            <h2>19. Live Mini-Lab, Quick Check &amp; Day 2 Homework</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>

@@ -138,6 +138,14 @@
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .box.highlight { border: 2px solid var(--primary); }
+    .theory-box {
+      background: color-mix(in srgb, var(--c2) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--c2) 45%, var(--border));
+      border-left: 4px solid var(--c2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
     .muted { color: var(--muted); }
     .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
     .small { font-size: 13px; }
@@ -429,15 +437,41 @@ int ok = (denom != 0) &amp;&amp; (100 / denom &gt; 5);
           </div>`
       },
       {
-        short: "4. Shifts << >>",
-        time: "19–23 min",
+        short: "4. Shift Theory",
+        time: "19–22 min",
+        subtitle: "Theory: Why Bit Shifting Multiplies & Divides by Powers of 2",
+        notes: "Give non-CS students a quick decimal-vs-binary analogy BEFORE showing `<<` and `>>`! In everyday base-10, shifting digits left (`5 -> 50 -> 500`) multiplies by 10. In binary (base-2), every column is a power of 2 (`128 64 32 16 8 4 2 1`), so sliding all bits left by 1 multiplies by 2, and sliding right divides by 2!",
+        question: "\"In everyday decimal, adding a 0 on the right turns `5` into `50` (× 10). What does adding a `0` bit on the right in binary (`0101` → `1010`) multiply by?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>4. Theory: How Bit Shifting Works (Base-10 vs. Base-2)</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c1);">1. Base-10 Analogy (Familiar)</strong>
+                <p class="muted">In decimal, columns are powers of 10 (<code>100, 10, 1</code>). Sliding digits left (<code>5</code> → <code>50</code>) multiplies by <b>10</b>; sliding right (<code>50</code> → <code>5</code>) divides by <b>10</b>.</p>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);">2. Binary Base-2 (<code>&lt;&lt;</code> &amp; <code>&gt;&gt;</code>)</strong>
+                <p class="muted">In binary, columns are powers of 2 (<code>..., 16, 8, 4, 2, 1</code>). Sliding bits 1 step left (<code>&lt;&lt; 1</code>) multiplies by <b>2</b>; sliding <i>k</i> steps multiplies by <b>2<sup>k</sup></b>!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">3. Falling Off the Edge</strong>
+                <p class="muted">An 8-bit locker only has 8 slots! Any bit pushed past bit 7 (left) or past bit 0 (right) drops off and disappears—so always use <code>unsigned</code> types.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Shifts << >>",
+        time: "22–26 min",
         subtitle: "Bitwise Shifts (<< Left Shift & >> Right Shift)",
         notes: "Demonstrate << (left shift fills 0s on right, multiplying by 2^k) and >> (right shift divides unsigned values by 2^k). Explain that bits shifted off the 8-bit boundary disappear, and emphasize using unsigned types when shifting so sign bits never cause surprises. Next slide is our interactive shift lab!",
         question: "\"If `unsigned char x = 5;` (`00000101`), what is `x << 2` in binary and decimal?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>4. Bitwise Shifts (<code>&lt;&lt;</code>, <code>&gt;&gt;</code>)</h2>
+            <h2>5. Bitwise Shifts (<code>&lt;&lt;</code>, <code>&gt;&gt;</code>)</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">Left Shift (<code>&lt;&lt;</code>) → Multiply by 2<sup>k</sup></strong>
@@ -460,15 +494,15 @@ y &gt;&gt; 5                // 0000 0000 (bits fall off!)</pre>
           </div>`
       },
       {
-        short: "5. Shift Lab",
-        time: "23–28 min",
+        short: "6. Shift Lab",
+        time: "26–30 min",
         subtitle: "Interactive Shift Demonstration (8-Bit Visualizer)",
         notes: "Use this dedicated Interactive Shift Demonstration! Slide Initial value (0–255), toggle Left shift << vs Right shift >>, adjust Number of positions (0–7), or click individual Original bits—and ask students to predict the 8-bit result and C17 expression before sliding!",
         question: "\"Try setting Initial value = 128 (`10000000`) and Left shift << 1 on an 8-bit result—why does it become `0`?\"",
         beats: 1,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <h2>5. Interactive Shift Demonstration</h2>
+            <h2>6. Interactive Shift Demonstration</h2>
             <div class="${b(step,1)} shift-card">
               <div style="display:flex;flex-direction:column;gap:6px;">
                 <div class="shift-row-head">
@@ -515,15 +549,15 @@ y &gt;&gt; 5                // 0000 0000 (bits fall off!)</pre>
           </div>`
       },
       {
-        short: "6. Precedence",
-        time: "28–35 min",
+        short: "7. Precedence",
+        time: "30–36 min",
         subtitle: "Operator Precedence & Associativity",
         notes: "Explain that C has ~15 precedence levels, and nobody memorizes all 15—memorize the top tiers and use parentheses `( )` for everything else! Point out one infamous C precedence trap: relational `==` and `!=` have HIGHER precedence than bitwise `&` and `|`! So `flags & 0x04 == 0` parses as `flags & (0x04 == 0)` unless you write `(flags & 0x04) == 0`!",
         question: "\"Without parentheses, does `2 + 3 * 4` evaluate `(2 + 3) * 4` or `2 + (3 * 4)`? What about `flags & 1 == 1`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:13px;">
-            <h2>6. Operator Precedence &amp; Associativity</h2>
+            <h2>7. Operator Precedence &amp; Associativity</h2>
             <div class="${b(step,1)} box" style="overflow-x:auto;">
               <table>
                 <thead><tr><th>Priority</th><th>Operators</th><th>Associativity</th></tr></thead>
@@ -545,15 +579,15 @@ y &gt;&gt; 5                // 0000 0000 (bits fall off!)</pre>
           </div>`
       },
       {
-        short: "7. sizeof & ?:",
-        time: "35–41 min",
+        short: "8. sizeof & ?:",
+        time: "36–41 min",
         subtitle: "sizeof, Ternary (?:) & Comma Operators",
         notes: "Review `sizeof` as a true compile-time operator (NOT a function!)—explain why `sizeof(x++)` never increments `x`, and remind students to print `sizeof` results with `%zu`. Also cover Ternary (`?:`) as a compact value-picker and `,` in `for` loops.",
         question: "\"In `int x = 5; size_t s = sizeof(x++);`, what is `x` on the next line? `5` or `6`?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>7. <code>sizeof</code>, Ternary (<code>?:</code>) &amp; Comma Operators</h2>
+            <h2>8. <code>sizeof</code>, Ternary (<code>?:</code>) &amp; Comma Operators</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">1. <code>sizeof</code> Is an Operator!</strong>
@@ -582,15 +616,41 @@ for (int i=0, j=10; i&lt;j; i++, j--)</pre>
           </div>`
       },
       {
-        short: "8. printf I/O",
-        time: "41–48 min",
+        short: "9. I/O Theory",
+        time: "41–46 min",
+        subtitle: "Theory: How printf, RAM Addresses (&) & the Input Buffer Work",
+        notes: "Give non-CS students the three mental models behind C I/O BEFORE showing `printf`/`scanf` code! (1) `printf` is a fill-in-the-blank template; (2) Why `scanf` needs `&age` (delivery address in RAM) while `printf` only reads a photocopy of `age`; (3) Why keyboard input waits in a FIFO queue (`stdin` buffer)—explaining why pressing Enter leaves `'\\n'` sitting behind for the next `%c`!",
+        question: "\"If `age` is a house containing the number 20, why does `printf` only need a photocopy of 20 while `scanf` needs the house address `&age`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>9. Theory: How Input &amp; Output Work Under the Hood</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c1);">1. <code>printf()</code> — "Form Template"</strong>
+                <p class="muted"><code>printf</code> works like a fill-in-the-blank letter: every <code>%</code> specifier (<code>%d</code>, <code>%.2f</code>, <code>%c</code>) is a blank slot filled left-to-right by values after the comma.</p>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);">2. Why <code>scanf()</code> Needs <code>&amp;</code></strong>
+                <p class="muted"><code>printf</code> only <i>reads</i> a copy of <code>age</code>. <code>scanf</code> has to <b>write new data into your RAM locker</b>—so <code>&amp;age</code> hands it the exact memory address where <code>age</code> lives!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">3. The Keyboard Buffer (<code>stdin</code>)</strong>
+                <p class="muted">Typing <code>42</code> + <b>Enter</b> puts <code>['4', '2', '\\n']</code> into a waiting queue. <code>%d</code> reads <code>42</code> and stops, leaving <code>'\\n'</code> sitting in line until skipped!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. printf I/O",
+        time: "46–51 min",
         subtitle: "Formatted Output with printf()",
-        notes: "Now shift to Part 2: Getting Input & Output! So far we only printed basic values with `printf`. Show students full control over `printf`: specifiers (`%d`, `%u`, `%f`, `%lf`, `%c`, `%s`), decimal precision (`%.2f`), field width & zero-padding (`%5d`, `%04d`), and escape sequences (`\\n`, `\\t`).",
+        notes: "Show full control over `printf`: specifiers (`%d`, `%u`, `%f`, `%lf`, `%c`, `%s`), decimal precision (`%.2f`), field width & zero-padding (`%5d`, `%04d`), and escape sequences (`\\n`, `\\t`).",
         question: "\"If `float gpa = 3.8567f;`, what does `printf(\"%.2f\", gpa);` print?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>8. Mastering Output with <code>printf()</code></h2>
+            <h2>10. Mastering Output with <code>printf()</code></h2>
             <div class="grid-2">
               <div class="${b(step,1)} box" style="overflow-x:auto;">
                 <table>
@@ -620,15 +680,15 @@ printf("%.2f\\n", 3.856f); // 3.86   (rounded!)</pre>
           </div>`
       },
       {
-        short: "9. scanf Input",
-        time: "48–56 min",
+        short: "11. scanf Input",
+        time: "51–57 min",
         subtitle: "Reading User Input with scanf()",
-        notes: "Introduce `scanf()`! Explain WHY `&` (the address-of operator) is required: `printf` only needs to READ the value of `age`, whereas `scanf` needs to MODIFY `age` inside memory, so you must hand `scanf` the memory address `&age`! Also show reading multiple values in one call and checking return value.",
+        notes: "Walk through `scanf(\"%d\", &age);`, reading multiple values in one call, and checking the return count (`int count = scanf(...)`).",
         question: "\"Why does `printf(\"%d\", age);` NOT use `&`, while `scanf(\"%d\", &age);` MUST use `&`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>9. Getting User Input with <code>scanf()</code></h2>
+            <h2>11. Getting User Input with <code>scanf()</code></h2>
             <div class="grid-2">
               <div class="${b(step,1)} box highlight">
                 <strong>Basic <code>scanf()</code> Pattern</strong>
@@ -656,15 +716,15 @@ scanf("%d %f", &amp;a, &amp;b);
           </div>`
       },
       {
-        short: "10. scanf Traps",
-        time: "56–63 min",
+        short: "12. scanf Traps",
+        time: "57–63 min",
         subtitle: "Common scanf() Traps & Single-Char I/O (getchar / putchar)",
-        notes: "Save your students from the #1 beginner C frustration! When they read an `int` and then a `char`, the `Enter` key (`\\n`) stays in the input buffer and `scanf(\"%c\", &ch)` grabs `\\n` instead of waiting! Putting a space before `%c` (`scanf(\" %c\", &ch)`) tells scanf to skip leftover whitespace/newlines! Also introduce `getchar()` and `putchar()`.",
+        notes: "Save your students from the #1 beginner C frustration! Show missing `&`, leftover `\\n` fixed by `\" %c\"`, avoiding `\\n` inside `scanf` format strings, and `getchar()`/`putchar()`.",
         question: "\"If you run `scanf(\"%d\", &num);` then `scanf(\"%c\", &grade);`, why does the second `scanf` seem to skip waiting for input?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>10. <code>scanf()</code> Traps &amp; Character I/O (<code>getchar</code> / <code>putchar</code>)</h2>
+            <h2>12. <code>scanf()</code> Traps &amp; Character I/O (<code>getchar</code> / <code>putchar</code>)</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box small" style="border-color:var(--err);">
                 <strong style="color:var(--err);">Trap 1 — Missing <code>&amp;</code></strong>
@@ -692,15 +752,41 @@ putchar(ch);        // prints 1 char fast</pre>
           </div>`
       },
       {
-        short: "11. Constants",
-        time: "63–69 min",
+        short: "13. Prep Theory",
+        time: "63–67 min",
+        subtitle: "Theory: Magic Numbers, Truthiness & How Letters Map to ASCII Numbers",
+        notes: "Give non-CS students the 'why' behind all three Day-4 prep topics before showing code! (1) Why raw numbers (`40`) make code fragile and how named constants fix it; (2) How C reduces every Yes/No condition down to `0` vs non-zero; (3) How letters live in RAM as ordered ASCII ID numbers.",
+        question: "\"Why is it risky to scatter the raw number `40` in 10 places instead of naming it `PASS_MARK`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Theory: Constants, Truthiness &amp; ASCII Encoding</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c3);">1. Why Avoid "Magic Numbers"?</strong>
+                <p class="muted">Raw numbers like <code>40</code> or <code>0.05</code> carry no meaning. Naming them (<code>PASS_MARK</code>, <code>TAX_RATE</code>) makes business rules readable and prevents accidental edits.</p>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);">2. How C Tests True vs. False</strong>
+                <p class="muted">Tomorrow's <code>if (...)</code> statements check one simple engine: <code>0</code> means <b>False</b>, and <b>any non-zero value</b> means <b>True</b>. <code>&lt;stdbool.h&gt;</code> gives clean <code>true</code>/<code>false</code> names.</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">3. Letters Are Numbers (ASCII)</strong>
+                <p class="muted">Memory holds only numbers—so <b>ASCII</b> assigns sequential IDs (<code>'A'=65, 'B'=66, ..., 'Z'=90</code>). That alphabetical order lets us test ranges like <code>'A'..'Z'</code> cleanly!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Constants",
+        time: "67–71 min",
         subtitle: "Constants Before Conditionals: const vs. #define",
-        notes: "Now cover Part 3: three essential basics right before Day 4's Conditional Statements! First: Constants (`const` and `#define`). When students write `if (score >= 40)` in Day 4, hardcoding `40` everywhere is messy—naming `const int PASS_MARK = 40;` or `#define MAX_RETRY 3` makes code clean and readable.",
+        notes: "Show `const int PASS_MARK = 40;` vs `#define MAX_SCORE 100` and why `const` provides compiler type checking and scope safety.",
         question: "\"Why is `const int PASS_MARK = 40;` better than scattering the raw number `40` in 10 different places?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>11. Defining Constants: <code>const</code> vs. <code>#define</code></h2>
+            <h2>14. Defining Constants: <code>const</code> vs. <code>#define</code></h2>
             <div class="grid-3">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">1. <code>const</code> Read-Only Variable</strong>
@@ -723,15 +809,15 @@ const float TAX_RATE = 0.05f;
           </div>`
       },
       {
-        short: "12. Truthiness",
-        time: "69–75 min",
+        short: "15. Truthiness",
+        time: "71–75 min",
         subtitle: "Truthiness & <stdbool.h> (Bridge to Day 4 Conditionals)",
         notes: "Bridge directly to Day 4 (`if` statements)! Every `if (condition)` simply evaluates an expression and checks if it is `0` (false) or non-zero (true). Introduce `<stdbool.h>` (`bool`, `true`, `false` in C17) so students can store comparison results cleanly before branching tomorrow.",
         question: "\"If `int x = -5;`, is `x` considered true or false by C? What does `bool flag = -5;` store?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>12. Truthiness &amp; <code>&lt;stdbool.h&gt;</code> (Direct Prep for Day 4!)</h2>
+            <h2>15. Truthiness &amp; <code>&lt;stdbool.h&gt;</code> (Direct Prep for Day 4!)</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box">
                 <strong>How C Evaluates Conditions</strong>
@@ -757,7 +843,7 @@ bool is_even = (score % 2 == 0); // 0 (false)</pre>
           </div>`
       },
       {
-        short: "13. ASCII & Chars",
+        short: "16. ASCII & Chars",
         time: "75–80 min",
         subtitle: "ASCII Character Codes & Range Checks (Prep for Day 4)",
         notes: "Show the 3 key ASCII landmarks (`'0' = 48`, `'A' = 65`, `'a' = 97`). Explain how students can test if a `char ch` is a digit, uppercase, or lowercase using relational + logical operators (`ch >= '0' && ch <= '9'`) and convert uppercase to lowercase (`ch + ('a' - 'A')`).",
@@ -765,7 +851,7 @@ bool is_even = (score % 2 == 0); // 0 (false)</pre>
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>13. ASCII Character Codes &amp; Comparisons</h2>
+            <h2>16. ASCII Character Codes &amp; Comparisons</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box small">
                 <strong style="color:var(--c1);">3 Must-Know ASCII Anchors</strong>
@@ -793,7 +879,7 @@ char low = 'G' + ('a'-'A'); // 'g'</pre>
           </div>`
       },
       {
-        short: "14. Math & Cast",
+        short: "17. Math & Cast",
         time: "80–83 min",
         subtitle: "Quick <math.h> Helpers & Casting Reminder",
         notes: "Give a quick 3-minute tour of `<math.h>` (`sqrt`, `pow`, `fabs`, `abs` in `<stdlib.h>`) so students can solve math exercises cleanly. Remind Linux GCC users about `-lm` if linking math functions, and recap `(float)a / b` casting before printing percentages.",
@@ -801,7 +887,7 @@ char low = 'G' + ('a'-'A'); // 'g'</pre>
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>14. Quick <code>&lt;math.h&gt;</code> Helpers &amp; Percentage Casting</h2>
+            <h2>17. Quick <code>&lt;math.h&gt;</code> Helpers &amp; Percentage Casting</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box small">
                 <strong style="color:var(--c1);">Common <code>&lt;math.h&gt;</code> Functions</strong>
@@ -825,7 +911,7 @@ printf("Score: %.1f%%\\n", pct); // 84.0%</pre>
           </div>`
       },
       {
-        short: "15. Live Code",
+        short: "18. Live Code",
         time: "83–87 min",
         subtitle: "Live C17 Walkthrough: student_check.c",
         notes: "Put today's operators, I/O (`printf` + `scanf` with leading space for `%c`), `const`, `bool`, ASCII checks, ternary `?:`, and bitwise odd check into one runnable program!",
@@ -834,7 +920,7 @@ printf("Score: %.1f%%\\n", pct); // 84.0%</pre>
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>15. Putting It Together (<code>student_check.c</code>)</h2>
+              <h2>18. Putting It Together (<code>student_check.c</code>)</h2>
               <code>gcc -std=c17 -Wall -Wextra student_check.c -o check</code>
             </div>
             <div class="grid-2" style="align-items:start;">
@@ -868,7 +954,7 @@ int main(void) {
           </div>`
       },
       {
-        short: "16. Lab & H.W",
+        short: "19. Lab & H.W",
         time: "87–90 min",
         subtitle: "In-Class Mini-Lab, Exit Quiz & Day 3 Homework",
         notes: "Finish with a 5-minute hands-on mini-lab, 5-question verbal exit quiz, and Day 3 homework leading directly into Day 4: Conditional Statements (if, else if, else, switch)!",
@@ -876,7 +962,7 @@ int main(void) {
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>16. Live Mini-Lab, Quick Check &amp; Day 3 Homework</h2>
+            <h2>19. Live Mini-Lab, Quick Check &amp; Day 3 Homework</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>

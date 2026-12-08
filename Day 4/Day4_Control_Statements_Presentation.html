@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 4: Decision &amp; Selection Statements in C (C17)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12.5px, 1.1vw, 14.5px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      transition: all 0.15s ease;
+    }
+    .trace-line.hit {
+      border-color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 14%, var(--card));
+      font-weight: 700;
+    }
+    .trace-line.fail {
+      border-color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 10%, var(--card));
+    }
+    .trace-line.skip { opacity: 0.55; }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-fail { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .slider { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 4 • C17 • 90-MIN</span>
+          <h1>C Programming: Decision &amp; Selection Statements (<code>if</code>, <code>else if</code>, <code>switch</code>)</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+
+    // Interactive Decision Lab state (Slide 9)
+    let decMode = "if"; // "if" | "switch"
+    let decScore = 82;
+    let swCmd = "A";
+    let swBreak = true;
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–05 min",
+        subtitle: "Today's 90-Minute Day 4 Plan — Decision-Making in C17",
+        notes: "Welcome to Day 4! On Day 3 we mastered operators, printf/scanf I/O, constants, and truthiness (0 vs non-zero). Until today, every program ran straight down line by line. Today we learn the theory and syntax of Decision-Making (Selection): if, if-else, else if, nested if, and switch!",
+        question: "\"Yesterday we used `?:` to pick between two values. What if we want our program to run completely different actions depending on an exam score or menu choice?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>1. Day 4 Roadmap: Decision &amp; Selection Statements</h2>
+              <span class="badge">90-Min • C17 Standard</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Part 1: Flow Theory &amp; Binary Decisions (26 mins)</strong>
+                <ul class="small muted">
+                  <li>Theory: Sequential recipe vs. branching paths &amp; Truthiness</li>
+                  <li>Theory: Single detour (<code>if</code>) vs. two-way fork (<code>if-else</code>)</li>
+                  <li>Coding <code>if</code> / <code>if-else</code> &amp; why braces <code>{ }</code> matter</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong style="color:var(--c2);">Part 2: Multi-Way Decisions (28 mins)</strong>
+                <ul class="small muted">
+                  <li>Theory: Top-down waterfall (<code>else if</code>) vs. nested checks</li>
+                  <li>Coding <code>else if</code> ladders &amp; nested <code>if</code></li>
+                  <li>Theory &amp; code for <code>switch</code>, <code>break;</code> &amp; fall-through</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box">
+                <strong style="color:var(--c3);">Part 3: Decision Lab &amp; Bug Checklist (20 mins)</strong>
+                <ul class="small muted">
+                  <li>Interactive Decision Lab (live <code>else if</code> &amp; <code>switch</code> trace)</li>
+                  <li>Top 6 conditional bugs (<code>=</code> vs <code>==</code>, stray <code>;</code>, missing <code>break</code>)</li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box">
+                <strong style="color:var(--c4);">Part 4: Live Code, Lab &amp; Homework (16 mins)</strong>
+                <ul class="small muted">
+                  <li>Walkthrough: <code>IfElseDemo.c</code> &amp; <code>SwitchDemo.c</code></li>
+                  <li>In-class mini-lab &amp; 5-question exit quiz</li>
+                  <li>Day 4 homework + preview of Day 5 (Loops!)</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Flow Theory",
+        time: "05–13 min",
+        subtitle: "Theory: How Computers Follow Instructions & Why Branching Exists",
+        notes: "Start with pure intuition for non-CS students! Compare Sequential Execution to a cooking recipe (Step 1, Step 2, Step 3 straight down). Then show why real apps need Selection (choosing one path based on data). Connect back to Day 3's Truthiness Engine: 0 = FALSE, any non-zero value = TRUE.",
+        question: "\"If `int balance = -50;`, does `if (balance)` treat `-50` as TRUE or FALSE in C? Why?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>2. Theory: Control Flow &amp; How Decisions Work</h2>
+            <div class="grid-2" style="align-items:center;">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Sequential Flow vs. Selection (Branching)</strong>
+                <svg viewBox="0 0 340 175" style="width:100%;height:auto;margin-top:6px;">
+                  <text x="65" y="16" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="bold">SEQUENTIAL (Default)</text>
+                  <rect x="25" y="26" width="80" height="26" rx="5" fill="none" stroke="var(--c1)" stroke-width="1.8"/>
+                  <text x="65" y="43" text-anchor="middle" fill="var(--fg)" font-size="11">Step 1</text>
+                  <path d="M65 52 L65 68" stroke="var(--muted)" stroke-width="1.6"/>
+                  <rect x="25" y="70" width="80" height="26" rx="5" fill="none" stroke="var(--c1)" stroke-width="1.8"/>
+                  <text x="65" y="87" text-anchor="middle" fill="var(--fg)" font-size="11">Step 2</text>
+                  <path d="M65 96 L65 112" stroke="var(--muted)" stroke-width="1.6"/>
+                  <rect x="25" y="114" width="80" height="26" rx="5" fill="none" stroke="var(--c1)" stroke-width="1.8"/>
+                  <text x="65" y="131" text-anchor="middle" fill="var(--fg)" font-size="11">Step 3</text>
+
+                  <line x1="130" y1="12" x2="130" y2="162" stroke="var(--border)" stroke-dasharray="4 3"/>
+
+                  <text x="235" y="16" text-anchor="middle" fill="var(--primary)" font-size="11" font-weight="bold">SELECTION (Decision)</text>
+                  <polygon points="235,28 295,52 235,76 175,52" fill="color-mix(in srgb, var(--primary) 10%, transparent)" stroke="var(--primary)" stroke-width="2"/>
+                  <text x="235" y="56" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="bold">Condition?</text>
+                  <path d="M175 52 L160 52 L160 95" fill="none" stroke="var(--ok)" stroke-width="1.8"/>
+                  <text x="155" y="46" fill="var(--ok)" font-size="10" font-weight="bold">TRUE</text>
+                  <rect x="135" y="96" width="76" height="26" rx="5" fill="none" stroke="var(--ok)" stroke-width="1.8"/>
+                  <text x="173" y="113" text-anchor="middle" fill="var(--fg)" font-size="11">Path A</text>
+                  <path d="M295 52 L310 52 L310 95" fill="none" stroke="var(--warn)" stroke-width="1.8"/>
+                  <text x="310" y="46" text-anchor="middle" fill="var(--warn)" font-size="10" font-weight="bold">FALSE</text>
+                  <rect x="262" y="96" width="76" height="26" rx="5" fill="none" stroke="var(--warn)" stroke-width="1.8"/>
+                  <text x="300" y="113" text-anchor="middle" fill="var(--fg)" font-size="11">Path B</text>
+                  <path d="M173 122 L173 145 L300 145 L300 122 M235 145 L235 162" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+                </svg>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c1);">What Is Control Flow?</strong>
+                  <p class="muted">By default, the CPU reads C like a recipe: <b>line 1, then line 2, then line 3</b>. <b>Control statements</b> let a program inspect input and choose which lines should execute.</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <strong style="color:var(--c2);">Three Families of Control Flow:</strong>
+                  <ul class="muted">
+                    <li><b>Selection (Day 4):</b> <code>if</code>, <code>if-else</code>, <code>else if</code>, <code>switch</code></li>
+                    <li><b>Iteration (Day 5):</b> <code>while</code>, <code>do-while</code>, <code>for</code></li>
+                    <li><b>Jumps:</b> <code>break</code>, <code>continue</code>, <code>return</code></li>
+                  </ul>
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Truthiness Engine (Day 3):</b> Inside any condition, <code>0</code> (<code>0.0</code>, <code>'\\0'</code>) is <b>FALSE</b>; <b>any non-zero value</b> (<code>1</code>, <code>-3</code>, <code>42</code>) is <b>TRUE</b>!
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. if Theory",
+        time: "13–21 min",
+        subtitle: "Theory: Single-Path if (Optional Detour) vs. Two-Way if-else (Fork)",
+        notes: "Give students the clear mental distinction between plain `if` (an optional extra step: 'If battery < 20%, show alert; either way keep running') and `if-else` (a mutually exclusive fork: 'Either Pass OR Fail, never both'). Also explain WHY curly braces `{ }` are essential in C because C ignores visual indentation!",
+        question: "\"What is the difference between putting two independent `if` statements vs. one `if-else`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>3. Theory: Simple <code>if</code> vs. Two-Way <code>if-else</code></h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c2);">1. Simple <code>if</code> — "Optional Detour"</strong>
+                <p class="muted"><b>Analogy:</b> <i>"If it is raining, grab an umbrella."</i></p>
+                <ul class="muted">
+                  <li>Runs the extra block <b>only when true</b>.</li>
+                  <li>When false, simply skips the block and continues the program.</li>
+                  <li>Great for <b>guard checks</b> (e.g., rejecting negative input early).</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);">2. <code>if-else</code> — "Mutually Exclusive Fork"</strong>
+                <p class="muted"><b>Analogy:</b> <i>"Pass OR Fail"</i>, <i>"Even OR Odd"</i>.</p>
+                <ul class="muted">
+                  <li>Splits execution into two separate roads.</li>
+                  <li><b>Exactly one</b> branch executes—never both, never neither!</li>
+                  <li><code>else</code> has no condition; it catches everything that failed <code>if</code>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c3);">Why Curly Braces <code>{ }</code> Always Matter:</strong>
+                <p class="muted">Remember from Day 1: C ignores indentation! Without <code>{ }</code>, only the <b>very first line</b> belongs to the <code>if</code>—a second indented line runs every single time!</p>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong style="color:var(--c4);">Condition Rules:</strong>
+                <p class="muted">Wrap conditions in parentheses <code>if (...)</code>, and never put a semicolon <code>;</code> right after <code>if (...)</code>—that creates an empty do-nothing body!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "4. if/else Code",
+        time: "21–29 min",
+        subtitle: "Coding if & if-else in C + Classic Beginner Traps",
+        notes: "Walk through clean `if` guard checks, two-way `if-else` (`IfElseDemo.c`), and the three most common beginner traps: missing `{ }`, `if (x = 0)` assigning instead of comparing, and `if (score < 0);` stray semicolon.",
+        question: "\"What happens when `score = 80` in `if (score < 0); { printf(\"Fail\\n\"); }`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>4. Coding <code>if</code> &amp; <code>if-else</code> + Classic Traps</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Simple Guard + Two-Way Decision</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">if (score &lt; 0 || score &gt; 100) {
+    printf("Out of range!\\n");
+    return 1; // exit early on invalid score
+}
+
+if (score &gt;= PASS_MARK) {
+    printf("Status: PASSED\\n");
+} else {
+    printf("Status: FAILED\\n");
+}</pre>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Missing Braces Bug (Indentation Lie!)</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">if (logged_in)
+    printf("Welcome!\\n");
+    grant_admin(); // BUG: ALWAYS RUNS!
+
+// Fix: ALWAYS use { ... } even for 1 line!</pre>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Trap 1 — Assignment <code>=</code> vs <code>==</code></strong><br/>
+                <code>if (x = 0)</code> stores <code>0</code> (false) in <code>x</code> instead of comparing! Compile with <code>-Wall</code> to catch it.
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Trap 2 — Stray Semicolon <code>;</code></strong><br/>
+                <code>if (score &lt; 0); { printf("Invalid"); }</code><br/>
+                That <code>;</code> is an empty body, so <code>"Invalid"</code> ALWAYS prints!
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Multi-Way Theory",
+        time: "29–36 min",
+        subtitle: "Theory: else if Waterfall vs. Nested Decisions & Dangling else",
+        notes: "Explain the mental model of an `else if` ladder before showing the grade code: imagine sorting coins over slots from narrowest to widest. C checks top-to-bottom and STOPS at the first true match! Then explain Nested `if` (a two-step security gate: first check ticket, then check ID) and the Dangling `else` rule.",
+        question: "\"If you put `if (score >= 50)` BEFORE `else if (score >= 90)`, what grade does `score = 95` receive and why?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>5. Theory: Multi-Way Decisions (<code>else if</code> &amp; Nesting)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. The <code>else if</code> Ladder ("Waterfall Short-Stop")</strong>
+                <p class="muted">When you have <b>3+ mutually exclusive outcomes</b> (Grades A/B/C/D/F, tax tiers):</p>
+                <ul class="muted">
+                  <li>C tests conditions strictly <b>top-to-bottom</b>.</li>
+                  <li>The moment it hits the <b>first TRUE</b> test, it runs that block and <b>skips everything below it</b>!</li>
+                  <li>Therefore, always order checks from <b>tightest/strictest to widest</b> (<code>&gt;= 90</code> before <code>&gt;= 75</code> before <code>&gt;= 50</code>).</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. Nested <code>if</code> ("Two-Step Security Gate")</strong>
+                <p class="muted">Placing an <code>if</code> inside another <code>if</code> models dependent checks:</p>
+                <ul class="muted">
+                  <li>Step 1: Do you have a ticket?</li>
+                  <li><i>Only if yes</i> → Step 2: Are you age 18+?</li>
+                  <li>Lets you print distinct failure messages for Step 1 vs. Step 2.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">Dangling <code>else</code> Rule:</strong> Without braces <code>{ }</code>, C ignores indentation and attaches <code>else</code> to the <b>nearest preceding unmatched <code>if</code></b>!
+              </div>
+              <div class="${b(step,4)} box small">
+                <b>Simplicity Tip:</b> If you don't need separate error messages for Step 1 and Step 2, combine them cleanly with <code>&amp;&amp;</code> (<code>if (has_id &amp;&amp; age &gt;= 18)</code>)!
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "6. else if Code",
+        time: "36–43 min",
+        subtitle: "Coding the else if Ladder & Nested if (IfElseDemo.c)",
+        notes: "Walk through the grading ladder and nested-if vs `&&` comparison directly from `IfElseDemo.c`. Trace `score = 82` line by line so students see `>= 90` false, `>= 75` true, and the rest skipped.",
+        question: "\"Why does `if (has_id && age >= 18)` avoid deep 'arrow code' indentation compared to nested `if`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>6. Coding <code>else if</code> &amp; Nested <code>if</code> (<code>IfElseDemo.c</code>)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Grade Ladder (Tightest → Widest)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">if (score &gt;= 90) {
+    printf("Grade: A\\n");
+} else if (score &gt;= 75) {
+    printf("Grade: B\\n");
+} else if (score &gt;= 50) {
+    printf("Grade: C\\n");
+} else if (score &gt;= 20) {
+    printf("Grade: D\\n");
+} else {
+    printf("Grade: F\\n");
+}</pre>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c2);">Nested <code>if</code> (Distinct Error Messages)</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">if (has_id) {
+    if (age &gt;= 18) {
+        printf("Adult entry allowed.\\n");
+    } else {
+        printf("ID ok, but underage.\\n");
+    }
+} else {
+    printf("No ID, entry denied.\\n");
+}</pre>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <strong style="color:var(--c4);">Flat <code>&amp;&amp;</code> Equivalent (Single Message)</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">if (has_id &amp;&amp; age &gt;= 18) {
+    printf("Entry allowed.\\n");
+} else {
+    printf("Entry denied.\\n");
+}</pre>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. switch Theory",
+        time: "43–51 min",
+        subtitle: "Theory: How switch Works & When to Use switch vs. else if",
+        notes: "Explain `switch` conceptually using a Vending Machine / TV Remote analogy before showing syntax: instead of asking sequential range questions, `switch` takes one exact integer or character code and jumps straight to the matching label! Clarify the 4 C17 rules (integral types only, constant case labels, fall-through without `break;`, `default:`) and walk through the `else if` vs `switch` decision table.",
+        question: "\"Why can't we write `switch (gpa)` on a `float` or `case score >= 90:` in standard C17?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>7. Theory: How <code>switch</code> Works &amp; <code>else if</code> vs. <code>switch</code></h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Mental Model ("Vending Machine Buttons")</strong>
+                <p class="muted">Instead of asking <i>"Is it 1? Else is it 2? Else is it 3?"</i>, <code>switch (expr)</code> inspects <b>one exact integer or char</b> and jumps straight to that matching <code>case</code> label!</p>
+                <ul class="muted">
+                  <li>Only <b>integral types</b> work (<code>int</code>, <code>char</code>, <code>enum</code>)—no <code>float</code> or strings.</li>
+                  <li><code>case</code> labels must be <b>fixed constants</b> (<code>1</code>, <code>'A'</code>), never ranges.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">Fall-Through Concept ("Doors, Not Walls")</strong>
+                <p class="muted">Each <code>case</code> label is just an <b>entry door</b>! Once execution enters a matching <code>case</code>, C keeps running downward into the cases below <b>until it hits <code>break;</code></b> (or the closing <code>}</code>).</p>
+                <p class="muted" style="margin-top:4px;">Forgetting <code>break;</code> causes accidental fall-through; stacking empty cases uses it intentionally!</p>
+              </div>
+            </div>
+            <div class="${b(step,3)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Scenario</th><th>Best Tool</th><th>Why?</th></tr></thead>
+                <tbody>
+                  <tr><td>Ranges (<code>score &gt;= 90</code>), decimals (<code>gpa</code>), or <code>&amp;&amp;</code>/<code>||</code> rules</td><td><b><code>else if</code> Ladder</b></td><td>Supports any condition &amp; floating-point types</td></tr>
+                  <tr><td>Menu choices (<code>1, 2, 3</code>) or commands (<code>'+', '-', '*', '/'</code>)</td><td><b><code>switch</code> Statement</b></td><td>Clean, direct constant dispatch + <code>default:</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="${b(step,4)} box small"><b>Pro Tip:</b> You can map <code>0–100</code> grades to <code>switch (score / 10)</code> (<code>case 10: case 9:</code>) after checking <code>0..100</code> with an <code>if</code>!</div>
+          </div>`
+      },
+      {
+        short: "8. switch Code",
+        time: "51–59 min",
+        subtitle: "Coding the switch Statement (SwitchDemo.c)",
+        notes: "Walk through `SwitchDemo.c`: menu dispatch (`case 1..3`, `default:`) and intentional fall-through grouping lowercase + uppercase vowels (`case 'a': ... case 'U':`). Remind students why `break;` sits at the end of every non-grouped case.",
+        question: "\"In the vowel `switch` below, what happens if we type `'E'`? Why do we put `break;` after `printf`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>8. Coding the <code>switch</code> Statement (<code>SwitchDemo.c</code>)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Menu Dispatch with <code>break;</code></strong>
+                <pre class="codeblock xs" style="margin:8px 0;">switch (choice) {
+    case 1:
+        printf("Starting program...\\n");
+        break;
+    case 2:
+        printf("Opening settings...\\n");
+        break;
+    case 3:
+        printf("Showing help...\\n");
+        break;
+    default:
+        printf("Invalid choice: %d\\n", choice);
+        break;
+}</pre>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c2);">Intentional Fall-Through (Grouping Cases)</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">switch (letter) {
+    case 'a': case 'e': case 'i': case 'o': case 'u':
+    case 'A': case 'E': case 'I': case 'O': case 'U':
+        printf("'%c' is a vowel.\\n", letter);
+        break;
+    default:
+        printf("'%c' is not a vowel.\\n", letter);
+        break;
+}</pre>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <b>Always Include <code>default:</code></b> Just like a final <code>else</code>, <code>default:</code> catches unexpected inputs cleanly instead of failing silently!
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. Decision Lab",
+        time: "59–68 min",
+        subtitle: "Interactive Decision Lab: else if Ladder vs. switch Fall-Through",
+        notes: "Use this interactive lab live with the class! First in `if / else if` mode, slide `score` to 95, 82, 60, and 30 so students watch C evaluate top-down and skip branches below the first match. Then switch to `switch` mode, select `'A'`, and toggle `Include break;` OFF to watch fall-through cascade through every case below `'A'`!",
+        question: "\"In `switch` mode with `break` turned OFF, why does choosing `'B'` skip `'A'` but still execute `'C'` and `default`?\"",
+        beats: 1,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>9. Interactive Decision Lab</h2>
+              <div class="pill-row">
+                <button type="button" id="btnDecIf" class="pill ${decMode === "if" ? "active" : ""}">if / else if Ladder</button>
+                <button type="button" id="btnDecSwitch" class="pill ${decMode === "switch" ? "active" : ""}">switch &amp; Fall-Through</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div id="decControls"></div>
+              <div id="decTrace" style="display:flex;flex-direction:column;gap:6px;"></div>
+              <div id="decOutput" class="box small" style="border-color:var(--primary);"></div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Top 6 Bugs",
+        time: "68–75 min",
+        subtitle: "Top 6 Conditional Bugs & How -Wall -Wextra Catches Them",
+        notes: "Rapid-fire debugging checklist for Day 4 conditionals! Walk through all 6 bugs (`=` vs `==`, stray `;`, missing `{ }`, upside-down `else if` order, missing `break;` in `switch`, and illegal `float`/string in `switch`) and show how `gcc -Wall -Wextra` warns about several right at compile time.",
+        question: "\"Which of these 6 conditional bugs will GCC catch immediately if you compile with `-Wall -Wextra`?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>10. Top 6 Conditional Bugs to Catch Early</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--err);">1. <code>=</code> instead of <code>==</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">if (x = 0)  // assigns 0 (false)!</pre>
+                <strong style="color:var(--err);">2. Stray Semicolon <code>;</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">if (x &lt; 0); { printf("Bad"); }</pre>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--warn);">3. Missing Braces <code>{ }</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">if (ok)
+    a();
+    b(); // runs even when !ok!</pre>
+                <strong style="color:var(--warn);">4. Upside-Down Ladder</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">if (s &gt;= 50) ... else if (s &gt;= 90)</pre>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">5. Missing <code>break;</code> in <code>switch</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">case 1: pay(); /* falls into 2! */</pre>
+                <strong style="color:var(--c4);">6. Non-Int in <code>switch</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">switch (gpa) // ERROR: float!</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Live Code",
+        time: "75–84 min",
+        subtitle: "Live C17 Walkthrough: IfElseDemo.c & SwitchDemo.c",
+        notes: "Compile and run both Day 4 programs live: `IfElseDemo.c` and `SwitchDemo.c`! Point out input validation guards (`scanf != 1`), range guards (`0..100`), `if-else`, `else if` grade ladder, nested `if` vs `&&`, and `switch` menu + vowel grouping.",
+        question: "\"In `SwitchDemo.c`, why did we write `scanf(\" %c\", &letter)` with a space before `%c` (Day 3 callback)?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>11. Putting It Together (<code>IfElseDemo.c</code> &amp; <code>SwitchDemo.c</code>)</h2>
+              <code>gcc -std=c17 -Wall -Wextra IfElseDemo.c -o IfElseDemo</code>
+            </div>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">// Excerpt from IfElseDemo.c
+if (scanf("%d", &amp;score) != 1 || score &lt; 0 || score &gt; 100) {
+    printf("Invalid or out-of-range score!\\n");
+    return 1;
+}
+if (score &gt;= 90)      { printf("Grade: A\\n"); }
+else if (score &gt;= 75) { printf("Grade: B\\n"); }
+else if (score &gt;= 50) { printf("Grade: C\\n"); }
+else if (score &gt;= 20) { printf("Grade: D\\n"); }
+else                  { printf("Grade: F\\n"); }
+
+// Excerpt from SwitchDemo.c
+switch (letter) {
+    case 'a': case 'e': case 'i': case 'o': case 'u':
+    case 'A': case 'E': case 'I': case 'O': case 'U':
+        printf("'%c' is a vowel.\\n", letter);
+        break;
+    default:
+        printf("'%c' is not a vowel.\\n", letter);
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>Input &amp; Range Guards:</b> Validate <code>scanf(...) != 1</code> and <code>0..100</code> before grading.</div>
+                <div class="${b(step,2)} box small"><b>Tightest-to-Widest Ladder:</b> Checks <code>90</code> → <code>75</code> → <code>50</code> → <code>20</code> → <code>else</code> cleanly.</div>
+                <div class="${b(step,3)} box small"><b>Menu &amp; Char <code>switch</code>:</b> Uses <code>break;</code> between menu items and stacks empty vowel <code>case</code>s intentionally!</div>
+                <div class="${b(step,4)} box small"><b>Test Both Live:</b> Try edge inputs (<code>-5</code>, <code>90</code>, <code>'E'</code>, <code>'z'</code>) in terminal.</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Lab & H.W",
+        time: "84–90 min",
+        subtitle: "In-Class Mini-Lab, Exit Quiz & Day 4 Homework",
+        notes: "Finish with a 5-minute mini-lab, 5-question verbal exit quiz, and Day 4 homework! Preview Day 5: Loops (while, do-while, for) — right now our menu or grade checker runs once and exits; tomorrow we learn how to make programs repeat automatically!",
+        question: "\"Preview of Day 5: In `SwitchDemo.c`, if the user enters an invalid choice `9`, the program just exits. How can we make the menu ask again automatically?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>12. Live Mini-Lab, Quick Check &amp; Day 4 Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Compile &amp; test <code>IfElseDemo.c</code> and <code>SwitchDemo.c</code> with <code>-std=c17 -Wall -Wextra</code>.</li>
+                  <li>Write <code>leap_year.c</code>: check leap year using <code>(y%4==0 &amp;&amp; y%100!=0) || (y%400==0)</code>.</li>
+                  <li>Build a 1-operation calculator using <code>switch (op)</code> for <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> (guard <code>/ 0</code> with <code>if</code>!).</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>What values are false vs. true in <code>if (...)</code>?</li>
+                  <li>Why does order matter in an <code>else if</code> ladder?</li>
+                  <li>Which <code>if</code> does a dangling <code>else</code> match?</li>
+                  <li>What happens if <code>switch</code> omits <code>break;</code>?</li>
+                  <li>Which types work in <code>switch (...)</code>?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 4 Homework</strong>
+                <ul>
+                  <li><code>grade_switch.c</code>: read <code>0–100</code> score, validate range with <code>if</code>, then use <code>switch (score / 10)</code> to print grade A–F.</li>
+                  <li><code>triangle_type.c</code>: read 3 sides and classify Equilateral, Isosceles, or Scalene using <code>else if</code>.</li>
+                  <li>Preview <b>Day 5: Loops (<code>while</code>, <code>do-while</code>, <code>for</code>, <code>break</code>, <code>continue</code>)</b>!</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function bindDecisionLab() {
+      const btnIf = document.getElementById("btnDecIf");
+      const btnSw = document.getElementById("btnDecSwitch");
+      const ctrl = document.getElementById("decControls");
+      const trace = document.getElementById("decTrace");
+      const out = document.getElementById("decOutput");
+      if (!btnIf || !btnSw || !ctrl || !trace || !out) return;
+
+      const update = () => {
+        btnIf.classList.toggle("active", decMode === "if");
+        btnSw.classList.toggle("active", decMode === "switch");
+
+        if (decMode === "if") {
+          ctrl.innerHTML = `
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="small muted">Test <code>int score</code> (0–100)</span>
+                <strong style="font-size:15px;">score = ${decScore}</strong>
+              </div>
+              <input id="decScoreSlider" class="slider" type="range" min="0" max="100" value="${decScore}" />
+              <div class="pill-row">
+                <span class="xs muted">Presets:</span>
+                ${[95, 82, 65, 45, 20].map(v => `<button type="button" class="pill ${decScore===v?'active':''}" data-score="${v}">${v}</button>`).join("")}
+              </div>
+            </div>`;
+
+          const branches = [
+            { code: "if (score >= 90)", hit: decScore >= 90, label: 'printf("Grade A");' },
+            { code: "else if (score >= 75)", hit: decScore < 90 && decScore >= 75, label: 'printf("Grade B");' },
+            { code: "else if (score >= 50)", hit: decScore < 75 && decScore >= 50, label: 'printf("Grade C");' },
+            { code: "else", hit: decScore < 50, label: 'printf("Grade F");' }
+          ];
+
+          let matched = false;
+          trace.innerHTML = branches.map(br => {
+            let cls = "skip", tag = `<span class="trace-tag tag-skip">SKIPPED (already matched)</span>`;
+            if (!matched) {
+              if (br.hit) {
+                matched = true;
+                cls = "hit";
+                tag = `<span class="trace-tag tag-hit">TRUE → EXECUTES</span>`;
+              } else {
+                cls = "fail";
+                tag = `<span class="trace-tag tag-fail">FALSE → CHECK NEXT</span>`;
+              }
+            }
+            return `<div class="trace-line ${cls}"><span>${br.code} { ${br.label} }</span>${tag}</div>`;
+          }).join("");
+
+          const grade = decScore >= 90 ? "Grade A" : decScore >= 75 ? "Grade B" : decScore >= 50 ? "Grade C" : "Grade F";
+          out.innerHTML = `<b>Console Output:</b> <code>${grade}</code> <span class="muted">(Notice how evaluation stops at the first TRUE branch!)</span>`;
+
+          document.getElementById("decScoreSlider").oninput = (e) => { decScore = +e.target.value; update(); };
+          ctrl.querySelectorAll("button[data-score]").forEach(b => b.onclick = () => { decScore = +b.dataset.score; update(); });
+        } else {
+          ctrl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div class="pill-row">
+                <span class="small muted"><code>char cmd =</code></span>
+                ${["A", "B", "C", "X"].map(c => `<button type="button" class="pill ${swCmd===c?'active':''}" data-cmd="${c}">'${c}'</button>`).join("")}
+              </div>
+              <div class="pill-row">
+                <button type="button" id="btnToggleBreak" class="pill ${swBreak?'active':''}">break; ${swBreak ? "ON (Safe)" : "OFF (Fall-Through!)"}</button>
+              </div>
+            </div>`;
+
+          const order = ["A", "B", "C", "default"];
+          const labels = { A: 'printf("Alpha ");', B: 'printf("Beta ");', C: 'printf("Gamma ");', default: 'printf("Other ");' };
+          const matchIdx = order.includes(swCmd) ? order.indexOf(swCmd) : 3;
+
+          let printed = [];
+          trace.innerHTML = order.map((k, idx) => {
+            const head = k === "default" ? "default:" : `case '${k}':`;
+            let cls = "skip", tag = `<span class="trace-tag tag-skip">SKIPPED</span>`;
+            if (idx === matchIdx) {
+              cls = "hit";
+              tag = `<span class="trace-tag tag-hit">MATCHED${swBreak ? " + break;" : " (NO break!)"}</span>`;
+              printed.push(labels[k].match(/"([^"]+)"/)[1]);
+            } else if (!swBreak && idx > matchIdx) {
+              cls = "fail";
+              tag = `<span class="trace-tag tag-fail">FALL-THROUGH EXECUTES!</span>`;
+              printed.push(labels[k].match(/"([^"]+)"/)[1]);
+            }
+            const brkTxt = swBreak && k !== "default" ? " break;" : "";
+            return `<div class="trace-line ${cls}"><span>${head} ${labels[k]}${brkTxt}</span>${tag}</div>`;
+          }).join("");
+
+          out.innerHTML = `<b>Console Output:</b> <code>${printed.join("")}</code> ${!swBreak && matchIdx < 3 ? '<span style="color:var(--err);font-weight:600;">— Bug: fell through into later cases!</span>' : ""}`;
+
+          ctrl.querySelectorAll("button[data-cmd]").forEach(b => b.onclick = () => { swCmd = b.dataset.cmd; update(); });
+          document.getElementById("btnToggleBreak").onclick = () => { swBreak = !swBreak; update(); };
+        }
+      };
+
+      btnIf.onclick = () => { decMode = "if"; update(); };
+      btnSw.onclick = () => { decMode = "switch"; update(); };
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindDecisionLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

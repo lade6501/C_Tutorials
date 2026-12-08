@@ -137,6 +137,14 @@
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .box.highlight { border: 2px solid var(--primary); }
+    .theory-box {
+      background: color-mix(in srgb, var(--c2) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--c2) 45%, var(--border));
+      border-left: 4px solid var(--c2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
     .muted { color: var(--muted); }
     .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
     .small { font-size: 13px; }
@@ -421,16 +429,46 @@ int Max_Speed = 100; // DIFFERENT variable!
           </div>`
       },
       {
-        short: "5. Why Types?",
-        time: "22–28m",
+        short: "5. RAM & Vars",
+        time: "22–26m",
+        subtitle: "Theory: How Computer Memory (RAM), Variables & Binary Work",
+        notes: "Give non-CS students a visual mental model BEFORE showing data type tables! Compare RAM to a wall of numbered lockers, each holding 8 ON/OFF switches (bits). Explain what a variable really is (name + address + value + type) and why C asks you to choose a data type upfront.",
+        question: "\"Why do you think a computer stores letters, numbers, and colors all using only 0s and 1s?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>5. Theory: Memory (RAM), Variables &amp; Binary</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Computer Memory (RAM) — "Numbered Lockers"</strong>
+                <p class="muted">RAM is a massive street of tiny storage lockers. Each locker holds <b>1 Byte (8 Bits)</b>—8 miniature electrical switches that can only be <b>ON (<code>1</code>)</b> or <b>OFF (<code>0</code>)</b>.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. What Is a Variable?</strong>
+                <p class="muted">Instead of remembering raw locker numbers like <code>#1048576</code>, C lets you attach a friendly label (like <code>age</code> or <code>price</code>) to a locker so you can store and update values safely.</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c3);">3. Why Does C Need Data Types?</strong>
+                <p class="muted">The exact same 8 switches <code>01000001</code> can mean the number <code>65</code> OR the letter <code>'A'</code>! A <b>data type</b> tells C how many lockers to reserve and how to read the <code>0</code>s and <code>1</code>s.</p>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong style="color:var(--c4);">4. Three Data Families in C:</strong>
+                <p class="muted"><b>Whole numbers</b> (<code>int</code>), <b>decimals</b> (<code>float</code>, <code>double</code>), and <b>characters/bytes</b> (<code>char</code>, <code>uint8_t</code>).</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Bits & Bytes",
+        time: "26–30m",
         subtitle: "Bits, Bytes & Why C Needs Explicit Data Types",
-        notes: "Transition into Data Types! Draw a row of 8 boxes on the whiteboard = 1 Byte. Explain that memory is just a huge street of numbered byte boxes holding 0s and 1s. A data type tells the C compiler TWO critical things: (1) how many bytes to reserve, and (2) how to decode those 0s and 1s. Picking the right size keeps programs fast, accurate, and memory-efficient (essential when targeting smaller devices later!).",
+        notes: "Transition into Data Types! Draw a row of 8 boxes on the whiteboard = 1 Byte. Explain how 8 bits = 256 patterns, 16 bits = 65,536, and 32 bits = 4.29 billion—and why picking the right size keeps programs fast and memory-efficient.",
         question: "\"The exact same 8 bits `01000001` sit in memory. How does C know whether to treat them as the number 65 or the letter `'A'`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>5. Bits, Bytes &amp; Why Data Types Exist</h2>
+              <h2>6. Bits, Bytes &amp; Why Data Types Exist</h2>
               <span class="badge">Static &amp; Strongly Typed</span>
             </div>
             <div class="grid-2">
@@ -461,15 +499,15 @@ int Max_Speed = 100; // DIFFERENT variable!
           </div>`
       },
       {
-        short: "6. Primitives",
-        time: "28–34m",
+        short: "7. Primitives",
+        time: "30–35m",
         subtitle: "Primary Data Types in C (char, int, float, double, void)",
         notes: "Walk through all 5 fundamental built-in types in C. Highlight two important C facts: (1) `char` is actually a 1-byte integer holding an ASCII code (`'A'` == `65`), and (2) `int` size is architecture-dependent (2 bytes on some 16-bit targets, 4 bytes on modern 32/64-bit systems). Also show why floating-point (`float` vs `double`) has precision limits and why `3.14f` avoids promoting to `double`.",
         question: "\"If `char` is 1 byte, why does both `char c = 'A';` and `char c = 65;` work in C?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <h2>6. Primary (Primitive) Data Types &amp; Ranges</h2>
+            <h2>7. Primary (Primitive) Data Types &amp; Ranges</h2>
             <div class="${b(step,1)} box" style="overflow-x:auto;">
               <table>
                 <thead>
@@ -502,15 +540,15 @@ int main(void) {
           </div>`
       },
       {
-        short: "7. Signed/Unsigned",
-        time: "34–40m",
+        short: "8. Signed/Unsigned",
+        time: "35–41m",
         subtitle: "How signed vs. unsigned Works (8-Bit Visual)",
         notes: "Walk through this 8-bit (1 byte) visual diagram step-by-step! In a signed 8-bit integer, the leftmost bit (MSB) is the Sign Bit (0 = non-negative, 1 = negative in two's complement), leaving 7 bits for value: max is 2^7 - 1 = 127, min is -2^7 = -128. In an unsigned 8-bit integer, there is NO sign bit—all 8 bits (128, 64, 32, 16, 8, 4, 2, 1) contribute to the value, giving 0 to 255!",
         question: "\"Why is the minimum 8-bit signed value `-128` while the maximum positive value is `+127`?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>7. How <code>signed</code> vs. <code>unsigned</code> Works (8-Bit = 1 Byte)</h2>
+            <h2>8. How <code>signed</code> vs. <code>unsigned</code> Works (8-Bit = 1 Byte)</h2>
             <div class="grid-2" style="align-items:stretch;">
               <div class="${b(step,1)} box" style="display:flex;flex-direction:column;gap:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -556,15 +594,15 @@ int main(void) {
           </div>`
       },
       {
-        short: "8. Modifiers",
-        time: "40–46m",
+        short: "9. Modifiers",
+        time: "41–46m",
         subtitle: "Type Modifiers: signed, unsigned, short, long",
         notes: "Now connect that 8-bit visual to C's type modifiers! Walk through the full range table for 1, 2, 4, and 8-byte integer types and the code example.",
         question: "\"If 8 bits can represent 256 patterns, why is `signed char` capped at `+127` while `unsigned char` goes up to `255`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <h2>8. Modifiers &amp; Ranges: <code>signed</code>, <code>unsigned</code>, <code>short</code>, <code>long</code></h2>
+            <h2>9. Modifiers &amp; Ranges: <code>signed</code>, <code>unsigned</code>, <code>short</code>, <code>long</code></h2>
             <div class="${b(step,1)} box" style="overflow-x:auto;">
               <table>
                 <thead><tr><th>Modifier + Type</th><th>Typical Size</th><th>Range</th><th>Format</th></tr></thead>
@@ -590,7 +628,7 @@ printf("%d %u %hu %lld\\n", temp, level, port, big);</pre>
           </div>`
       },
       {
-        short: "9. stdint.h",
+        short: "10. stdint.h",
         time: "46–52m",
         subtitle: "Fixed-Width Types (<stdint.h> & <stdbool.h> in C17)",
         notes: "Highlight why `<stdint.h>` is one of the best habits in modern C (and essential for systems, file formats, networking, and embedded code): plain `int` can be 2 bytes on one system and 4 bytes on another, and `long` can be 4 bytes on Windows 64-bit vs 8 bytes on Linux/macOS 64-bit! `<stdint.h>` guarantees exact bit widths everywhere.",
@@ -599,7 +637,7 @@ printf("%d %u %hu %lld\\n", temp, level, port, big);</pre>
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>9. Exact-Width Types: <code>&lt;stdint.h&gt;</code> &amp; <code>&lt;stdbool.h&gt;</code></h2>
+              <h2>10. Exact-Width Types: <code>&lt;stdint.h&gt;</code> &amp; <code>&lt;stdbool.h&gt;</code></h2>
               <code>#include &lt;stdint.h&gt;</code>
             </div>
             <div class="${b(step,1)} box small">
@@ -631,7 +669,7 @@ bool     ready    = true;</pre>
           </div>`
       },
       {
-        short: "10. Memory Opt",
+        short: "11. Memory Opt",
         time: "52–60m",
         subtitle: "Why Fixed-Width Data Types Matter: Memory Optimization in Embedded C",
         notes: "Explain clearly: (1) An array allocates memory for EVERY element, so element size multiplies across the whole array. (2) Picking uint8_t (1 byte) vs a typical 32-bit int (4 bytes) cuts RAM usage from 4,000 bytes to 1,000 bytes—saving 3,000 bytes (75%)! (3) Embedded microcontrollers have strict RAM limits, and fixed-width types give exact, predictable sizes across hardware. Note: smaller types save RAM, though arithmetic speed still depends on the CPU's native word size.",
@@ -646,7 +684,7 @@ bool     ready    = true;</pre>
           return `
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>10. Why Fixed-Width Data Types Matter: Memory Optimization</h2>
+              <h2>11. Why Fixed-Width Data Types Matter: Memory Optimization</h2>
               <span class="badge">75% Less Memory</span>
             </div>
 
@@ -734,7 +772,7 @@ bool     ready    = true;</pre>
         }
       },
       {
-        short: "11. Size vs Range",
+        short: "12. Size vs Range",
         time: "60–68m",
         subtitle: "Why Fixed-Width Data Types Matter: Code Demo & Correctness",
         notes: "Reinforce that saving memory must NEVER sacrifice correctness! Walk through the C17 sizeof() output (emphasizing that sizeof(int) varies by target architecture/compiler), then contrast uint8_t sensor = 300 (wraps mod 256 to 44) with uint16_t sensor = 300. Remind students to pick the smallest safe type that holds the full required range—and note that smaller types don't automatically make CPU arithmetic faster.",
@@ -742,7 +780,7 @@ bool     ready    = true;</pre>
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:11px;">
-            <h2>11. C17 Code Demo &amp; Why Not Always Use <code>uint8_t</code>?</h2>
+            <h2>12. C17 Code Demo &amp; Why Not Always Use <code>uint8_t</code>?</h2>
             <div class="grid-2" style="align-items:stretch;">
               <div class="${b(step,1)} box" style="display:flex;flex-direction:column;gap:6px;">
                 <strong>4. Working C17 Demonstration (<code>sizeof</code>)</strong>
@@ -799,15 +837,41 @@ uint16_t sensor = 300;
           </div>`
       },
       {
-        short: "12. Overflow",
-        time: "68–73m",
+        short: "13. Limits Theory",
+        time: "68–72m",
+        subtitle: "Theory: Finite Box Limits, Wrap-Around & Why Casting Exists",
+        notes: "Before showing overflow and casting code, explain the two core concepts in plain English: (1) Unlike school math where numbers go to infinity, computer lockers have fixed bit widths—exceeding the top limit wraps around like a car odometer (unsigned) or breaks compiler assumptions (signed UB); (2) Whole-number division (`5 / 2`) discards fractions unless you convert (cast) a number to decimal first.",
+        question: "\"Why can't a 3-digit mechanical odometer display the number 1,000? What does it show after 999?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Theory: Finite Boxes, Overflow &amp; Type Casting</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Why Overflow Happens ("Odometer Rule")</strong>
+                <p class="muted">In real math, numbers never run out of digits. Inside a CPU, an 8-bit locker only has 8 switches! Going past <code>255</code> rolls the switches back to <code>00000000</code> (<code>0</code>).</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. Implicit vs. Explicit Conversion</strong>
+                <p class="muted">When you mix types (e.g., <code>int + float</code>), C automatically widens the smaller type (<b>implicit</b>). To force a conversion yourself, you write <code>(float)x</code> (<b>explicit casting</b>).</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">3. Why Whole-Number Division Drops Decimals</strong>
+                <p class="muted">In C, dividing two integers asks <i>"How many full times does 2 fit into 5?"</i> (<code>2</code>, discarding <code>.5</code>)—so you cast one side to <code>(float)</code> first!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Overflow",
+        time: "72–76m",
         subtitle: "Integer Overflow, Underflow & Wrap-Around",
         notes: "Show what happens when a number exceeds its type's bit capacity! With `uint8_t val = 255; val = val + 1;`, `11111111 + 1` drops the 9th bit and wraps to `0` (like a car odometer). Contrast that with `signed` overflow (`int8_t x = 127; x + 1`), which is Undefined Behavior in C!",
         question: "\"If `uint8_t x = 0;` and you subtract `1` (`x = x - 1;`), what value does `x` wrap around to?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>12. Integer Overflow &amp; Underflow (Range Limits)</h2>
+            <h2>14. Integer Overflow &amp; Underflow (Range Limits)</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box highlight">
                 <strong>Unsigned Wrap-Around (Odometer Effect)</strong>
@@ -832,15 +896,15 @@ score = score + 1;  // UNDEFINED BEHAVIOR!</pre>
           </div>`
       },
       {
-        short: "13. Casting",
-        time: "73–78m",
+        short: "15. Casting",
+        time: "76–80m",
         subtitle: "Implicit Conversion & Explicit Type Casting",
         notes: "Walk through one of the #1 beginner C bugs! When dividing two integers like `5 / 2` or `512 / 1023`, C performs integer division FIRST (throwing away the fractional part) and only afterward converts to `float`. Show how `(float)a / b` fixes it, and warn about narrowing float-to-int truncation.",
         question: "\"What does `float r = 5 / 2;` store vs. `float r = (float)5 / 2;`?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>13. Implicit Conversion &amp; Explicit Type Casting</h2>
+            <h2>15. Implicit Conversion &amp; Explicit Type Casting</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box">
                 <strong style="color:var(--err);">The Integer Division Trap</strong>
@@ -864,15 +928,15 @@ float avg = (float)total / count;
           </div>`
       },
       {
-        short: "14. Examples",
-        time: "78–82m",
+        short: "16. Examples",
+        time: "80–83m",
         subtitle: "More C17 Data Type Code Examples (ASCII, limits.h & sizeof)",
         notes: "Walk through these 3 practical examples so students build strong intuition: (1) char arithmetic ('A' + 1 = 'B'), (2) inspecting exact system ranges at runtime using <limits.h> (CHAR_MIN, INT_MAX, UINT_MAX), and (3) checking byte sizes with sizeof() using %zu.",
         question: "\"Why does printing `char ch = 'A' + 2;` with `%c` print `'C'` while `%d` prints `67`?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>14. More Code Examples: ASCII, <code>&lt;limits.h&gt;</code> &amp; <code>sizeof()</code></h2>
+            <h2>16. More Code Examples: ASCII, <code>&lt;limits.h&gt;</code> &amp; <code>sizeof()</code></h2>
             <div class="grid-3">
               <div class="${b(step,1)} box small">
                 <strong style="color:var(--c1);">1. <code>char</code> as Number &amp; Letter</strong>
@@ -907,8 +971,8 @@ printf("double: %zu B\\n", sizeof(double));
           </div>`
       },
       {
-        short: "15. Live Code",
-        time: "82–86m",
+        short: "17. Live Code",
+        time: "83–86m",
         subtitle: "Live C17 Walkthrough: data_types_demo.c",
         notes: "Put everything from today together in one clean C17 program! Walk line-by-line through `#include <stdint.h>` and `<stdbool.h>`, `uint8_t`, `uint16_t`, `bool`, `(float)` casting, and `sizeof()` with `%zu`.",
         question: "\"Notice `%zu` for `sizeof(...)` and `%u` for unsigned—what warning does `-Wall` give if you use `%d` instead of `%zu`?\"",
@@ -916,7 +980,7 @@ printf("double: %zu B\\n", sizeof(double));
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>15. Putting It Together (<code>data_types_demo.c</code>)</h2>
+              <h2>17. Putting It Together (<code>data_types_demo.c</code>)</h2>
               <code>gcc -std=c17 -Wall -Wextra data_types_demo.c -o demo</code>
             </div>
             <div class="grid-2" style="align-items:start;">
@@ -946,7 +1010,7 @@ int main(void) {
           </div>`
       },
       {
-        short: "16. Lab & H.W",
+        short: "18. Lab & H.W",
         time: "86–90m",
         subtitle: "In-Class Mini-Lab, Exit Quiz & Day 1 Homework",
         notes: "Wrap up with hands-on practice! Have students create `data_types_demo.c` on their machines, run `sizeof()` on every primitive & `<stdint.h>` type, observe `uint8_t` wrap-around (`255 + 1`), and test integer vs float division. Preview Day 2: Operators, Bitwise Logic (`&`, `|`, `^`, `<<`, `>>`), and `scanf()`!",
@@ -954,7 +1018,7 @@ int main(void) {
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>16. Live Mini-Lab, Quick Check &amp; Day 1 Homework</h2>
+            <h2>18. Live Mini-Lab, Quick Check &amp; Day 1 Homework</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">In-Class Mini-Lab (5–10 mins)</strong>

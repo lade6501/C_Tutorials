@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 5: Loops &amp; Jump Statements in C (C17)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12.5px, 1.1vw, 14.5px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-fail { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 5 • C17 • 90-MIN</span>
+          <h1>C Programming: Loops (Iteration) &amp; Jump Statements</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+
+    // Interactive Loop Tracer state (Slide 7)
+    let loopKind = "for"; // "for" | "while" | "dowhile"
+    let loopStart = 1;
+    let loopLimit = 4;
+    let loopBreakAt = 0;    // 0 = off
+    let loopContinueAt = 0; // 0 = off
+    let loopTrace = null;
+
+    function computeLoopSteps() {
+      const steps = [];
+      let i = loopStart;
+      let out = [];
+      const add = (phase, condText, condVal, msg) => {
+        steps.push({ phase, i, condText, condVal, msg, out: out.slice() });
+      };
+      add("init", `${i} initialized`, null, `Start with i = ${i}`);
+
+      let safety = 0;
+      if (loopKind === "dowhile") {
+        do {
+          if (++safety > 15) break;
+          if (loopBreakAt && i === loopBreakAt) {
+            add("jump", `i == ${loopBreakAt}`, true, `break; exits loop immediately!`);
+            break;
+          }
+          if (loopContinueAt && i === loopContinueAt) {
+            add("jump", `i == ${loopContinueAt}`, true, `continue; skips printf, jumps to update/condition!`);
+            i++;
+            const c = i <= loopLimit;
+            add("cond", `${i} <= ${loopLimit}`, c, c ? "Condition TRUE -> repeat" : "Condition FALSE -> exit");
+            if (!c) break;
+            continue;
+          }
+          out.push(i);
+          add("body", "-", null, `Body prints ${i}`);
+          i++;
+          const c = i <= loopLimit;
+          add("cond", `${i} <= ${loopLimit}`, c, c ? "Condition TRUE -> repeat" : "Condition FALSE -> exit");
+          if (!c) break;
+        } while (true);
+      } else {
+        while (true) {
+          if (++safety > 15) break;
+          const c = i <= loopLimit;
+          add("cond", `${i} <= ${loopLimit}`, c, c ? "Condition TRUE -> enter body" : "Condition FALSE -> exit loop");
+          if (!c) break;
+
+          if (loopBreakAt && i === loopBreakAt) {
+            add("jump", `i == ${loopBreakAt}`, true, `break; exits loop immediately!`);
+            break;
+          }
+          if (loopContinueAt && i === loopContinueAt) {
+            add("jump", `i == ${loopContinueAt}`, true, loopKind === "for" ? `continue; skips printf, runs i++!` : `continue; skips printf (update i++ before continue!)`);
+            i++;
+            add("update", `i++ -> ${i}`, null, `i becomes ${i}`);
+            continue;
+          }
+          out.push(i);
+          add("body", "-", null, `Body prints ${i}`);
+          i++;
+          add("update", `i++ -> ${i}`, null, `Update: i becomes ${i}`);
+        }
+      }
+      add("done", "Finished", false, `Loop ended. Printed: ${out.length ? out.join(" ") : "(nothing)"}`);
+      return steps;
+    }
+
+    function resetLoopTrace() {
+      loopTrace = { steps: computeLoopSteps(), idx: 0 };
+    }
+    resetLoopTrace();
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Today's 90-Minute Day 5 Plan — Loops & Jump Statements in C17",
+        notes: "Welcome back for Day 5! Yesterday on Day 4 we learned Selection (if, if-else, else if, switch)—how a program chooses ONE path. Today we unlock Repetition (Loops): first understanding the theory behind why loops exist and how every loop operates, then writing while, do-while, for, nested loops, and jump statements.",
+        question: "\"Yesterday we made our program choose between paths using `if` and `switch`. What would you have to do if you wanted to print numbers 1 to 1,000 using only what we knew yesterday?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>1. Day 5 Roadmap: Loops &amp; Jump Statements</h2>
+              <span class="badge">90-Min • C17 Standard</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Part 1: Loop Theory &amp; Condition Loops (24 mins)</strong>
+                <ul class="small muted">
+                  <li>Theory: Why iteration exists &amp; the 4 parts of every loop</li>
+                  <li>Theory: Entry-controlled vs. Exit-controlled loops</li>
+                  <li>Coding <code>while</code> &amp; <code>do-while</code> loops</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong style="color:var(--c2);">Part 2: Counting &amp; Nested Loops (28 mins)</strong>
+                <ul class="small muted">
+                  <li>Theory: How <code>for</code> executes in 4 steps &amp; choosing the right loop</li>
+                  <li>Coding <code>for</code> variations + Interactive Loop Tracer</li>
+                  <li>Theory &amp; code for Nested Loops (grids &amp; patterns)</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box">
+                <strong style="color:var(--c3);">Part 3: Steering &amp; Debugging Loops (22 mins)</strong>
+                <ul class="small muted">
+                  <li>Theory: <code>break</code> vs <code>continue</code> vs <code>return</code></li>
+                  <li>Code patterns, guard clauses &amp; why avoid <code>goto</code></li>
+                  <li>Top 6 loop bugs (infinite loops &amp; off-by-one)</li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box">
+                <strong style="color:var(--c4);">Part 4: Live Code, Lab &amp; Homework (16 mins)</strong>
+                <ul class="small muted">
+                  <li>Walkthrough: <code>AtmMenu.c</code> (loops + Day 4 <code>switch</code>)</li>
+                  <li>In-class mini-lab &amp; 5-question exit quiz</li>
+                  <li>Day 5 homework + preview of Day 6 (Functions)</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Loop Theory",
+        time: "04–11 min",
+        subtitle: "Theory: What Is Iteration & the 4 Essential Parts of Every Loop",
+        notes: "Take your time on this theory slide before showing ANY C loop syntax! Explain why copy-pasting fails (both because of 10,000-line scale AND because often we don't know the count until run-time). Walk through the visual cycle diagram and the 4 parts using a real-world plate-washing analogy.",
+        question: "\"Imagine washing a stack of 10 dirty plates. What is your 'Initialize', your 'Condition', your 'Body', and your 'Update'?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>2. Theory: Why Loops Exist &amp; How Every Loop Works</h2>
+            <div class="grid-2" style="align-items:center;">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">The Repetition Cycle (Flowchart)</strong>
+                <svg viewBox="0 0 340 185" style="width:100%;height:auto;margin-top:6px;">
+                  <rect x="95" y="8" width="150" height="30" rx="7" fill="none" stroke="var(--c1)" stroke-width="2"/>
+                  <text x="170" y="27" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="bold">1. Initialize (Start)</text>
+                  <path d="M170 38 L170 58" stroke="var(--muted)" stroke-width="1.8"/>
+                  <polygon points="170,60 245,86 170,112 95,86" fill="color-mix(in srgb, var(--primary) 10%, transparent)" stroke="var(--primary)" stroke-width="2"/>
+                  <text x="170" y="90" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="bold">2. Condition?</text>
+                  <path d="M245 86 L315 86 L315 168" fill="none" stroke="var(--err)" stroke-width="1.8"/>
+                  <text x="278" y="80" fill="var(--err)" font-size="11" font-weight="bold">FALSE</text>
+                  <text x="315" y="180" text-anchor="middle" fill="var(--err)" font-size="11" font-weight="bold">Exit Loop</text>
+                  <path d="M170 112 L170 132" stroke="var(--ok)" stroke-width="1.8"/>
+                  <text x="182" y="125" fill="var(--ok)" font-size="11" font-weight="bold">TRUE</text>
+                  <rect x="85" y="134" width="170" height="36" rx="7" fill="none" stroke="var(--c2)" stroke-width="2"/>
+                  <text x="170" y="156" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="bold">3. Body  →  4. Update</text>
+                  <path d="M85 152 L28 152 L28 86 L92 86" fill="none" stroke="var(--c2)" stroke-width="1.8"/>
+                  <text x="18" y="122" fill="var(--c2)" font-size="10" font-weight="bold" transform="rotate(-90 18 122)">REPEAT</text>
+                </svg>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c1);">Why Can't We Just Copy-Paste Code?</strong>
+                  <p class="muted">Printing 1,000 numbers by hand takes 1,000 lines—and if the limit comes from a user at run-time (<i>"read until -1"</i>), you don't even know how many lines to write!</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <strong style="color:var(--c2);">The 4 Ingredients of Any Loop:</strong>
+                  <ul class="muted">
+                    <li><b>1. Initialize:</b> Set starting state once (<code>plate = 1</code>).</li>
+                    <li><b>2. Condition:</b> True/false rule checked each round (<code>plate &lt;= 10</code>).</li>
+                    <li><b>3. Body:</b> The work repeated inside <code>{ ... }</code>.</li>
+                    <li><b>4. Update:</b> Progress toward stopping (<code>plate++</code>).</li>
+                  </ul>
+                </div>
+                <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                  <strong style="color:var(--err);">Missing Update = Infinite Loop:</strong> If nothing moves the condition closer to false, the computer repeats forever!
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. while vs do",
+        time: "11–18 min",
+        subtitle: "Theory: Entry-Controlled (while) vs. Exit-Controlled (do-while)",
+        notes: "Teach the core conceptual difference BEFORE showing C syntax! Compare 'Ticket Check at the Door' (entry-controlled: check first, so if invalid you enter 0 times) against 'Try Password Once, Then Check' (exit-controlled: you must act once before checking if you need to retry). Walk through the comparison table.",
+        question: "\"Suppose a bank file might contain 0 transactions today. Should we process transactions with an entry-controlled or exit-controlled loop?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>3. Theory: Entry-Controlled vs. Exit-Controlled Loops</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Entry-Controlled (<code>while</code>) — "Check Before Entering"</strong>
+                <p class="muted"><b>Analogy:</b> A security guard checks your ticket <i>at the door</i> before letting you inside the theater.</p>
+                <ul class="muted">
+                  <li>Evaluates the condition at the <b>TOP</b> before running the body.</li>
+                  <li>If the condition is false right away, the body runs <b>0 times</b>.</li>
+                  <li>Ideal when data might already be empty or finished (reading inputs until a stop signal).</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">Exit-Controlled (<code>do-while</code>) — "Act Once, Then Check"</strong>
+                <p class="muted"><b>Analogy:</b> Unlocking your phone with a PIN—you must type a guess <i>at least once</i> before the phone checks if it is wrong.</p>
+                <ul class="muted">
+                  <li>Runs the body <b>first</b>, then checks the condition at the <b>BOTTOM</b>.</li>
+                  <li>Guaranteed to run <b>at least 1 time</b>, even if the condition starts false.</li>
+                  <li>Ideal for interactive menus and user input prompts.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="${b(step,3)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Question</th><th><code>while</code> (Entry-Controlled)</th><th><code>do-while</code> (Exit-Controlled)</th></tr></thead>
+                <tbody>
+                  <tr><td>When is the condition tested?</td><td><b>Before</b> each pass (at the top)</td><td><b>After</b> each pass (at the bottom)</td></tr>
+                  <tr><td>Minimum number of executions</td><td><b>0 times</b> (can skip completely)</td><td><b>1 time</b> (always runs once)</td></tr>
+                  <tr><td>Best real-world fit</td><td>Sentinel values, unknown data length</td><td>Menus, PIN / input validation retries</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Syntax Rule Preview:</b> <code>do { ... } while (cond);</code> requires a <b>trailing semicolon <code>;</code></b> at the bottom, whereas <code>while (cond) { ... }</code> must NOT have one!
+            </div>
+          </div>`
+      },
+      {
+        short: "4. while/do Code",
+        time: "18–26 min",
+        subtitle: "Coding while & do-while Loops in C (WhileDoWhileDemo.c)",
+        notes: "Now that students understand the theory of entry- vs exit-controlled loops, show the C code side-by-side! Walk through counting with `while`, sentinel `-1` loop ('stop signal' pattern), and `do-while` input validation. Call out the stray `;` trap on `while (i <= 5);` vs required `;` on `do { ... } while (...);`.",
+        question: "\"If `int i = 10;` and we run `while (i < 5) { printf(\"Hi\"); i++; }`, how many times does `Hi` print? What if it were `do-while`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>4. Coding <code>while</code> &amp; <code>do-while</code> Loops</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Counting with <code>while</code></strong>
+                <pre class="codeblock xs" style="margin:8px 0;">int i = 1;            // Initialize
+while (i &lt;= 5) {      // Entry test
+    printf("%d ", i); // Body
+    i++;              // Update
+}
+// Output: 1 2 3 4 5</pre>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">2. Sentinel <code>while</code> (Stop Signal)</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">int num = 0, sum = 0;
+printf("Numbers (-1 stops): ");
+scanf("%d", &amp;num);
+while (num != -1) {
+    sum += num;
+    scanf("%d", &amp;num);
+}</pre>
+                <p class="muted">If user types <code>-1</code> first, body runs 0 times!</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">3. Validation with <code>do-while</code></strong>
+                <pre class="codeblock xs" style="margin:8px 0;">int choice;
+do {
+    printf("Pick 1-3: ");
+    scanf("%d", &amp;choice);
+} while (choice &lt; 1 || choice &gt; 3);</pre>
+                <p class="muted">Notice the required <code>;</code> after <code>while (...)</code>!</p>
+              </div>
+            </div>
+            <div class="${b(step,4)} box small" style="border-color:var(--err);">
+              <strong style="color:var(--err);">Classic Trap:</strong> Putting a semicolon after <code>while (i &lt;= 5);</code> makes C spin on an empty statement forever—your program freezes! (Run <code>WhileDoWhileDemo.c</code> to test all three.)
+            </div>
+          </div>`
+      },
+      {
+        short: "5. for Theory",
+        time: "26–33 min",
+        subtitle: "Theory: How the for Loop Works & Choosing the Right Loop",
+        notes: "Explain that `for` is NOT a brand-new kind of loop—it is simply an entry-controlled loop that packs Initialize, Condition, and Update onto ONE organized header line so programmers don't forget `i++` at the bottom of a long body! Walk slowly through the 4-step execution order (Step 4 happens AFTER the body!), then review the loop-selection guide.",
+        question: "\"In `for (int i = 0; i < 3; i++)`, when does `i++` execute—before the body or after the body?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>5. Theory: The <code>for</code> Loop &amp; Exact 4-Step Order</h2>
+            <div class="grid-2" style="align-items:center;">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Why <code>for</code> Exists ("The Organized Counter")</strong>
+                <p class="muted">In a <code>while</code> loop, <i>start</i>, <i>test</i>, and <i>update</i> sit on 3 different lines—easy to forget <code>i++</code> in a long body. A <code>for</code> loop puts all three control pieces in one header at the top:</p>
+                <pre class="codeblock xs" style="margin:8px 0;">//  1. Start   2. Test   4. Update
+for (int i = 1; i &lt;= 3; i++) {
+    printf("%d ", i); // 3. Body
+}</pre>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Exact Execution Trace (<code>1..3</code>):</strong>
+                <ul class="muted">
+                  <li><b>Step 1:</b> <code>i = 1</code> runs <b>ONCE</b> at the very start.</li>
+                  <li><b>Step 2:</b> Test <code>1 &lt;= 3</code> (True) → <b>Step 3:</b> prints <code>1</code> → <b>Step 4:</b> <code>i++</code> (<code>2</code>).</li>
+                  <li>Test <code>2 &lt;= 3</code> (True) → prints <code>2</code> → <code>i++</code> (<code>3</code>).</li>
+                  <li>Test <code>3 &lt;= 3</code> (True) → prints <code>3</code> → <code>i++</code> (<code>4</code>).</li>
+                  <li>Test <code>4 &lt;= 3</code> (<b>False</b>) → <b>Exits loop!</b></li>
+                </ul>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small">
+                <b>Which Loop Should I Pick?</b><br/>
+                Known count / range (<code>1..10</code>) → <b><code>for</code></b> &nbsp;|&nbsp; Unknown count / sentinel → <b><code>while</code></b> &nbsp;|&nbsp; Must run ≥ 1 time → <b><code>do-while</code></b>
+              </div>
+              <div class="${b(step,4)} box small">
+                <b>C17 Scope Safety:</b> Declaring <code>int i</code> inside <code>for (int i = 0; ...)</code> keeps <code>i</code> private to that loop only—preventing accidental reuse afterward!
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "6. for Code",
+        time: "33–39 min",
+        subtitle: "Coding for Loop Variations & Idioms",
+        notes: "Show the flexibility of the `for` header: counting up (`i++`), counting down (`k--`), stepping by 2 (`e += 2`), two simultaneous counters using the comma operator, and intentional infinite loops (`for (;;)` and `while (1)`). Mention `ForNestedLoopDemo.c`.",
+        question: "\"What does `for (int e = 0; e <= 10; e += 2)` print, and how many times does its body run?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>6. Coding <code>for</code> Loop Variations &amp; Idioms</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Count Up, Countdown &amp; Custom Step</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">// 1. Standard count 1..5
+for (int i = 1; i &lt;= 5; i++) { printf("%d ", i); }
+
+// 2. Countdown 5..1
+for (int k = 5; k &gt;= 1; k--) { printf("%d ", k); }
+
+// 3. Step by 2 (evens: 0 2 4 6 8 10)
+for (int e = 0; e &lt;= 10; e += 2) { printf("%d ", e); }</pre>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c2);">Two Counters Together (Comma Operator)</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">for (int l = 0, r = 9; l &lt; r; l++, r--) {
+    printf("(%d, %d)\\n", l, r);
+}</pre>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <strong style="color:var(--c3);">Intentional Forever Loops</strong>
+                  <p class="muted">Both <code>while (1)</code> and <code>for (;;)</code> repeat indefinitely until a <code>break;</code> or <code>return;</code> exits them (common in event loops &amp; firmware).</p>
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Don't Edit <code>i</code> Inside Body:</b> Keep counter updates in the <code>for</code> header so the step pattern stays predictable.
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Loop Lab",
+        time: "39–47 min",
+        subtitle: "Interactive Loop Tracer: Step Through for, while & do-while",
+        notes: "Let students watch the 4-step cycle in slow motion! Run `for` with `Start = 1`, `Limit = 4` using Step → and have students call out whether the next step is COND, BODY, or UPDATE. Then set `Start = 5`, `Limit = 4` and compare `while` (0 outputs!) vs `do-while` (prints 5 once before exiting!). Finally test `break` and `continue`.",
+        question: "\"Set `Start = 5` and `Limit = 4`. How many numbers print in `while` vs `do-while`, and why?\"",
+        beats: 1,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>7. Interactive Loop Tracer</h2>
+              <div class="pill-row">
+                <button type="button" id="btnLoopFor" class="pill ${loopKind === "for" ? "active" : ""}">for</button>
+                <button type="button" id="btnLoopWhile" class="pill ${loopKind === "while" ? "active" : ""}">while</button>
+                <button type="button" id="btnLoopDo" class="pill ${loopKind === "dowhile" ? "active" : ""}">do-while</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div id="loopControls"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="loopCodeBox" class="codeblock xs"></pre>
+                <div id="loopStateBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "8. Nested Theory",
+        time: "47–53 min",
+        subtitle: "Theory: How Nested Loops Work (Clock Hands & 2D Grids)",
+        notes: "Give non-CS students a rock-solid mental model of nested loops BEFORE showing star patterns! Use the Clock Hands analogy: for EVERY 1 tick of the Hour hand (outer loop), the Minute hand (inner loop) resets and runs all 60 ticks. Show how rows × columns map to outer × inner loops.",
+        question: "\"If the outer loop runs 4 times and the inner loop runs 5 times, how many total times does the inner body execute?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>8. Theory: Nested Loops (A Loop Inside a Loop)</h2>
+            <div class="grid-2" style="align-items:center;">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Real-Life Analogy: Clock Hands</strong>
+                <p class="muted" style="margin-top:6px;">Think of an analog clock:</p>
+                <ul class="muted">
+                  <li><b>Outer loop = Hour hand</b> (moves 1 step: 1 → 2 → 3).</li>
+                  <li><b>Inner loop = Minute hand</b> (for <i>each</i> single hour, it resets to <code>0</code> and sweeps <b>all 60 minutes</b>!).</li>
+                </ul>
+                <p class="muted" style="margin-top:6px;">In code, whenever the outer loop starts a new round, the inner loop runs <b>from start to finish</b> all over again.</p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c2);">2D Grids (Rows × Columns)</strong>
+                  <p class="muted">Used anywhere data has two dimensions: calendars (weeks × days), multiplication tables, seating charts, and image pixels (height × width).</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <strong style="color:var(--c3);">Total Work Formula:</strong>
+                  <p class="muted">If outer runs <code>M</code> times and inner runs <code>N</code> times, the inner body executes <b><code>M × N</code></b> times.</p>
+                </div>
+                <div class="${b(step,4)} box small" style="border-color:var(--warn);">
+                  <strong style="color:var(--warn);">Golden Rule:</strong> Always give outer and inner loops <b>different counter names</b> (<code>row</code>/<code>col</code> or <code>i</code>/<code>j</code>)—never reuse the same variable!
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. Nested Code",
+        time: "53–59 min",
+        subtitle: "Coding Nested Loops: Triangle & Table Patterns (ForNestedLoopDemo.c)",
+        notes: "Walk through both examples from `ForNestedLoopDemo.c`: a growing right-triangle pattern (`col <= row`) and a 3×4 multiplication table (`r * c`). Show why `printf(\"\\n\")` MUST sit outside the inner loop at the end of each row.",
+        question: "\"What would print if we accidentally put `printf(\"\\n\");` inside the inner `col` loop instead of after it?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>9. Coding Nested Loops (<code>ForNestedLoopDemo.c</code>)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Growing Right Triangle</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">for (int row = 1; row &lt;= 4; row++) {
+    for (int col = 1; col &lt;= row; col++) {
+        printf("* ");
+    }
+    printf("\\n"); // finish this row!
+}</pre>
+                <pre class="codeblock xs" style="margin-top:6px;">*
+* *
+* * *
+* * * *</pre>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c2);">3×4 Multiplication Grid</strong>
+                  <pre class="codeblock xs" style="margin:6px 0;">for (int r = 1; r &lt;= 3; r++) {
+    for (int c = 1; c &lt;= 4; c++) {
+        printf("%3d ", r * c);
+    }
+    printf("\\n");
+}
+// Output:
+//   1   2   3   4
+//   2   4   6   8
+//   3   6   9  12</pre>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <b>Trace Tip:</b> Inner limit can be fixed (<code>c &lt;= 4</code> for rectangles) OR depend on the outer counter (<code>col &lt;= row</code> for triangles!).
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Jump Theory",
+        time: "59–66 min",
+        subtitle: "Theory: Steering Loops Mid-Flight (break, continue, return)",
+        notes: "Before showing jump code, clarify the exact conceptual difference between `break`, `continue`, and `return`—non-CS students frequently confuse all three! Use the table and explain why `continue` behaves differently in `for` (runs `i++`!) vs `while` (jumps straight to the top condition!).",
+        question: "\"If you are inside a loop inside `main()`, what happens after `break;` vs after `continue;` vs after `return 0;`?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>10. Theory: Changing Loop Flow (<code>break</code>, <code>continue</code>, <code>return</code>)</h2>
+            <div class="${b(step,1)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Keyword</th><th>Real-Life Analogy</th><th>Where Execution Jumps</th><th>Use Case</th></tr></thead>
+                <tbody>
+                  <tr><td><code>break;</code></td><td><b>Emergency Exit</b></td><td>Exits the <b>innermost loop</b> (or <code>switch</code>) completely; code after loop runs.</td><td>Stop searching once target is found.</td></tr>
+                  <tr><td><code>continue;</code></td><td><b>Skip This Turn</b></td><td>Skips rest of <b>current pass only</b>; starts the next loop cycle.</td><td>Ignore invalid/unwanted items cleanly.</td></tr>
+                  <tr><td><code>return;</code></td><td><b>Leave the Building</b></td><td>Exits the <b>entire function</b> immediately (<code>main</code> stops completely).</td><td>Guard clauses on fatal/bad input.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Nested Loop Detail:</strong>
+                <p class="muted"><code>break;</code> inside an inner loop exits <b>only the inner loop</b>—the outer loop continues to its next iteration!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Crucial <code>continue</code> Difference (<code>for</code> vs. <code>while</code>):</strong>
+                <p class="muted">In <b><code>for</code></b>, <code>continue</code> jumps to the <b>update (<code>i++</code>)</b> first. In <b><code>while</code></b>, it jumps straight to the <b>condition</b>—skipping any <code>i++</code> placed below it!</p>
+              </div>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>What about <code>goto</code>?</b> Unconditional jump to a label; avoid it for normal logic ("spaghetti code"), as structured loops and functions are far safer.
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Jump Code",
+        time: "66–73 min",
+        subtitle: "Coding break, continue, return Guards & Caution on goto",
+        notes: "Walk through `BreakContinueDemo.c` snippets (`break` at 4, `continue` at 3, safe `while` update BEFORE `continue`), then show `return 1` guard clauses and briefly recognize `goto cleanup;`.",
+        question: "\"In the `while` example below, why would moving `i++;` below `if (i == 3) continue;` freeze the program?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>11. Coding <code>break</code>, <code>continue</code> &amp; <code>return</code> (<code>BreakContinueDemo.c</code>)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--err);"><code>break;</code> (Stops at 4)</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">for (int i = 1; i &lt;= 10; i++) {
+    if (i == 4) { break; }
+    printf("%d ", i);
+} // Output: 1 2 3</pre>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--c2);"><code>continue;</code> (Skips 3)</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">for (int i = 1; i &lt;= 5; i++) {
+    if (i == 3) { continue; }
+    printf("%d ", i);
+} // Output: 1 2 4 5</pre>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">Safe <code>while</code> + <code>continue</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">int i = 0;
+while (i &lt; 5) {
+    i++; // update BEFORE continue!
+    if (i == 3) { continue; }
+    printf("%d ", i);
+} // Output: 1 2 4 5</pre>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong style="color:var(--primary);"><code>return</code> Guard vs. <code>goto</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">if (scanf("%d", &amp;n) != 1) {
+    return 1; // exit main() cleanly
+}
+// Avoid goto except rare forward cleanup!</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Top 6 Bugs",
+        time: "73–78 min",
+        subtitle: "Top 6 Loop & Jump Bugs to Spot Instantly",
+        notes: "Rapid debugging checklist! When a loop prints 1 extra number, prints nothing, or freezes the terminal, check these 6 common bugs first.",
+        question: "\"How many times does `for (int i = 0; i <= 5; i++)` run—5 times or 6 times?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:13px;">
+            <h2>12. Top 6 Loop &amp; Jump Bugs to Catch Early</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--err);">1. Stray Semicolon <code>;</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">while (i &lt; 5); { i++; } // hangs forever!</pre>
+                <strong style="color:var(--err);">2. Missing Update Step</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">int i = 1;
+while (i &lt;= 5) { printf("%d", i); }</pre>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--warn);">3. Off-by-One (<code>&lt;</code> vs <code>&lt;=</code>)</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">for (int i = 0; i &lt;= 5; i++) // 6 runs (0..5)!</pre>
+                <strong style="color:var(--warn);">4. Missing <code>;</code> on <code>do-while</code></strong>
+                <pre class="codeblock xs" style="margin:6px 0;">do { ... } while (x &gt; 0) // syntax error!</pre>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">5. <code>continue</code> Skipping Update</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">while (i &lt; 5) { if (i==2) continue; i++; }</pre>
+                <strong style="color:var(--c4);">6. Reusing Same Counter</strong>
+                <pre class="codeblock xs" style="margin:6px 0;">for (i=0; ...) { for (i=0; ...) ... }</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Live Code",
+        time: "78–85 min",
+        subtitle: "Live C17 Walkthrough: AtmMenu.c (Loops + Day 4 switch)",
+        notes: "Compile and run `AtmMenu.c` live! Notice how it bridges Day 4 (`switch` and `if / else if`) with Day 5 (`do-while` menu loop, `continue` on invalid deposit, and `return 1` guard on non-numeric input). Also mention our standalone demos in `Day 5/`: `WhileDoWhileDemo.c`, `ForNestedLoopDemo.c`, and `BreakContinueDemo.c`.",
+        question: "\"What happens in `AtmMenu.c` if the user picks Option 2 (Deposit) and types `-50`? Which keyword jumps back to the menu?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>13. Putting It Together (<code>AtmMenu.c</code>)</h2>
+              <code>gcc -std=c17 -Wall -Wextra AtmMenu.c -o atm</code>
+            </div>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">#include &lt;stdio.h&gt;
+#include &lt;stdbool.h&gt;
+
+int main(void) {
+    double balance = 500.0, amount = 0.0;
+    int choice = 0;
+    bool running = true;
+
+    do {
+        printf("\\n1.Balance  2.Deposit  3.Withdraw  4.Exit\\nChoice: ");
+        if (scanf("%d", &amp;choice) != 1) { return 1; }
+
+        switch (choice) {
+            case 1:
+                printf("Balance: $%.2f\\n", balance);
+                break;
+            case 2:
+                printf("Deposit: ");
+                if (scanf("%lf", &amp;amount) != 1 || amount &lt;= 0) {
+                    printf("Invalid amount!\\n");
+                    continue;
+                }
+                balance += amount;
+                break;
+            case 3:
+                printf("Withdraw: ");
+                if (scanf("%lf", &amp;amount) != 1 || amount &lt;= 0) {
+                    printf("Invalid amount!\\n");
+                } else if (amount &gt; balance) {
+                    printf("Insufficient funds!\\n");
+                } else {
+                    balance -= amount;
+                }
+                break;
+            case 4:
+                running = false;
+                break;
+            default:
+                printf("Pick 1-4.\\n");
+        }
+    } while (running);
+    return 0;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b><code>do-while</code> Menu:</b> Shows options at least once and repeats cleanly while <code>running</code> is <code>true</code>.</div>
+                <div class="${b(step,2)} box small"><b>Day 4 Bridge (<code>switch</code> + <code>if</code>):</b> Routes menu choices and checks negative/overdraft amounts safely.</div>
+                <div class="${b(step,3)} box small"><b><code>continue</code> &amp; <code>return</code>:</b> <code>continue</code> restarts the menu on invalid deposit; <code>return 1</code> exits on bad input!</div>
+                <div class="${b(step,4)} box small"><b>More Day 5 Demos:</b> Explore <code>WhileDoWhileDemo.c</code>, <code>ForNestedLoopDemo.c</code>, and <code>BreakContinueDemo.c</code>.</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Lab & H.W",
+        time: "85–90 min",
+        subtitle: "In-Class Mini-Lab, Exit Quiz & Day 5 Homework",
+        notes: "Wrap up with a 5-minute hands-on mini-lab, 5-question verbal exit quiz, and Day 5 homework! Preview Day 6: Functions & Variable Scope—how to break long `main()` programs like `AtmMenu.c` into clean, reusable building blocks.",
+        question: "\"Preview of Day 6: Right now all 50 lines of `AtmMenu.c` live inside `main()`. How can Functions help keep larger programs organized?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>14. Live Mini-Lab, Quick Check &amp; Day 5 Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Compile &amp; run <code>AtmMenu.c</code> and <code>ForNestedLoopDemo.c</code> with <code>-std=c17 -Wall -Wextra</code>.</li>
+                  <li>Write a <code>for</code> loop printing multiples of <code>3</code> from <code>3</code> to <code>30</code>, skipping <code>15</code> with <code>continue</code>.</li>
+                  <li>Read a positive integer <code>n</code> (&gt; 0) using <code>do-while</code> validation and print its multiplication table <code>1..10</code>.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>What are the 4 parts of every loop?</li>
+                  <li><code>while</code> vs <code>do-while</code> minimum runs?</li>
+                  <li>In <code>for</code>, when does <code>i++</code> execute?</li>
+                  <li>How do <code>break</code> and <code>continue</code> differ?</li>
+                  <li>Why can <code>continue</code> inside <code>while</code> loop forever?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 5 Homework</strong>
+                <ul>
+                  <li><code>number_stats.c</code>: sentinel <code>while</code> reading integers until <code>0</code> → print count, sum &amp; max.</li>
+                  <li><code>prime_check.c</code>: check if <code>n &gt; 1</code> is prime using a <code>for</code> loop + early <code>break</code>.</li>
+                  <li><code>pattern_box.c</code>: print a hollow rectangle of <code>*</code> using nested <code>for</code> loops.</li>
+                  <li>Preview <b>Day 6: Functions, Parameters &amp; Scope</b>!</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function bindLoopLab() {
+      const btnFor = document.getElementById("btnLoopFor");
+      const btnWhile = document.getElementById("btnLoopWhile");
+      const btnDo = document.getElementById("btnLoopDo");
+      const ctrl = document.getElementById("loopControls");
+      const codeBox = document.getElementById("loopCodeBox");
+      const stateBox = document.getElementById("loopStateBox");
+      if (!btnFor || !btnWhile || !btnDo || !ctrl || !codeBox || !stateBox) return;
+
+      const update = () => {
+        btnFor.classList.toggle("active", loopKind === "for");
+        btnWhile.classList.toggle("active", loopKind === "while");
+        btnDo.classList.toggle("active", loopKind === "dowhile");
+
+        ctrl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+            <div class="pill-row">
+              <label class="xs muted">Start <code>i</code>:
+                <select id="selStart">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${loopStart===n?'selected':''}>${n}</option>`).join("")}</select>
+              </label>
+              <label class="xs muted">Limit <code>N</code>:
+                <select id="selLimit">${[0,1,2,3,4,5,6].map(n => `<option value="${n}" ${loopLimit===n?'selected':''}>${n}</option>`).join("")}</select>
+              </label>
+              <label class="xs muted"><code>break</code> at:
+                <select id="selBreak">${[0,2,3,4].map(n => `<option value="${n}" ${loopBreakAt===n?'selected':''}>${n===0?'Off':'i=='+n}</option>`).join("")}</select>
+              </label>
+              <label class="xs muted"><code>continue</code> at:
+                <select id="selCont">${[0,2,3].map(n => `<option value="${n}" ${loopContinueAt===n?'selected':''}>${n===0?'Off':'i=='+n}</option>`).join("")}</select>
+              </label>
+            </div>
+            <div class="pill-row">
+              <button type="button" id="btnLoopStep" class="primary">Step →</button>
+              <button type="button" id="btnLoopAll">Run All</button>
+              <button type="button" id="btnLoopReset">Reset</button>
+            </div>
+          </div>`;
+
+        const jumpSnippet = `${loopBreakAt ? `\n    if (i == ${loopBreakAt}) { break; }` : ""}${loopContinueAt ? `\n    if (i == ${loopContinueAt}) { ${loopKind==='for'?'':'i++; '}continue; }` : ""}`;
+        if (loopKind === "for") {
+          codeBox.textContent = `for (int i = ${loopStart}; i <= ${loopLimit}; i++) {${jumpSnippet}\n    printf("%d ", i);\n}`;
+        } else if (loopKind === "while") {
+          codeBox.textContent = `int i = ${loopStart};\nwhile (i <= ${loopLimit}) {${jumpSnippet}\n    printf("%d ", i);\n    i++;\n}`;
+        } else {
+          codeBox.textContent = `int i = ${loopStart};\ndo {${jumpSnippet}\n    printf("%d ", i);\n    i++;\n} while (i <= ${loopLimit});`;
+        }
+
+        const cur = loopTrace.steps[loopTrace.idx];
+        const condBadge = cur.condVal === true
+          ? `<span class="trace-tag tag-hit">TRUE</span>`
+          : cur.condVal === false
+            ? `<span class="trace-tag tag-fail">FALSE</span>`
+            : `<span class="trace-tag tag-skip">—</span>`;
+
+        stateBox.innerHTML = `
+          <div class="box small">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span><b>Trace Step ${loopTrace.idx + 1} / ${loopTrace.steps.length}</b> (${cur.phase.toUpperCase()})</span>
+              ${condBadge}
+            </div>
+            <div style="margin-top:6px;">Current <code>i = ${cur.i}</code> &nbsp;|&nbsp; Check: <code>${cur.condText}</code></div>
+            <div class="muted" style="margin-top:4px;">${cur.msg}</div>
+          </div>
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Console Output:</b> <code>${cur.out.length ? cur.out.join(" ") : "(empty)"}</code>
+          </div>`;
+
+        document.getElementById("selStart").onchange = (e) => { loopStart = +e.target.value; resetLoopTrace(); update(); };
+        document.getElementById("selLimit").onchange = (e) => { loopLimit = +e.target.value; resetLoopTrace(); update(); };
+        document.getElementById("selBreak").onchange = (e) => { loopBreakAt = +e.target.value; resetLoopTrace(); update(); };
+        document.getElementById("selCont").onchange = (e) => { loopContinueAt = +e.target.value; resetLoopTrace(); update(); };
+        document.getElementById("btnLoopStep").onclick = () => {
+          if (loopTrace.idx < loopTrace.steps.length - 1) loopTrace.idx++;
+          update();
+        };
+        document.getElementById("btnLoopAll").onclick = () => {
+          loopTrace.idx = loopTrace.steps.length - 1;
+          update();
+        };
+        document.getElementById("btnLoopReset").onclick = () => {
+          resetLoopTrace();
+          update();
+        };
+      };
+
+      btnFor.onclick = () => { loopKind = "for"; resetLoopTrace(); update(); };
+      btnWhile.onclick = () => { loopKind = "while"; resetLoopTrace(); update(); };
+      btnDo.onclick = () => { loopKind = "dowhile"; resetLoopTrace(); update(); };
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindLoopLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

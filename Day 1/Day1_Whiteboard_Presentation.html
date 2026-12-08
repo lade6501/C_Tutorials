@@ -189,6 +189,14 @@
       padding: 14px 16px;
     }
     .box.highlight { border: 2px solid var(--primary); }
+    .theory-box {
+      background: color-mix(in srgb, var(--c2) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--c2) 45%, var(--border));
+      border-left: 4px solid var(--c2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
     .muted { color: var(--muted); }
     .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
     .small { font-size: 13px; }
@@ -802,8 +810,38 @@ int main(void) {
           </div>`
       },
       {
-        short: "13. Intoro.c",
-        time: "72–78 min",
+        short: "13. Program Theory",
+        time: "70–74 min",
+        subtitle: "Theory: How a C Program Is Structured Before You Read Code",
+        notes: "Give non-CS students a mental blueprint BEFORE showing `Intoro.c`! Explain 4 everyday concepts: (1) Header (`#include`) = borrowing a ready-made toolbox; (2) Function (`main`) = the front door where execution always starts; (3) Statement (`;`) = one complete instruction ending with a period; (4) Return Code (`return 0`) = reporting 'Success!' back to the operating system.",
+        question: "\"Why do you think every C program needs one function named `main()` instead of just starting at line 1?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Theory: How Every C Program Is Built</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Headers (<code>#include</code>) — "Borrowing a Toolbox"</strong>
+                <p class="muted">C keeps its core tiny. When you want to print on screen or do math, you attach a library header (like <code>&lt;stdio.h&gt;</code>) at the top so the compiler knows what tools you are using.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. The <code>main()</code> Function — "The Front Door"</strong>
+                <p class="muted">A large C file might contain dozens of helper functions. The operating system always looks for one exact starting point named <code>main()</code> to begin execution.</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c3);">3. Blocks (<code>{ }</code>) &amp; Semicolons (<code>;</code>)</strong>
+                <p class="muted">Curly braces <code>{ ... }</code> act like walls marking where <code>main()</code> begins and ends. Every single instruction inside ends with a semicolon <code>;</code>—like a period at the end of a sentence.</p>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong style="color:var(--c4);">4. Return Code (<code>return 0;</code>) — "Status Report"</strong>
+                <p class="muted">When <code>main()</code> finishes, it hands an integer back to the OS: <code>0</code> means <i>"Finished cleanly!"</i>, while a non-zero number signals an error.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Intoro.c",
+        time: "74–79 min",
         subtitle: "Line-by-Line Anatomy of Day 1/Intoro.c",
         notes: "Open Day 1/Intoro.c in your editor and walk through all 6 lines. Point out why #include <stdio.h> has angle brackets (system header), why main returns an int (exit status to OS), what \\n does inside quotes, and why every statement ends with a semicolon. Run ./Intro in the terminal!",
         question: "\"What happens if we remove `\\n` from printf? What if we change `return 0;` to `return 1;`?\"",
@@ -811,7 +849,7 @@ int main(void) {
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <h2>13. Anatomy of Your First Program (<code>Intoro.c</code>)</h2>
+              <h2>14. Anatomy of Your First Program (<code>Intoro.c</code>)</h2>
               <code>Day 1 / Intoro.c → Intro</code>
             </div>
             <div class="grid-2" style="align-items:start;">
@@ -833,15 +871,15 @@ int main(void) {
           </div>`
       },
       {
-        short: "14. Syntax",
-        time: "78–82 min",
+        short: "15. Syntax",
+        time: "79–83 min",
         subtitle: "Comments, Keywords, Identifiers & Whitespace",
         notes: "Give students the quick grammar rules before they type their first code: C is case-sensitive (`Main` != `main`), keywords are reserved (`int`, `return`, `while`), comments are ignored by the compiler (`//` for 1 line, `/* ... */` for multi-line), and unlike Python, indentation doesn't change meaning—only readability (though clean indentation is mandatory for good style!).",
         question: "\"In Python, indentation controls code blocks. What controls code blocks in C?\"",
         beats: 4,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>14. Essential C Building Blocks (Tokens &amp; Rules)</h2>
+            <h2>15. Essential C Building Blocks (Tokens &amp; Rules)</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box small">
                 <strong>Comments (For Humans Only)</strong>
@@ -865,15 +903,15 @@ int main(void) {
           </div>`
       },
       {
-        short: "15. Tooling",
-        time: "82–85 min",
+        short: "16. Tooling",
+        time: "83–85 min",
         subtitle: "Editor vs. Compiler & Essential Compiler Flags",
         notes: "Clarify a huge beginner confusion: VS Code is NOT a C compiler—it's a text editor! `gcc` or `clang` is the compiler. Show them the three flags every professional uses from Day 1: `-Wall -Wextra` so the compiler warns them about sneaky bugs before they spend an hour debugging.",
         question: "\"If you save changes in `Intoro.c` and immediately run `./Intro` without recompiling, which version runs?\"",
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>15. Your Day-1 Toolkit: Editor vs. Compiler</h2>
+            <h2>16. Your Day-1 Toolkit: Editor vs. Compiler</h2>
             <div class="grid-2">
               <div class="${b(step,1)} box small">
                 <strong>Text Editor / IDE (VS Code, CLion, Vim)</strong>
@@ -896,7 +934,7 @@ int main(void) {
           </div>`
       },
       {
-        short: "16. Traps",
+        short: "17. Traps",
         time: "85–88 min",
         subtitle: "5 Common Day-1 Myths & Beginner Traps",
         notes: "Save students hours of frustration by calling out these 5 classic Day-1 mistakes right now before they hit them in lab.",
@@ -904,7 +942,7 @@ int main(void) {
         beats: 5,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <h2>16. 5 Classic Day-1 Myths &amp; Beginner Traps</h2>
+            <h2>17. 5 Classic Day-1 Myths &amp; Beginner Traps</h2>
             <div style="display:flex;flex-direction:column;gap:9px;">
               <div class="${b(step,1)} box small"><b>Trap 1 — Editing without recompiling:</b> Saving <code>Intoro.c</code> doesn't update <code>Intro</code>! Always re-run <code>gcc</code> before <code>./Intro</code>.</div>
               <div class="${b(step,2)} box small"><b>Trap 2 — Missing semicolons:</b> Compiler often reports the error on the <i>next</i> line after the missing <code>;</code>.</div>
@@ -915,7 +953,7 @@ int main(void) {
           </div>`
       },
       {
-        short: "17. Lab & HW",
+        short: "18. Lab & HW",
         time: "88–90 min",
         subtitle: "In-Class Mini-Lab, Quiz & Day 1 Homework",
         notes: "Finish strong with hands-on action! Have students try the 3 mini-lab tasks on their own machines, run the 5-question quick verbal check, and assign the Day 1 homework so they come to Day 2 ready for Variables, Data Types, and scanf().",
@@ -923,7 +961,7 @@ int main(void) {
         beats: 3,
         render: (step) => `
           <div style="display:flex;flex-direction:column;gap:14px;">
-            <h2>17. Live Mini-Lab, Quick Check &amp; Day 1 Homework</h2>
+            <h2>18. Live Mini-Lab, Quick Check &amp; Day 1 Homework</h2>
             <div class="grid-3">
               <div class="${b(step,1)} box highlight small">
                 <strong style="color:var(--primary);">In-Class Mini-Lab (5 mins)</strong>

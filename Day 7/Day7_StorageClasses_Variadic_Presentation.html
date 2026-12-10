@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 7: Scope, Static, Storage Classes &amp; Variadic Functions (Beginner Friendly)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.05vw, 14px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tag-warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .code-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .code-line.active-line {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .mem-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .mem-card.active { border-color: var(--primary); }
+    .var-chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 3px 4px 3px 0;
+    }
+    .var-chip.cursor-active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, var(--content));
+      font-weight: 700;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 7 • C17 • 90-MIN</span>
+          <h1>C Programming: Scope, Static, Storage Classes &amp; Variadic Functions</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    // =========================================================
+    // Interactive Lab 1 (Slide 5): Normal Local vs Static Local
+    // =========================================================
+    const staticModes = {
+      normalLocal: {
+        lines: [
+          "void normalCounter(void) {",
+          "    int ticket = 0;  // Fresh every call!",
+          "    ticket++;",
+          "    printf(\"ticket = %d\\n\", ticket);",
+          "}",
+          "int main(void) {",
+          "    normalCounter(); // Call #1",
+          "    normalCounter(); // Call #2",
+          "    normalCounter(); // Call #3",
+          "}"
+        ],
+        steps: [
+          { line: 6, msg: "Call #1 starts normalCounter(). A brand-new box 'ticket' is created on the desk.", boxes: [{ title: "normalCounter() Call #1", tag: "TEMP", vars: ["ticket = 0 (new)"] }], out: "" },
+          { line: 2, msg: "ticket++ changes ticket from 0 to 1, and prints it.", boxes: [{ title: "normalCounter() Call #1", tag: "TEMP", vars: ["ticket = 1"] }], out: "ticket = 1" },
+          { line: 4, msg: "Call #1 finishes! Because 'ticket' is normal (auto), it is thrown away!", boxes: [{ title: "Memory After Call #1", tag: "ERASED", vars: ["(ticket is gone!)"] }], out: "ticket = 1" },
+          { line: 7, msg: "Call #2 creates a brand-new 'ticket = 0' again and adds 1 -> STILL prints 1!", boxes: [{ title: "normalCounter() Call #2", tag: "TEMP", vars: ["ticket = 1 (restarted!)"] }], out: "ticket = 1 | ticket = 1" },
+          { line: 8, msg: "Call #3 repeats the exact same reset: prints 1 every single time.", boxes: [{ title: "normalCounter() Call #3", tag: "TEMP", vars: ["ticket = 1 (restarted!)"] }], out: "ticket = 1 | ticket = 1 | ticket = 1" }
+        ]
+      },
+      staticLocal: {
+        lines: [
+          "void staticCounter(void) {",
+          "    static int ticket = 0; // Set ONCE!",
+          "    ticket++;",
+          "    printf(\"ticket = %d\\n\", ticket);",
+          "}",
+          "int main(void) {",
+          "    staticCounter(); // Call #1",
+          "    staticCounter(); // Call #2",
+          "    staticCounter(); // Call #3",
+          "}"
+        ],
+        steps: [
+          { line: 6, msg: "Program starts: static 'ticket = 0' is placed in permanent memory BEFORE Call #1.", boxes: [{ title: "Permanent Static Box (Only staticCounter sees it)", tag: "KEPT", vars: ["ticket = 0 (initialized ONCE)"] }], out: "" },
+          { line: 2, msg: "Call #1 runs ticket++ -> ticket becomes 1 and prints 1.", boxes: [{ title: "Permanent Static Box", tag: "KEPT", vars: ["ticket = 1"] }], out: "ticket = 1" },
+          { line: 4, msg: "Call #1 finishes, BUT 'static ticket = 1' is NOT erased! It waits safely for next time.", boxes: [{ title: "Between Calls (Still Alive!)", tag: "KEPT", vars: ["ticket = 1 (remembered!)"] }], out: "ticket = 1" },
+          { line: 7, msg: "Call #2 SKIPS 'ticket = 0' and adds 1 to the saved 1 -> prints 2!", boxes: [{ title: "Permanent Static Box", tag: "KEPT", vars: ["ticket = 2"] }], out: "ticket = 1 | ticket = 2" },
+          { line: 8, msg: "Call #3 adds 1 to the saved 2 -> prints 3! Private to staticCounter, yet persistent.", boxes: [{ title: "Permanent Static Box", tag: "KEPT", vars: ["ticket = 3"] }], out: "ticket = 1 | ticket = 2 | ticket = 3" }
+        ]
+      }
+    };
+    let staticMode = "normalLocal";
+    let staticStepIdx = 0;
+
+    // =========================================================
+    // Interactive Lab 2 (Slide 9): Storage Class Explorer
+    // =========================================================
+    const storageCards = {
+      auto: {
+        badge: "auto (Default Local)",
+        analogy: "Disposable Scratchpad",
+        where: "Inside { ... } of a function or block",
+        defaultVal: "Garbage (leftover junk — always initialize!)",
+        lifetime: "Created at '{', destroyed at '}'",
+        visibility: "Only inside that { ... } block",
+        addrOk: "Yes (&x works normally)",
+        snippet: "void greet(void) {\n    auto int tries = 0; // 'auto' is optional\n    tries++;\n}"
+      },
+      register: {
+        badge: "register (Fast CPU Hint)",
+        analogy: "Sticky Note Right in Your Hand",
+        where: "Inside { ... } (locals & parameters ONLY)",
+        defaultVal: "Garbage (leftover junk)",
+        lifetime: "Created at '{', destroyed at '}'",
+        visibility: "Only inside that { ... } block",
+        addrOk: "NO! Cannot use &fastVar (lives in CPU register, not RAM address)",
+        snippet: "for (register int i = 0; i < 1000; i++) {\n    sum += i;\n}\n// &i is ILLEGAL in C!"
+      },
+      staticLocal: {
+        badge: "static (Inside a Function)",
+        analogy: "Locked Drawer on Your Desk",
+        where: "Inside { ... } of a function",
+        defaultVal: "0 (automatic if omitted!)",
+        lifetime: "Entire program run (remembers between calls!)",
+        visibility: "Only inside that function (private!)",
+        addrOk: "Yes (&count works)",
+        snippet: "void track(void) {\n    static int hits = 0;\n    hits++;\n}"
+      },
+      staticGlobal: {
+        badge: "static (Global / Function)",
+        analogy: "Private Office Whiteboard",
+        where: "Outside all functions (file top)",
+        defaultVal: "0 (automatic for variables)",
+        lifetime: "Entire program run",
+        visibility: "ONLY inside THIS .c file (hidden from other files!)",
+        addrOk: "Yes (within this file)",
+        snippet: "static int secretPin = 42;\nstatic void auditLog(void) {\n    /* Only this file can call me */\n}"
+      },
+      extern: {
+        badge: "extern (Shared Across Files)",
+        analogy: "School PA System / Shared Noticeboard",
+        where: "Defined at top of one .c file; 'extern' used where borrowed",
+        defaultVal: "0 (at the real global definition)",
+        lifetime: "Entire program run",
+        visibility: "Entire program (ALL .c files linked together!)",
+        addrOk: "Yes (&sharedVault works)",
+        snippet: "// In MultiFileMain.c:\nextern int sharedBankVault;\n// Links to MultiFileHelper.c!"
+      }
+    };
+    let selectedStorage = "auto";
+
+    // =========================================================
+    // Interactive Lab 3 (Slide 11): Variadic va_list Tracer
+    // =========================================================
+    const varModes = {
+      sumAll: {
+        lines: [
+          "int sumAll(int count, ...) {",
+          "    int total = 0;",
+          "    va_list args;",
+          "    va_start(args, count);",
+          "    for (int i = 0; i < count; i++) {",
+          "        total += va_arg(args, int);",
+          "    }",
+          "    va_end(args);",
+          "    return total;",
+          "}"
+        ],
+        callLabel: "sumAll(3, 10, 25, 15)",
+        argsList: ["count = 3", "10", "25", "15"],
+        steps: [
+          { line: 2, cursor: 0, total: 0, msg: "va_list args creates a bookmark/cursor to walk through the extra arguments.", out: "" },
+          { line: 3, cursor: 1, total: 0, msg: "va_start(args, count) points 'args' right AFTER 'count', ready at 10!", out: "" },
+          { line: 5, cursor: 1, total: 10, msg: "Loop i=0: va_arg(args, int) reads 10 (total = 10) and moves cursor to 25.", out: "" },
+          { line: 5, cursor: 2, total: 35, msg: "Loop i=1: va_arg(args, int) reads 25 (total = 35) and moves cursor to 15.", out: "" },
+          { line: 5, cursor: 3, total: 50, msg: "Loop i=2: va_arg(args, int) reads 15 (total = 50). Loop ends (i=3 == count).", out: "" },
+          { line: 7, cursor: -1, total: 50, msg: "va_end(args) cleans up the cursor, and 'return total' sends back 50!", out: "50" }
+        ]
+      },
+      findMax: {
+        lines: [
+          "int findMax(int count, ...) {",
+          "    va_list args;",
+          "    va_start(args, count);",
+          "    int max = va_arg(args, int);",
+          "    for (int i = 1; i < count; i++) {",
+          "        int v = va_arg(args, int);",
+          "        if (v > max) max = v;",
+          "    }",
+          "    va_end(args);",
+          "    return max;",
+          "}"
+        ],
+        callLabel: "findMax(3, 12, 85, 34)",
+        argsList: ["count = 3", "12", "85", "34"],
+        steps: [
+          { line: 2, cursor: 1, total: "?", msg: "va_start(args, count) places cursor at the first number (12).", out: "" },
+          { line: 3, cursor: 1, total: 12, msg: "First va_arg reads 12 as starting max = 12, moving cursor to 85.", out: "" },
+          { line: 6, cursor: 2, total: 85, msg: "i=1: reads 85. Since 85 > 12, max updates to 85! Cursor moves to 34.", out: "" },
+          { line: 6, cursor: 3, total: 85, msg: "i=2: reads 34. Since 34 is NOT > 85, max stays 85.", out: "" },
+          { line: 9, cursor: -1, total: 85, msg: "va_end(args) cleans up and returns max = 85!", out: "85" }
+        ]
+      }
+    };
+    let varMode = "sumAll";
+    let varStepIdx = 0;
+
+    // =========================================================
+    // Slides (14 Beginner-Friendly Slides, 90-Min Pace)
+    // =========================================================
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Continuing Day 6 Scope → Static, 4 Storage Classes & Variadic Functions",
+        notes: "Welcome to Day 7! Yesterday we learned functions, pass by value/reference, recursion, and our first look at Local ('Private Notebook') vs Global ('Classroom Whiteboard') variables. Today we answer 4 natural follow-up questions: 1) What happens inside { } blocks? 2) Can a local variable remember its value? 3) What are C's 4 storage classes? 4) How does printf() take ANY number of arguments?",
+        question: "\"Quick Day 6 warm-up: Which variable starts at 0 automatically if you forget '= 0'—a Local variable or a Global variable?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>1. Day 7 Roadmap: Where Variables Live &amp; Flexible Functions</h2>
+              <span class="badge">90-Min • Continues Day 6</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Part 1: Local &amp; Global Continued (17 mins)</strong>
+                <ul class="small muted">
+                  <li>Quick Day 6 recap + <b>Scope</b> (who sees it) vs. <b>Lifetime</b> (how long it lives)</li>
+                  <li><b>Block Scope</b> inside <code>if { ... }</code> and <code>for { ... }</code></li>
+                  <li>Shadowing trap revisited (<code>LocalGlobalRecapDemo.c</code>)</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong style="color:var(--c2);">Part 2: The Magic of <code>static</code> (21 mins)</strong>
+                <ul class="small muted">
+                  <li><b><code>static</code> Local:</b> "Sticky note" that remembers across calls!</li>
+                  <li>Interactive <code>normal</code> vs. <code>static</code> local tracer</li>
+                  <li><b><code>static</code> Global &amp; Function:</b> Private to one <code>.c</code> file</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box">
+                <strong style="color:var(--c3);">Part 3: The 4 Storage Classes (24 mins)</strong>
+                <ul class="small muted">
+                  <li><code>auto</code>, <code>register</code>, <code>static</code>, and <code>extern</code></li>
+                  <li>Why you can't use <code>&amp;</code> on <code>register</code> variables</li>
+                  <li>Sharing across multiple <code>.c</code> files with <code>extern</code></li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box">
+                <strong style="color:var(--c4);">Part 4: Variable-Argument Functions (28 mins)</strong>
+                <ul class="small muted">
+                  <li>How <code>printf()</code> accepts 1, 2, or 10 inputs using <code>...</code></li>
+                  <li><code>&lt;stdarg.h&gt;</code>: <code>va_list</code>, <code>va_start</code>, <code>va_arg</code>, <code>va_end</code></li>
+                  <li>Interactive tracer, Top 6 mistakes, Mini-Lab &amp; Homework</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Scope/Life",
+        time: "04–11 min",
+        subtitle: "Continuing Day 6: Scope ('Who Can See It') vs. Lifetime ('How Long It Lives')",
+        notes: "Bridge smoothly from Day 6! Introduce two simple everyday words: Scope = WHERE a variable can be seen. Lifetime = WHEN a variable is born and erased. Then show Block Scope: ANY pair of curly braces { } (like an if-statement or for-loop) makes its own mini-notebook!",
+        question: "\"If you create 'int temp = 5;' inside an if { ... } block, can you print 'temp' on the line right after the closing '}'?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>2. Local &amp; Global Continued: Scope vs. Lifetime</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Scope = "Who Can See It?"</strong>
+                <ul class="muted">
+                  <li><b>Block Scope:</b> Inside ANY <code>{ ... }</code> (a function, an <code>if</code>, or a <code>for</code> loop).</li>
+                  <li><b>File (Global) Scope:</b> Outside all functions at the top — visible to every function below it.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. Lifetime = "How Long Does It Exist?"</strong>
+                <ul class="muted">
+                  <li><b>Temporary (Automatic):</b> Born when <code>{</code> starts, erased when <code>}</code> ends.</li>
+                  <li><b>Permanent (Whole Program):</b> Born when program starts, lives until <code>main()</code> finishes!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+              <strong style="color:var(--c3);">New Detail: Block Scope Inside <code>if</code> and <code>for</code>!</strong>
+              <pre class="codeblock xs" style="margin-top:8px;">if (score &gt; 50) {
+    int bonus = 10;          // Born at '{'
+    printf("%d", bonus);     // OK!
+}                            // 'bonus' is DESTROYED at '}'
+// printf("%d", bonus);      // COMPILER ERROR: bonus does not exist here!</pre>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Why This Matters Today:</b> Up to Day 6, Local always meant <i>Temporary</i>, and Global always meant <i>Permanent</i>. Today we learn how <b>Storage Classes</b> let us mix and match them!
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Recap Code",
+        time: "11–17 min",
+        subtitle: "Block Scope, Shadowing & Globals in LocalGlobalRecapDemo.c",
+        notes: "Walk through LocalGlobalRecapDemo.c! Highlight how 'for (int i = 1; i <= 3; i++)' keeps 'i' private to the loop in C17, and how an inner 'int outerVal = 500;' shadows the outer 'outerVal = 10' only until '}' closes.",
+        question: "\"In blockScopeDemo(), after the if-block finishes, why does outerVal go back to being 10 instead of 500?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>3. Local &amp; Global Deep Dive (<code>LocalGlobalRecapDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">int sharedScore = 100; // Global
+
+void blockScopeDemo(void) {
+    int outerVal = 10;
+    if (outerVal &gt; 5) {
+        int innerVal = 99;
+        int outerVal = 500; // Shadows outer!
+        printf("%d %d", innerVal, outerVal);
+    } // innerVal &amp; inner outerVal vanish!
+
+    // outerVal is STILL 10 here!
+    for (int i = 1; i &lt;= 3; i++) {
+        printf("step %d\\n", i);
+    } // 'i' vanishes here in C17!
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>1. Inner <code>{ }</code> Blocks:</b> Every pair of braces creates a smaller private room. Variables made inside disappear at <code>}</code>.</div>
+                <div class="${b(step,2)} box small" style="border-color:var(--warn);"><b>2. Block Shadowing:</b> Declaring <code>int outerVal = 500;</code> inside <code>if</code> does NOT overwrite the outer <code>10</code> — it temporarily hides it!</div>
+                <div class="${b(step,3)} box small"><b>3. Loop Counter Scope:</b> Writing <code>for (int i = 1; ...)</code> keeps <code>i</code> neatly locked inside the loop so you can reuse <code>i</code> in the next loop!</div>
+                <div class="${b(step,4)} box small"><b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra LocalGlobalRecapDemo.c -o demo1 &amp;&amp; ./demo1</code></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Static Local",
+        time: "17–24 min",
+        subtitle: "Static Local Variables: Private Notebook + Permanent Memory!",
+        notes: "Use the 'Sticky Note on Your Desk' analogy! Suppose you want a function to count how many times it was called, WITHOUT creating a messy Global variable that anyone else can accidentally change. Put 'static' in front of a local variable! Emphasize the 3 magic rules: 1) Initialized ONLY ONCE. 2) Remembers its value across calls. 3) Still private to that function!",
+        question: "\"Why is a 'static' local counter often safer than a Global variable when counting how many times one function ran?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>4. <code>static</code> Local Variables ("Sticky Note on Desk")</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--muted);">Normal Local ("Disposable Scratchpad")</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">void normalCounter(void) {
+    int ticket = 0; // Reset every call!
+    ticket++;
+    printf("%d ", ticket);
+}
+// Calling 3 times prints: 1 1 1</pre>
+                <p class="muted">Erased as soon as the function returns.</p>
+              </div>
+              <div class="${b(step,2)} box highlight small">
+                <strong style="color:var(--primary);"><code>static</code> Local ("Sticky Note")</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">void staticCounter(void) {
+    static int ticket = 0; // Runs ONCE!
+    ticket++;
+    printf("%d ", ticket);
+}
+// Calling 3 times prints: 1 2 3 !</pre>
+                <p class="muted">Keeps its value between calls, yet <code>main()</code> still cannot touch it!</p>
+              </div>
+            </div>
+            <div class="${b(step,3)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Property</th><th>Normal Local (<code>int x</code>)</th><th>Static Local (<code>static int x</code>)</th></tr></thead>
+                <tbody>
+                  <tr><td>Who can see it?</td><td>Only that function</td><td>Only that function (<b>still private!</b>)</td></tr>
+                  <tr><td>When is it destroyed?</td><td>At closing <code>}</code></td><td><b>Never</b> (lives until program ends)</td></tr>
+                  <tr><td>Starting value if omitted</td><td>Random junk</td><td><b><code>0</code> automatically</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="${b(step,4)} box small" style="border-color:var(--ok);">
+              <b>Great Real-World Use:</b> Generating sequential IDs (<code>ticket = 1, 2, 3</code>) or running a one-time setup check (<code>static int done = 0;</code>)!
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Static Lab",
+        time: "24–31 min",
+        subtitle: "Interactive Visualizer: Normal Local vs. Static Local",
+        notes: "Step through both modes slowly! In Mode 1 (normalCounter), point out how Call #2 throws away the previous ticket and starts at 0 again. In Mode 2 (staticCounter), point out how 'static int ticket = 0;' only runs once at startup, and Call #2 resumes from 1 -> 2 -> 3!",
+        question: "\"In staticCounter(), on Call #2, why doesn't 'static int ticket = 0;' reset ticket back to 0?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>5. Interactive Lab: Normal Local vs. <code>static</code> Local</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-static-mode="normalLocal">1. Normal Local (1, 1, 1)</button>
+                <button type="button" class="pill" data-static-mode="staticLocal">2. Static Local (1, 2, 3)</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Step through 3 back-to-back function calls and watch memory:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnStaticStep" class="primary">Step →</button>
+                  <button type="button" id="btnStaticAll">Run All</button>
+                  <button type="button" id="btnStaticReset">Reset</button>
+                </div>
+              </div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="staticCodeBox" class="codeblock xs"></pre>
+                <div id="staticStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Test this in <code>StaticVariablesAndFunctionsDemo.c</code>!
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Static Global",
+        time: "31–38 min",
+        subtitle: "Static Global Variables & Static Functions ('Private to This .c File')",
+        notes: "Explain the second meaning of 'static'—when written OUTSIDE all functions! Inside a function, 'static' means 'remember forever'. Outside all functions (on a global variable or a function), 'static' means 'LOCKED INSIDE THIS FILE ONLY'! Use the Office Building analogy: a regular global/function is in the public lobby; a static global/function is inside a locked office in one .c file.",
+        question: "\"Why does 'static' mean two slightly different things depending on whether it's INSIDE a function vs. OUTSIDE all functions?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>6. <code>static</code> Global Variables &amp; <code>static</code> Functions</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);"><code>static</code> Global Variable</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">// Outside all functions (top of file.c):
+static int fileSecretCount = 0;
+
+// Shared by ALL functions in THIS file,
+// HIDDEN from all other .c files!</pre>
+                <p class="muted">Other <code>.c</code> files cannot access it even if they write <code>extern</code>!</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);"><code>static</code> Function ("Private Helper")</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">// Only functions in THIS .c file can call it:
+static void logPrivateAction(const char *msg) {
+    printf("[Private] %s\\n", msg);
+}</pre>
+                <p class="muted">Great for internal helpers so two team members can even use the same helper name in different files without clashing!</p>
+              </div>
+            </div>
+            <div class="${b(step,3)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Where <code>static</code> Is Written</th><th>Meaning in Plain English</th><th>Who Can Access It?</th></tr></thead>
+                <tbody>
+                  <tr><td>Inside a function (<code>static int x</code>)</td><td>Keep value between calls</td><td>Only that single function</td></tr>
+                  <tr><td>Global variable (<code>static int g</code>)</td><td>File-private global</td><td>All functions in that <code>.c</code> file only</td></tr>
+                  <tr><td>Function (<code>static void f(void)</code>)</td><td>File-private function</td><td>All functions in that <code>.c</code> file only</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Demo File:</b> Run <code>StaticVariablesAndFunctionsDemo.c</code> to see both <code>static</code> locals and <code>static</code> file-private functions working together!
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Storage Class",
+        time: "38–46 min",
+        subtitle: "The 4 Storage Classes in C: auto, register, static, extern",
+        notes: "Introduce 'Storage Class' with zero fear: a storage class simply answers 4 questions about any variable or function: Where is it stored? What is its starting value? How long does it live? Who can see it? Walk cleanly through the 4 keywords: auto, register, static, extern.",
+        question: "\"Which storage class gives you a compiler error if you try to take its memory address with '&'?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>7. The 4 Storage Classes in C</h2>
+            <div class="${b(step,1)} box small">
+              <b>What is a Storage Class?</b> Just a label telling C <b>4 things</b>: (1) Where to store it, (2) Default starting value, (3) Lifetime, and (4) Who can see it.
+            </div>
+            <div class="${b(step,2)} box" style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Keyword</th><th>Where Declared</th><th>Default Value</th><th>Lifetime</th><th>Visibility (Scope)</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>auto</code></td>
+                    <td>Inside block/function (default!)</td>
+                    <td>Garbage</td>
+                    <td>While block runs</td>
+                    <td>Inside that block only</td>
+                  </tr>
+                  <tr>
+                    <td><code>register</code></td>
+                    <td>Inside block/function only</td>
+                    <td>Garbage</td>
+                    <td>While block runs</td>
+                    <td>Inside that block (no <code>&amp;</code>!)</td>
+                  </tr>
+                  <tr>
+                    <td><code>static</code></td>
+                    <td>Local OR Global/Function</td>
+                    <td><b><code>0</code></b></td>
+                    <td>Entire program</td>
+                    <td>Local: function • Global: this file</td>
+                  </tr>
+                  <tr>
+                    <td><code>extern</code></td>
+                    <td>Refers to a Global elsewhere</td>
+                    <td><b><code>0</code></b> (at definition)</td>
+                    <td>Entire program</td>
+                    <td>All linked <code>.c</code> files!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">Quick Tip on <code>auto</code>:</strong> Every normal local variable like <code>int age = 20;</code> is already <code>auto</code>! You almost never need to type the word <code>auto</code>.
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Special Rule for <code>register</code>:</strong> Because a CPU register is NOT regular RAM, you <b>cannot</b> use <code>&amp;var</code> or pass it to <code>scanf()</code>!
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "8. Storage Code",
+        time: "46–54 min",
+        subtitle: "All 4 Storage Classes in One Program (StorageClassesDemo.c)",
+        notes: "Walk through StorageClassesDemo.c! Point out two subtle gems: 1) 'register int fastSum' in the loop—and why the commented-out &fastSum fails to compile. 2) 'extern int companyBonus;' inside demoExtern() allows it to use 'int companyBonus = 500;' even though companyBonus is defined BELOW demoExtern() at the bottom of the file!",
+        question: "\"In StorageClassesDemo.c, why did demoExtern() work even though 'int companyBonus = 500;' was written at the very bottom of the file?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>8. Storage Classes in Code (<code>StorageClassesDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">void demoAuto(void) {
+    auto int tempBox = 10; // Same as: int tempBox = 10;
+}
+void demoRegister(void) {
+    register int fastSum = 0; // CPU register hint
+    for (register int i = 1; i &lt;= 5; i++) fastSum += i;
+    // &amp;fastSum; // ERROR: cannot take address!
+}
+void demoStatic(void) {
+    static int callCount; // Starts at 0 automatically!
+    callCount++;          // 1, 2, 3...
+}
+void demoExtern(void) {
+    extern int companyBonus; // Promise: exists elsewhere!
+    printf("%d\\n", companyBonus);
+}
+int companyBonus = 500; // Real definition below!</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>1. <code>auto</code>:</b> Recreated every time <code>demoAuto()</code> runs, destroyed at <code>}</code>.</div>
+                <div class="${b(step,2)} box small"><b>2. <code>register</code>:</b> Hints to the compiler to keep hot loop variables in fast CPU registers (modern compilers optimize automatically too).</div>
+                <div class="${b(step,3)} box small"><b>3. <code>static</code>:</b> Keeps <code>callCount</code> alive across calls and initializes it to <code>0</code> automatically.</div>
+                <div class="${b(step,4)} box small" style="border-color:var(--primary);"><b>4. <code>extern</code>:</b> Creates <b>zero</b> new memory! It just says <i>"find the real <code>companyBonus</code> defined lower down or in another <code>.c</code> file."</i></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. Multi-File",
+        time: "54–62 min",
+        subtitle: "extern Across Multiple Files + Interactive Storage Class Explorer",
+        notes: "Show how real C projects split code into multiple .c files (MultiFileMain.c + MultiFileHelper.c). Point out how 'extern int sharedBankVault;' lets Main share Helper's vault, while 'static int secretAuditCount' and 'static void recordAudit()' stay safely locked inside Helper! Let students click the Storage Class Explorer pills to review each class.",
+        question: "\"If MultiFileMain.c tries to write 'extern int secretAuditCount;', what happens when we compile both files together?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>9. Multi-File <code>extern</code> vs. <code>static</code> &amp; Interactive Explorer</h2>
+            <div class="${b(step,1)} grid-2" style="align-items:start;">
+              <pre class="codeblock xs">// MultiFileHelper.c
+int sharedBankVault = 1000;    // PUBLIC global
+static int secretAuditCount=0; // FILE-PRIVATE!
+static void recordAudit(void) { ... } // PRIVATE
+
+void depositToVault(int amt) { // PUBLIC fn
+    sharedBankVault += amt;
+    recordAudit();
+}</pre>
+              <pre class="codeblock xs">// MultiFileMain.c
+extern int sharedBankVault; // Borrowed from Helper!
+extern void depositToVault(int amt);
+
+int main(void) {
+    depositToVault(250); // Works!
+    printf("$%d", sharedBankVault); // $1250
+    // secretAuditCount -> LINKER ERROR (static!)
+}</pre>
+            </div>
+            <div class="${b(step,2)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong class="small" style="color:var(--primary);">Interactive Storage Class Explorer:</strong>
+                <div class="pill-row">
+                  <button type="button" class="pill" data-storage="auto">auto</button>
+                  <button type="button" class="pill" data-storage="register">register</button>
+                  <button type="button" class="pill" data-storage="staticLocal">static (local)</button>
+                  <button type="button" class="pill" data-storage="staticGlobal">static (global/fn)</button>
+                  <button type="button" class="pill" data-storage="extern">extern</button>
+                </div>
+              </div>
+              <div id="storageExplorerBox"></div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Variadic",
+        time: "62–70 min",
+        subtitle: "Functions with Variable Number of Arguments (<stdarg.h>)",
+        notes: "Bridge straight from Day 1! Students have used printf() since Day 1—sometimes with 1 argument, sometimes with 4! How? Using '...' (ellipsis) and <stdarg.h>! Use the 'Shopping Bag / Bookmark' analogy for va_list, va_start, va_arg, and va_end. Emphasize that there MUST be at least one fixed parameter before '...' (like 'count') so C knows where the variable list begins AND how many items to read.",
+        question: "\"Why MUST a variadic function like sumAll(int count, ...) have at least one normal parameter before the '...'?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>10. Functions with Variable Number of Arguments (<code>...</code>)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">You Already Used One Since Day 1!</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">printf("Hi!");               // 1 argument
+printf("Age = %d", age);     // 2 arguments
+printf("%d + %d = %d", a,b,c); // 4 arguments!</pre>
+                <p class="muted">In C, <code>...</code> (three dots / ellipsis) means: <i>"more arguments of any count can follow!"</i></p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">The 4 Tools in <code>&lt;stdarg.h&gt;</code>:</strong>
+                <ul class="muted">
+                  <li><code>va_list args;</code> — Creates a reading cursor.</li>
+                  <li><code>va_start(args, lastFixed);</code> — Starts cursor right after the last fixed parameter.</li>
+                  <li><code>va_arg(args, type);</code> — Reads next value as <code>type</code> and advances cursor.</li>
+                  <li><code>va_end(args);</code> — Cleans up when finished!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+              <strong style="color:var(--c3);">Golden Rule: At Least ONE Fixed Parameter Before <code>...</code></strong>
+              <pre class="codeblock xs" style="margin-top:8px;">int sumAll(int count, ...);   // VALID! 'count' tells us how many items follow
+// int badSum(...);           // INVALID in C17! Needs a named starter parameter</pre>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Why Does <code>printf()</code> Not Need a <code>count</code>?</b> Its first fixed parameter is the format string <code>"%d %d"</code> — counting the <code>%</code> placeholders tells <code>printf</code> how many values to grab!
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Variadic Lab",
+        time: "70–77 min",
+        subtitle: "Interactive Tracer: Watching va_list Walk Across Arguments",
+        notes: "Click Step -> slowly! Show students how va_start(args, count) places the cursor right after 'count = 3', how each va_arg(args, int) reads one number and shifts the cursor rightward, and how va_end(args) wraps up cleanly before returning.",
+        question: "\"What happens if you call sumAll(5, 10, 20) — telling 'count' there are 5 numbers, when you only passed 2?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>11. Interactive Lab: Step-by-Step <code>va_list</code> Tracer</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-var-mode="sumAll">1. sumAll(3, 10, 25, 15)</button>
+                <button type="button" class="pill" data-var-mode="findMax">2. findMax(3, 12, 85, 34)</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Watch the <code>va_list</code> cursor step through the passed arguments:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnVarStep" class="primary">Step →</button>
+                  <button type="button" id="btnVarAll">Run All</button>
+                  <button type="button" id="btnVarReset">Reset</button>
+                </div>
+              </div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="varCodeBox" class="codeblock xs"></pre>
+                <div id="varStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Remember: C does <b>not</b> check if <code>count</code> matches the actual number of arguments — always pass the exact count!
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Variadic Code",
+        time: "77–82 min",
+        subtitle: "Variadic Functions in Code & Important Type Rule (VariadicFunctionsDemo.c)",
+        notes: "Walk through VariadicFunctionsDemo.c, especially averageDecimals() and printReceipt(). Highlight one super important C rule in plain English: when values pass through '...', small types automatically grow up—'float' grows to 'double', and 'char'/'short' grow to 'int'! So inside va_arg(), always ask for 'double' (not 'float') and 'int' (not 'char').",
+        question: "\"Inside averageDecimals(), why must we write va_arg(args, double) instead of va_arg(args, float)?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>12. Variadic Functions in Code (<code>VariadicFunctionsDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">#include &lt;stdarg.h&gt;
+
+double averageDecimals(int count, ...) {
+    if (count &lt;= 0) return 0.0;
+    va_list args;
+    va_start(args, count);
+    double sum = 0.0;
+    for (int i = 0; i &lt; count; i++) {
+        sum += va_arg(args, double); // Use double!
+    }
+    va_end(args);
+    return sum / count;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>1. Last Fixed Parameter:</b> In <code>printReceipt(storeName, itemCount, ...)</code>, pass <code>itemCount</code> (the <b>last</b> fixed parameter) to <code>va_start(args, itemCount)</code>!</div>
+                <div class="${b(step,2)} box small" style="border-color:var(--warn);"><b>2. Promotion Rule ("Small Types Grow Up"):</b> Inside <code>...</code>, <code>float</code> automatically becomes <code>double</code>, and <code>char</code>/<code>short</code> become <code>int</code>. Always use <code>va_arg(args, double)</code> or <code>va_arg(args, int)</code>!</div>
+                <div class="${b(step,3)} box small"><b>3. Safety Guard:</b> Check <code>if (count &lt;= 0)</code> before dividing or reading the first argument in <code>findMax()</code>.</div>
+                <div class="${b(step,4)} box small"><b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra VariadicFunctionsDemo.c -o demo5 &amp;&amp; ./demo5</code></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Top 6 Bugs",
+        time: "82–86 min",
+        subtitle: "Top 6 Day 7 Mistakes (And How to Avoid Them)",
+        notes: "Rapid checklist covering every Day 7 topic: taking address & of a register variable, trying to extern a static global, forgetting static inside a function resets vs remembers, wrong count in variadic calls, using float/char in va_arg, and forgetting va_end.",
+        question: "\"If you pass 4 numbers to sumAll(4, 1, 2) but only provide 2 values after '4', can the compiler catch that mistake for you?\"",
+        beats: 6,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Top 6 Day 7 Mistakes to Watch Out For</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">1. Using <code>&amp;</code> on <code>register</code></strong>
+                <p class="muted"><code>scanf("%d", &amp;fastVar)</code> fails to compile—registers don't have RAM addresses!</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">2. <code>extern</code> on a <code>static</code> Global</strong>
+                <p class="muted">Marking a global <code>static</code> locks it inside its file—other <code>.c</code> files get a linker error.</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">3. Using <code>extern</code> as a Definition</strong>
+                <p class="muted">Writing <code>extern int x;</code> without defining <code>int x = 0;</code> in any file causes an undefined reference.</p>
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">4. Mismatched Variadic Count</strong>
+                <p class="muted">Calling <code>sumAll(5, 10, 20)</code> reads garbage past the 2nd item—always match <code>count</code>!</p>
+              </div>
+              <div class="${b(step,5)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">5. <code>va_arg(args, float)</code> / <code>char</code></strong>
+                <p class="muted">Default promotion turns <code>float</code> into <code>double</code> and <code>char</code> into <code>int</code>—use promoted types!</p>
+              </div>
+              <div class="${b(step,6)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">6. Forgetting <code>va_end(args)</code></strong>
+                <p class="muted">Always pair every <code>va_start</code> with <code>va_end</code> before your function returns.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "14. Lab & H.W",
+        time: "86–90 min",
+        subtitle: "In-Class Mini-Lab, Quick Exit Quiz & Day 7 Homework",
+        notes: "Wrap up with hands-on tasks, a 5-question verbal exit check, and homework! Remind students to compile the multi-file demo with BOTH .c files on the same gcc command.",
+        question: "\"Exit Check: Name the 4 storage classes in C and tell which one remembers its value across function calls while staying private!\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>14. Mini-Lab, Quick Exit Quiz &amp; Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Run <code>LocalGlobalRecapDemo.c</code>, <code>StaticVariablesAndFunctionsDemo.c</code>, <code>StorageClassesDemo.c</code>, and <code>VariadicFunctionsDemo.c</code>.</li>
+                  <li>Compile the 2-file demo together:<br/><code>gcc -std=c17 -Wall -Wextra MultiFileMain.c MultiFileHelper.c -o multi &amp;&amp; ./multi</code></li>
+                  <li>Add a <code>findMin(int count, ...)</code> function to <code>VariadicFunctionsDemo.c</code>.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>Difference between Scope and Lifetime?</li>
+                  <li>What does <code>static</code> do inside vs. outside a function?</li>
+                  <li>Why can't we use <code>&amp;</code> on <code>register</code>?</li>
+                  <li>What does <code>extern</code> actually do?</li>
+                  <li>What are the 4 steps in <code>&lt;stdarg.h&gt;</code>?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 7 Homework</strong>
+                <ul>
+                  <li><code>invoice_id.c</code>: Write <code>int nextInvoiceId(void)</code> returning <code>1001, 1002, 1003...</code> using <code>static</code>.</li>
+                  <li><code>module_a.c</code> + <code>module_b.c</code>: Share 1 global with <code>extern</code> and hide 1 helper with <code>static</code>.</li>
+                  <li><code>product_var.c</code>: Write variadic <code>int multiplyAll(int count, ...)</code>.</li>
+                  <li><code>min_max_var.c</code>: Write variadic <code>printMinMax(int count, ...)</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function renderCodeLines(lines, activeLine) {
+      return lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active-line' : ''}">${i === activeLine ? '▶ ' : '  '}${esc(line)}</span>`
+      ).join("");
+    }
+
+    function bindStaticLab() {
+      const codeBox = document.getElementById("staticCodeBox");
+      const stateBox = document.getElementById("staticStateBox");
+      if (!codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-static-mode]");
+      const update = () => {
+        const mode = staticModes[staticMode];
+        const cur = mode.steps[staticStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.staticMode === staticMode));
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+
+        const boxesHtml = cur.boxes.map((bx) => {
+          const tagCls = bx.tag === "KEPT" ? "tag-hit" : (bx.tag === "ERASED" ? "tag-warn" : "tag-skip");
+          return `
+            <div class="mem-card active">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong class="xs">${esc(bx.title)}</strong>
+                <span class="trace-tag ${tagCls}">${esc(bx.tag)}</span>
+              </div>
+              <div>${bx.vars.map(v => `<span class="var-chip">${esc(v)}</span>`).join("")}</div>
+            </div>`;
+        }).join("");
+
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${staticStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          ${boxesHtml}
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Screen Output:</b> <code>${cur.out ? esc(cur.out) : "(nothing yet)"}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { staticMode = btn.dataset.staticMode; staticStepIdx = 0; update(); });
+      document.getElementById("btnStaticStep").onclick = () => {
+        const max = staticModes[staticMode].steps.length - 1;
+        if (staticStepIdx < max) staticStepIdx++;
+        update();
+      };
+      document.getElementById("btnStaticAll").onclick = () => {
+        staticStepIdx = staticModes[staticMode].steps.length - 1;
+        update();
+      };
+      document.getElementById("btnStaticReset").onclick = () => { staticStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindStorageExplorer() {
+      const box = document.getElementById("storageExplorerBox");
+      if (!box) return;
+
+      const btns = document.querySelectorAll("[data-storage]");
+      const update = () => {
+        const item = storageCards[selectedStorage];
+        btns.forEach(btn => btn.classList.toggle("active", btn.dataset.storage === selectedStorage));
+        box.innerHTML = `
+          <div class="grid-2" style="align-items:start;">
+            <div class="box small">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <strong style="color:var(--primary);">${esc(item.badge)}</strong>
+                <span class="trace-tag tag-hit">${esc(item.analogy)}</span>
+              </div>
+              <ul class="muted">
+                <li><b>Where Declared:</b> ${esc(item.where)}</li>
+                <li><b>Default Value:</b> ${esc(item.defaultVal)}</li>
+                <li><b>Lifetime:</b> ${esc(item.lifetime)}</li>
+                <li><b>Visibility:</b> ${esc(item.visibility)}</li>
+                <li><b>Address (<code>&amp;</code>) Allowed?</b> ${esc(item.addrOk)}</li>
+              </ul>
+            </div>
+            <pre class="codeblock xs">${esc(item.snippet)}</pre>
+          </div>`;
+      };
+
+      btns.forEach(btn => btn.onclick = () => { selectedStorage = btn.dataset.storage; update(); });
+      update();
+    }
+
+    function bindVarLab() {
+      const codeBox = document.getElementById("varCodeBox");
+      const stateBox = document.getElementById("varStateBox");
+      if (!codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-var-mode]");
+      const update = () => {
+        const mode = varModes[varMode];
+        const cur = mode.steps[varStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.varMode === varMode));
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+
+        const chipsHtml = mode.argsList.map((arg, idx) => {
+          const isCur = idx === cur.cursor;
+          return `<span class="var-chip ${isCur ? 'cursor-active' : ''}">${isCur ? '👉 ' : ''}${esc(arg)}</span>`;
+        }).join("");
+
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${varStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong class="xs">Call: <code>${esc(mode.callLabel)}</code></strong>
+              <span class="trace-tag tag-hit">Result so far: ${esc(String(cur.total))}</span>
+            </div>
+            <div>${chipsHtml}</div>
+          </div>
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Returned Value:</b> <code>${cur.out ? esc(cur.out) : "(still calculating...)"}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { varMode = btn.dataset.varMode; varStepIdx = 0; update(); });
+      document.getElementById("btnVarStep").onclick = () => {
+        const max = varModes[varMode].steps.length - 1;
+        if (varStepIdx < max) varStepIdx++;
+        update();
+      };
+      document.getElementById("btnVarAll").onclick = () => {
+        varStepIdx = varModes[varMode].steps.length - 1;
+        update();
+      };
+      document.getElementById("btnVarReset").onclick = () => { varStepIdx = 0; update(); };
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindStaticLab();
+      bindStorageExplorer();
+      bindVarLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

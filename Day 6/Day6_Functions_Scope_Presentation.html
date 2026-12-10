@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 6: Functions, Recursion &amp; Local/Global Variables (Beginner Friendly)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.05vw, 14px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .code-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .code-line.active-line {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .mem-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .mem-card.active { border-color: var(--primary); }
+    .var-chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 3px 4px 3px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 6 • C17 • 90-MIN</span>
+          <h1>C Programming: Functions, Recursion &amp; Local/Global Variables</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    // =========================================================
+    // Interactive Lab 1 (Slide 7): Pass by Value vs Reference
+    // =========================================================
+    const passModes = {
+      byValue: {
+        lines: [
+          "void addTen(int x) {",
+          "    x = x + 10;",
+          "}",
+          "int main(void) {",
+          "    int score = 50;",
+          "    addTen(score); // Photocopy!",
+          "    printf(\"%d\", score);",
+          "}"
+        ],
+        steps: [
+          { line: 4, msg: "main() creates a box named 'score' and puts 50 inside it.", boxes: [{ title: "main() Room", vars: ["score = 50"] }], out: "" },
+          { line: 5, msg: "addTen(score) sends a PHOTOCOPY of 50 into addTen's own box 'x'.", boxes: [{ title: "main() Room", vars: ["score = 50"] }, { title: "addTen() Room", vars: ["x = 50 (copy)"] }], out: "" },
+          { line: 1, msg: "addTen changes ONLY its copy 'x' from 50 to 60. main()'s 'score' stays 50!", boxes: [{ title: "main() Room", vars: ["score = 50"] }, { title: "addTen() Room", vars: ["x = 60 (copy)"] }], out: "" },
+          { line: 2, msg: "addTen finishes! Its room closes and 'x' disappears.", boxes: [{ title: "main() Room", vars: ["score = 50"] }], out: "" },
+          { line: 6, msg: "main() prints score: STILL 50! Photocopy changes do not affect the original.", boxes: [{ title: "main() Room", vars: ["score = 50"] }], out: "50" }
+        ]
+      },
+      byRef: {
+        lines: [
+          "void addTenReal(int *x) {",
+          "    *x = *x + 10;",
+          "}",
+          "int main(void) {",
+          "    int score = 50;",
+          "    addTenReal(&score); // Address!",
+          "    printf(\"%d\", score);",
+          "}"
+        ],
+        steps: [
+          { line: 4, msg: "main() creates 'score = 50' (say, stored at house address #100).", boxes: [{ title: "main() Room (Addr #100)", vars: ["score = 50"] }], out: "" },
+          { line: 5, msg: "&score shares the ADDRESS (#100) with addTenReal—just like scanf(\"%d\", &score)!", boxes: [{ title: "main() Room (Addr #100)", vars: ["score = 50"] }, { title: "addTenReal() Room", vars: ["x -> points to #100"] }], out: "" },
+          { line: 1, msg: "*x means 'go to address #100 and add 10'. So main()'s ORIGINAL score becomes 60!", boxes: [{ title: "main() Room (Addr #100)", vars: ["score = 60 (UPDATED!)"] }, { title: "addTenReal() Room", vars: ["x -> points to #100"] }], out: "" },
+          { line: 2, msg: "addTenReal finishes and closes its room, but main()'s score keeps 60.", boxes: [{ title: "main() Room (Addr #100)", vars: ["score = 60"] }], out: "" },
+          { line: 6, msg: "main() prints score: 60! Pass by reference changed the original.", boxes: [{ title: "main() Room (Addr #100)", vars: ["score = 60"] }], out: "60" }
+        ]
+      },
+      swapRef: {
+        lines: [
+          "void swap(int *a, int *b) {",
+          "    int temp = *a;",
+          "    *a = *b; *b = temp;",
+          "}",
+          "int main(void) {",
+          "    int first = 10, second = 99;",
+          "    swap(&first, &second);",
+          "    printf(\"%d %d\", first, second);",
+          "}"
+        ],
+        steps: [
+          { line: 5, msg: "main() holds first = 10 (at #100) and second = 99 (at #200).", boxes: [{ title: "main() Room", vars: ["first (#100) = 10", "second (#200) = 99"] }], out: "" },
+          { line: 6, msg: "swap(&first, &second) receives the addresses #100 and #200.", boxes: [{ title: "main() Room", vars: ["first (#100) = 10", "second (#200) = 99"] }, { title: "swap() Room", vars: ["a -> #100", "b -> #200"] }], out: "" },
+          { line: 1, msg: "temp saves the value at #100 (10).", boxes: [{ title: "main() Room", vars: ["first (#100) = 10", "second (#200) = 99"] }, { title: "swap() Room", vars: ["a -> #100", "b -> #200", "temp = 10"] }], out: "" },
+          { line: 2, msg: "*a = *b puts 99 into #100, and *b = temp puts 10 into #200!", boxes: [{ title: "main() Room", vars: ["first (#100) = 99", "second (#200) = 10"] }, { title: "swap() Room", vars: ["a -> #100", "b -> #200", "temp = 10"] }], out: "" },
+          { line: 7, msg: "swap() exits. main() prints: 99 10 — both original variables swapped!", boxes: [{ title: "main() Room", vars: ["first (#100) = 99", "second (#200) = 10"] }], out: "99 10" }
+        ]
+      }
+    };
+    let passMode = "byValue";
+    let passStepIdx = 0;
+
+    // =========================================================
+    // Interactive Lab 2 (Slide 9): Recursion Step Tracer
+    // =========================================================
+    const recModes = {
+      countdown: {
+        lines: [
+          "void countdown(int n) {",
+          "    if (n == 0) {           // Base Case (Stop)",
+          "        printf(\"Blastoff!\");",
+          "        return;",
+          "    }",
+          "    printf(\"%d... \", n);",
+          "    countdown(n - 1);       // Smaller Step",
+          "}"
+        ],
+        steps: [
+          { line: 0, msg: "Call #1: countdown(3) starts.", chain: ["countdown(3)"], out: "" },
+          { line: 5, msg: "3 != 0, so it prints '3...' and calls countdown(2).", chain: ["countdown(3) -> waiting"], out: "3... " },
+          { line: 5, msg: "Call #2: countdown(2) prints '2...' and calls countdown(1).", chain: ["countdown(3) -> waiting", "countdown(2) -> waiting"], out: "3... 2... " },
+          { line: 5, msg: "Call #3: countdown(1) prints '1...' and calls countdown(0).", chain: ["countdown(3) -> waiting", "countdown(2) -> waiting", "countdown(1) -> waiting"], out: "3... 2... 1... " },
+          { line: 2, msg: "Call #4: countdown(0) hits the BASE CASE (n == 0)! Prints 'Blastoff!' and stops calling.", chain: ["countdown(3) -> waiting", "countdown(2) -> waiting", "countdown(1) -> waiting", "countdown(0) -> BASE CASE!"], out: "3... 2... 1... Blastoff!" },
+          { line: 3, msg: "All waiting calls finish cleanly one by one and return to main()!", chain: ["Done! Returned to main()"], out: "3... 2... 1... Blastoff!" }
+        ]
+      },
+      factorial: {
+        lines: [
+          "int factorial(int n) {",
+          "    if (n <= 1) { return 1; } // Base Case",
+          "    return n * factorial(n - 1);",
+          "}"
+        ],
+        steps: [
+          { line: 2, msg: "factorial(4) needs 4 * factorial(3). It pauses to ask factorial(3)!", chain: ["factorial(4) = 4 * ?"], out: "" },
+          { line: 2, msg: "factorial(3) needs 3 * factorial(2). It pauses to ask factorial(2)!", chain: ["factorial(4) = 4 * ?", "factorial(3) = 3 * ?"], out: "" },
+          { line: 2, msg: "factorial(2) needs 2 * factorial(1). It pauses to ask factorial(1)!", chain: ["factorial(4) = 4 * ?", "factorial(3) = 3 * ?", "factorial(2) = 2 * ?"], out: "" },
+          { line: 1, msg: "factorial(1) hits BASE CASE (n <= 1) and hands back 1!", chain: ["factorial(4) = 4 * ?", "factorial(3) = 3 * ?", "factorial(2) = 2 * ?", "factorial(1) -> returns 1"], out: "" },
+          { line: 2, msg: "Coming back up: factorial(2) computes 2 * 1 = 2 and returns 2!", chain: ["factorial(4) = 4 * ?", "factorial(3) = 3 * ?", "factorial(2) -> returns 2"], out: "" },
+          { line: 2, msg: "factorial(3) computes 3 * 2 = 6 and returns 6!", chain: ["factorial(4) = 4 * ?", "factorial(3) -> returns 6"], out: "" },
+          { line: 2, msg: "factorial(4) computes 4 * 6 = 24 and returns 24 to main()!", chain: ["factorial(4) -> returns 24"], out: "24" }
+        ]
+      }
+    };
+    let recMode = "countdown";
+    let recStepIdx = 0;
+
+    // =========================================================
+    // Slides (13 Beginner-Friendly Slides, 90-Min Pace)
+    // =========================================================
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Today's Plan — Making Code Reusable, Simple & Organized",
+        notes: "Welcome to Day 6! Keep today super welcoming for students from non-IT/non-CS backgrounds. Explain that a 'function' is just a named shortcut for a task—like pressing the 'Popcorn' button on a microwave instead of setting power and timer manually every single time.",
+        question: "\"Have you ever noticed we already used functions like printf() and scanf()? Who wrote printf()—us, or C?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>1. Day 6 Roadmap: Functions &amp; Variables (Made Simple)</h2>
+              <span class="badge">90-Min • Beginner Friendly</span>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight">
+                <strong style="color:var(--primary);">Part 1: Function Basics (25 mins)</strong>
+                <ul class="small muted">
+                  <li><b>Library</b> functions vs. <b>User-defined</b> functions</li>
+                  <li><b>Declaration</b>, <b>Definition</b> &amp; <b>Function Call</b></li>
+                  <li><b>Arguments</b> (inputs) &amp; Return values (outputs)</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box highlight">
+                <strong style="color:var(--c2);">Part 2: How Arguments Work (24 mins)</strong>
+                <ul class="small muted">
+                  <li><b>Order of Evaluation</b> (what runs first &amp; what to avoid)</li>
+                  <li><b>Pass by Value</b> (Photocopy) vs. <b>Pass by Reference</b> (Address)</li>
+                  <li>Interactive visual step-by-step lab</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box">
+                <strong style="color:var(--c3);">Part 3: Recursion &amp; Variable Scope (31 mins)</strong>
+                <ul class="small muted">
+                  <li><b>Recursion:</b> A function calling itself (with a Stop Sign!)</li>
+                  <li><b>Local</b> variables (Private Notebook) vs. <b>Global</b> (Whiteboard)</li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box">
+                <strong style="color:var(--c4);">Part 4: Mistakes, Lab &amp; Homework (10 mins)</strong>
+                <ul class="small muted">
+                  <li>Top 6 beginner mistakes to avoid</li>
+                  <li>Hands-on mini-lab, quick quiz &amp; homework</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Lib vs User",
+        time: "04–11 min",
+        subtitle: "Library Functions vs. User-Defined Functions",
+        notes: "Start with a zero-jargon everyday comparison: Library functions are like store-bought tools or built-in apps on your phone (printf, scanf, sqrt). User-defined functions are custom recipes you write yourself when C doesn't already have a button for your task.",
+        question: "\"Can you name two Library Functions we have already used in Days 1 to 5?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>2. Two Kinds of Functions: Library vs. User-Defined</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">1. Library Functions ("Ready-Made Tools")</strong>
+                <p class="muted">Already written by the makers of C! You just include their header file at the top and call them.</p>
+                <ul class="muted">
+                  <li><code>#include &lt;stdio.h&gt;</code> → <code>printf()</code>, <code>scanf()</code></li>
+                  <li><code>#include &lt;math.h&gt;</code> → <code>sqrt(25)</code> (5.0), <code>pow(2, 3)</code> (8.0)</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">2. User-Defined Functions ("Your Own Recipes")</strong>
+                <p class="muted">Functions <b>you write yourself</b> for tasks specific to your program!</p>
+                <ul class="muted">
+                  <li><code>sayWelcome()</code> — prints your own greeting</li>
+                  <li><code>addTwo(10, 25)</code> — adds two numbers and gives back <code>35</code></li>
+                </ul>
+              </div>
+            </div>
+            <div class="${b(step,3)} box small">
+              <strong style="color:var(--c4);">Why Write Our Own Functions?</strong>
+              <p class="muted">Imagine typing the same 10-line discount calculation in 6 different places. With a function named <code>applyDiscount()</code>, you write it <b>once</b>, give it a clear name, and reuse it anywhere!</p>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Fun Fact:</b> Even <code>main()</code> is a function—it is simply the starting door where every C program begins running!
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Decl & Call",
+        time: "11–18 min",
+        subtitle: "Function Declaration, Definition & Function Call (3-Step Story)",
+        notes: "Use the Restaurant analogy: 1) Declaration at top = the Menu listing what dishes exist. 2) Call inside main() = actually ordering the dish. 3) Definition below main() = the Kitchen Recipe showing how to cook it. Keep it super visual with the 3 colored sections of LibraryVsUserDemo.c.",
+        question: "\"Why do we put the short one-line Function Declaration at the top before main()?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>3. The 3 Steps: Declaration, Call &amp; Definition</h2>
+            <div class="${b(step,1)} box highlight">
+              <pre class="codeblock xs"><span style="color:var(--c1);font-weight:bold;">// STEP 1: FUNCTION DECLARATION (Menu at top — ends with semicolon ;)</span>
+int addTwo(int a, int b);
+
+int main(void) {
+    <span style="color:var(--c2);font-weight:bold;">// STEP 2: FUNCTION CALL (Actually using it inside main!)</span>
+    int total = addTwo(10, 25);
+    printf("Total = %d\\n", total);
+    return 0;
+}
+
+<span style="color:var(--c4);font-weight:bold;">// STEP 3: FUNCTION DEFINITION (The actual recipe written below)</span>
+int addTwo(int a, int b) {
+    return a + b;
+}</pre>
+            </div>
+            <div class="grid-3">
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c1);">1. Declaration ("Introduce It")</strong>
+                <p class="muted">C reads from top to bottom. This one-line preview tells C: <i>"Hey, <code>addTwo</code> exists, takes 2 ints, and gives back an int!"</i></p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c2);">2. Function Call ("Run It")</strong>
+                <p class="muted"><code>main()</code> pauses, jumps down to <code>addTwo</code>, waits for the answer <code>35</code>, and stores it in <code>total</code>.</p>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong style="color:var(--c4);">3. Definition ("Build It")</strong>
+                <p class="muted">The full body inside <code>{ ... }</code> that actually does the work and sends the answer back with <code>return</code>.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Arguments",
+        time: "18–25 min",
+        subtitle: "Function Arguments & Return Values (Ingredients & Finished Dish)",
+        notes: "Walk through arguments using the Blender analogy: ingredients go IN through the parentheses (), and the finished smoothie comes OUT through 'return'. Explain 'void' simply as 'nothing' (no ingredients or no return value). Show LibraryVsUserDemo.c.",
+        question: "\"If a function is declared as 'int addTwo(int a, int b);', what happens if we call addTwo(10) with only ONE number?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>4. Function Arguments &amp; Return Values</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Blender Analogy: Inputs IN, Result OUT</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">// 'a' and 'b' are waiting boxes (Parameters)
+int addTwo(int a, int b) {
+    return a + b; // Output comes back out!
+}
+
+// 10 and 25 are the real values (Arguments)
+int ans = addTwo(10, 25);</pre>
+                <p class="muted"><b>10</b> drops into <b>a</b>, and <b>25</b> drops into <b>b</b> — strictly in order!</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">What Does <code>void</code> Mean? ("Nothing!")</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">// Takes NOTHING, returns NOTHING
+void sayWelcome(void) {
+    printf("Welcome!\\n");
+}
+
+// Takes 1 letter, returns NOTHING
+void greetPerson(char initial) {
+    printf("Hello, Student %c!\\n", initial);
+}</pre>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c3);">3 Simple Argument Rules:</strong>
+                <ul class="muted">
+                  <li><b>Right Count:</b> Expects 2 inputs? Give 2 inputs.</li>
+                  <li><b>Right Order:</b> <code>divide(10, 2)</code> is not <code>divide(2, 10)</code>!</li>
+                  <li><b>Right Type:</b> Pass numbers for <code>int</code>/<code>double</code>, characters for <code>char</code>.</li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box small">
+                <strong style="color:var(--c4);">Try It:</strong> Compile &amp; run <code>LibraryVsUserDemo.c</code>:<br/>
+                <code>gcc -std=c17 -Wall -Wextra LibraryVsUserDemo.c -o demo -lm &amp;&amp; ./demo</code>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Eval Order",
+        time: "25–33 min",
+        subtitle: "Order of Evaluation in Function Calls (Important C Rule!)",
+        notes: "Explain Order of Evaluation very gently! First: math inside arguments like add(2 + 3, 4 * 2) finishes BEFORE the function starts. Second: which argument runs first—left or right? Surprise! C lets each compiler choose (left-to-right OR right-to-left)! Demonstrate why writing printf(\"%d %d\", x++, x++); is a classic bug, and show the clean fix: prepare values on separate lines first.",
+        question: "\"Why should you NEVER write printf(\"%d %d\", x++, x++); in C?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>5. Order of Evaluation (What Runs First?)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Rule 1: Arguments Finish BEFORE the Call</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">int result = addNumbers(2 + 3, 4 * 2);
+// Step 1: 2 + 3 becomes 5, and 4 * 2 becomes 8
+// Step 2: addNumbers(5, 8) runs -> returns 13</pre>
+                <p class="muted">C always finishes computing each argument before jumping inside the function.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Rule 2: Left vs. Right Is NOT Guaranteed!</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">// Which runs first: firstArg() or secondArg()?
+int total = addNumbers(firstArg(), secondArg());</pre>
+                <p class="muted">In C, the compiler is free to evaluate the <b>left</b> argument first OR the <b>right</b> argument first! Different computers can run them in different orders.</p>
+              </div>
+            </div>
+            <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+              <strong style="color:var(--warn);">Classic Trap vs. Safe Fix (<code>OrderOfEvalDemo.c</code>):</strong>
+              <div class="grid-2" style="margin-top:8px;">
+                <pre class="codeblock xs">// AVOID! Unpredictable result:
+printf("%d %d", x++, x++);</pre>
+                <pre class="codeblock xs">// SAFE &amp; CLEAR! Separate lines:
+int first = x++;
+int second = x++;
+printf("%d %d", first, second);</pre>
+              </div>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Golden Rule:</b> Never modify the same variable (<code>x++</code>, <code>--x</code>) more than once inside a single function call!
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Value vs Ref",
+        time: "33–41 min",
+        subtitle: "Pass by Value (Photocopy) vs. Pass by Reference (House Address)",
+        notes: "This is super easy when taught with the Photocopy vs. Home Address analogy! Remind students: on Day 1 & Day 3, why did scanf(\"%d\", &age) need an '&' sign? Because '&' means 'the address of age'! Without '&', a function only gets a photocopy and cannot change your original variable.",
+        question: "\"Remember Day 1 & Day 3: why did scanf(\"%d\", &num) need the '&' symbol in front of num?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>6. Pass by Value vs. Pass by Reference</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Pass by Value = "Sending a Photocopy"</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">void addTen(int x) { x = x + 10; }
+
+int score = 50;
+addTen(score); // Sends a COPY of 50
+// score is STILL 50!</pre>
+                <p class="muted">Changing the photocopy <code>x</code> never touches your original <code>score</code>.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">Pass by Reference = "Sharing Your Address (&amp;)"</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">void addTenReal(int *x) { *x = *x + 10; }
+
+int score = 50;
+addTenReal(&amp;score); // &amp; = address of score!
+// score becomes 60!</pre>
+                <p class="muted"><code>&amp;score</code> gives the location; <code>*x</code> goes to that location and updates the real variable!</p>
+              </div>
+            </div>
+            <div class="${b(step,3)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Feature</th><th>Pass by Value</th><th>Pass by Reference (using <code>&amp;</code> and <code>*</code>)</th></tr></thead>
+                <tbody>
+                  <tr><td>What is sent?</td><td>A <b>copy</b> of the value</td><td>The <b>memory address</b> (<code>&amp;var</code>)</td></tr>
+                  <tr><td>Can it change caller's variable?</td><td><b>No</b> (safe from accidental edits)</td><td><b>Yes!</b> (great for <code>swap()</code> or <code>scanf()</code>)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="${b(step,4)} box small" style="border-color:var(--ok);">
+              <b>Day 3 Connection:</b> That is why <code>scanf("%d", &amp;choice)</code> needed <code>&amp;</code>—so <code>scanf</code> could write directly into <code>choice</code>!
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Value/Ref Lab",
+        time: "41–49 min",
+        subtitle: "Interactive Visualizer: Pass by Value vs. Pass by Reference",
+        notes: "Click through all 3 modes slowly on the projector! Mode 1 proves why 'score' stays 50. Mode 2 shows '&score' letting addTenReal() reach into main()'s room and change score to 60. Mode 3 shows the classic swap(&first, &second)!",
+        question: "\"In Mode 3 (swap), why do we need a 'temp' variable when swapping *a and *b?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>7. Interactive Lab: Photocopy vs. Address</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-pass-mode="byValue">1. Pass by Value</button>
+                <button type="button" class="pill" data-pass-mode="byRef">2. Pass by Reference</button>
+                <button type="button" class="pill" data-pass-mode="swapRef">3. Real Swap (&amp;a, &amp;b)</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Step through to compare what happens inside <code>main()</code>'s room:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnPassStep" class="primary">Step →</button>
+                  <button type="button" id="btnPassAll">Run All</button>
+                  <button type="button" id="btnPassReset">Reset</button>
+                </div>
+              </div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="passCodeBox" class="codeblock xs"></pre>
+                <div id="passStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Run <code>PassByValueVsRefDemo.c</code> in your terminal to test all three!
+            </div>
+          </div>`
+      },
+      {
+        short: "8. Recursion",
+        time: "49–57 min",
+        subtitle: "Recursion: A Function Calling Itself (Nesting Dolls & Countdown)",
+        notes: "Demystify recursion! Non-CS students hear 'recursion' and think it's scary math—show them it is just like opening Russian Nesting Dolls until you reach the tiny solid doll inside (the Base Case). Emphasize the TWO MUST-HAVE rules: 1) Base Case (Stop Sign) and 2) Smaller Step toward the stop sign!",
+        question: "\"What happens if you forget the Base Case (Stop Sign) in countdown(n)?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>8. Recursion: A Function That Calls Itself</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Everyday Analogy: Russian Nesting Dolls</strong>
+                <p class="muted">You open a big doll → find a medium doll → open it → find a small doll → open it → find the <b>tiny solid doll</b> (Stop! Nothing more to open!).</p>
+                <p class="muted">In C, <b>Recursion</b> is when a function solves a big job by calling <b>itself</b> on a smaller piece.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                <strong style="color:var(--c2);">Example: Rocket Countdown</strong>
+                <pre class="codeblock xs" style="margin:8px 0;">void countdown(int n) {
+    if (n == 0) {             // 1. BASE CASE (Stop!)
+        printf("Blastoff!\\n");
+        return;
+    }
+    printf("%d...\\n", n);
+    countdown(n - 1);         // 2. SMALLER STEP
+}</pre>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">The 2 Golden Rules of Recursion:</strong>
+                <ul class="muted">
+                  <li><b>1. Base Case (Stop Sign):</b> Tells the function when to stop calling itself.</li>
+                  <li><b>2. Smaller Step:</b> Each call must move closer to the Base Case (e.g., <code>n - 1</code>).</li>
+                </ul>
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Missing Base Case = Infinite Recursion!</strong>
+                <p class="muted">Just like an infinite loop from Day 5, calling yourself forever without stopping crashes the program!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. Recursion Lab",
+        time: "57–65 min",
+        subtitle: "Interactive Recursion Tracer (Countdown & Factorial)",
+        notes: "Walk through both modes slowly! In Countdown(3), students see it print 3, 2, 1, Blastoff! In Factorial(4), show how each call pauses to wait for the smaller answer (4 * factorial(3)), hits 1 at the Base Case, and then multiplies back up (2 * 1 = 2, 3 * 2 = 6, 4 * 6 = 24).",
+        question: "\"In factorial(4), which call actually hits the Base Case first, and what number does it hand back?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>9. Interactive Lab: Step-by-Step Recursion</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-rec-mode="countdown">1. countdown(3)</button>
+                <button type="button" class="pill" data-rec-mode="factorial">2. factorial(4)</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Watch how calls go down to the <b>Base Case</b> and return back up:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnRecStep" class="primary">Step →</button>
+                  <button type="button" id="btnRecAll">Run All</button>
+                  <button type="button" id="btnRecReset">Reset</button>
+                </div>
+              </div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="recCodeBox" class="codeblock xs"></pre>
+                <div id="recStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Run <code>RecursionDemo.c</code> to test <code>countdown</code>, <code>sumUpTo</code>, and <code>factorial</code>!
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Local/Global",
+        time: "65–73 min",
+        subtitle: "Theory: Local Variables (Private Notebook) vs. Global Variables (Whiteboard)",
+        notes: "Keep Scope super relatable! A Local Variable is like your private notebook inside your own room—only that function can see it, and it is erased when the function ends. A Global Variable is like a big classroom whiteboard at the top of the file—every function can read and write on it!",
+        question: "\"If you forget '= 0' on a Local variable vs. a Global variable, which one starts at 0 automatically?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>10. Local vs. Global Variables (Theory)</h2>
+            <div class="grid-2">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">Local Variable = "Private Notebook"</strong>
+                <p class="muted">Created <b>inside</b> a function (like inside <code>main()</code> or <code>makeTea()</code>).</p>
+                <ul class="muted">
+                  <li><b>Who can see it?</b> Only that function!</li>
+                  <li><b>How long does it last?</b> Disappears when the function finishes.</li>
+                  <li><b>Starting value if not set:</b> Random leftover junk — always write <code>= 0</code>!</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--c3);">
+                <strong style="color:var(--c3);">Global Variable = "Classroom Whiteboard"</strong>
+                <p class="muted">Created <b>outside</b> all functions, at the top of the file.</p>
+                <ul class="muted">
+                  <li><b>Who can see it?</b> Every function below it in the file.</li>
+                  <li><b>How long does it last?</b> Lives until the whole program ends.</li>
+                  <li><b>Starting value if not set:</b> Automatically starts at <b><code>0</code></b>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="${b(step,3)} box" style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Question</th><th>Local Variable</th><th>Global Variable</th></tr></thead>
+                <tbody>
+                  <tr><td>Where is it written?</td><td>Inside <code>{ ... }</code> of a function</td><td>Outside all functions (near the top)</td></tr>
+                  <tr><td>Can other functions see it?</td><td><b>No</b> (private!)</td><td><b>Yes</b> (shared by all!)</td></tr>
+                  <tr><td>Same name in 2 functions?</td><td><b>Allowed!</b> They stay separate</td><td>Only 1 shared copy at file top</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="${b(step,4)} box small">
+              <b>Good Habit:</b> Use <b>Local</b> variables by default! If 10 functions all scribble on one Global whiteboard, it gets messy fast.
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Scope Code",
+        time: "73–80 min",
+        subtitle: "Local & Global Variables in Code (LocalGlobalDemo.c)",
+        notes: "Walk through LocalGlobalDemo.c line by line! Highlight 3 takeaways: 1) enterShop() updates global totalVisitors so main() sees 2. 2) Both main() and makeTea() have a local 'cups' variable and they DO NOT clash! 3) The Same-Name Trap: if a function creates a local variable with the exact same name as a global, the local hides the global inside that function.",
+        question: "\"In LocalGlobalDemo.c, when makeTea() sets 'int cups = 5;', why does main()'s 'cups' stay 2?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>11. Local &amp; Global Variables in Code (<code>LocalGlobalDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">int totalVisitors = 0; // GLOBAL (shared)
+
+void enterShop(void) {
+    totalVisitors++;   // Changes global!
+}
+void makeTea(void) {
+    int cups = 5;      // LOCAL to makeTea
+}
+int main(void) {
+    int cups = 2;      // LOCAL to main
+    enterShop();
+    enterShop();       // totalVisitors is now 2
+    makeTea();         // main's cups is STILL 2!
+    return 0;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>1. Shared Global:</b> Calling <code>enterShop()</code> twice adds <code>1 + 1</code> to <code>totalVisitors</code>, so <code>main()</code> sees <code>2</code>.</div>
+                <div class="${b(step,2)} box small"><b>2. Separate Locals:</b> <code>main()</code> has <code>cups = 2</code> and <code>makeTea()</code> has <code>cups = 5</code>. Different rooms, zero conflict!</div>
+                <div class="${b(step,3)} box small" style="border-color:var(--warn);"><b>3. Same-Name Trap:</b> If a function creates a local variable with the <i>same name</i> as a global (<code>int totalVisitors = 999;</code>), that function sees its local copy instead of the global!</div>
+                <div class="${b(step,4)} box small"><b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra LocalGlobalDemo.c -o demo &amp;&amp; ./demo</code></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Top 6 Bugs",
+        time: "80–85 min",
+        subtitle: "Top 6 Beginner Mistakes (And How to Avoid Them)",
+        notes: "Quick friendly checklist covering every topic from today: missing declaration, missing '&' in pass by reference, changing x++ twice in one call, recursion without a Base Case, forgetting '= 0' on locals, and accidental same-name local/global.",
+        question: "\"If your recursive function crashes after printing thousands of lines, which part did you probably forget?\"",
+        beats: 6,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>12. Top 6 Beginner Mistakes to Watch Out For</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">1. Missing Declaration at Top</strong>
+                <p class="muted">Calling a function in <code>main()</code> before introducing it above <code>main()</code>.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">2. Forgetting <code>&amp;</code> in Pass by Reference</strong>
+                <p class="muted">Calling <code>swap(a, b)</code> instead of <code>swap(&amp;a, &amp;b)</code> when addresses are expected.</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">3. Changing <code>x++</code> Twice in One Call</strong>
+                <p class="muted"><code>printf("%d %d", x++, x++)</code> is unpredictable—put each step on its own line!</p>
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">4. Recursion Without a Stop Sign</strong>
+                <p class="muted">Forgetting the Base Case (<code>if (n == 0) return;</code>) makes it call itself forever!</p>
+              </div>
+              <div class="${b(step,5)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">5. Uninitialized Local Variable</strong>
+                <p class="muted">Writing <code>int sum;</code> inside a function without <code>= 0</code> starts with leftover junk.</p>
+              </div>
+              <div class="${b(step,6)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">6. Mixing Up Local &amp; Global Names</strong>
+                <p class="muted">Reusing a global variable's name inside a function hides the global one.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Lab & H.W",
+        time: "85–90 min",
+        subtitle: "Mini-Lab, Quick Quiz & Day 6 Homework",
+        notes: "Wrap up with simple, confidence-building practice tasks and a 5-question verbal quiz. Praise students for mastering functions, pass by value/reference, recursion, and local/global variables!",
+        question: "\"Exit Check: In your own words, what is the difference between a Local variable and a Global variable?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Mini-Lab, Quick Exit Quiz &amp; Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Run all 5 Day 6 demos: <code>LibraryVsUserDemo.c</code>, <code>OrderOfEvalDemo.c</code>, <code>PassByValueVsRefDemo.c</code>, <code>RecursionDemo.c</code>, <code>LocalGlobalDemo.c</code>.</li>
+                  <li>Write a small function <code>int square(int n)</code> that returns <code>n * n</code>.</li>
+                  <li>Change <code>countdown(3)</code> to <code>countdown(5)</code> and watch it run!</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>Library vs. User-defined function?</li>
+                  <li>Why avoid <code>printf("%d %d", x++, x++)</code>?</li>
+                  <li>Pass by Value vs. Pass by Reference?</li>
+                  <li>What are the 2 rules of Recursion?</li>
+                  <li>Local ("Notebook") vs. Global ("Whiteboard")?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 6 Homework</strong>
+                <ul>
+                  <li><code>greet_calc.c</code>: write <code>greet()</code> and <code>multiply(int a, int b)</code>.</li>
+                  <li><code>double_ref.c</code>: write <code>void doubleIt(int *n)</code> using Pass by Reference.</li>
+                  <li><code>sum_rec.c</code>: use <code>sumUpTo(n)</code> recursion to find <code>1 + 2 + ... + 10</code>.</li>
+                  <li><code>visit_global.c</code>: count button clicks with a Global variable.</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function renderCodeLines(lines, activeLine) {
+      return lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active-line' : ''}">${i === activeLine ? '▶ ' : '  '}${esc(line)}</span>`
+      ).join("");
+    }
+
+    function bindPassLab() {
+      const codeBox = document.getElementById("passCodeBox");
+      const stateBox = document.getElementById("passStateBox");
+      if (!codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-pass-mode]");
+      const update = () => {
+        const mode = passModes[passMode];
+        const cur = mode.steps[passStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.passMode === passMode));
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+
+        const boxesHtml = cur.boxes.map((bx, idx) => `
+          <div class="mem-card ${idx === cur.boxes.length - 1 ? 'active' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong class="xs">${esc(bx.title)}</strong>
+              <span class="trace-tag ${idx === 0 ? 'tag-hit' : 'tag-skip'}">${idx === 0 ? 'CALLER' : 'HELPER'}</span>
+            </div>
+            <div>${bx.vars.map(v => `<span class="var-chip">${esc(v)}</span>`).join("")}</div>
+          </div>`).join("");
+
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${passStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          ${boxesHtml}
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Screen Output:</b> <code>${cur.out ? esc(cur.out) : "(nothing yet)"}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { passMode = btn.dataset.passMode; passStepIdx = 0; update(); });
+      document.getElementById("btnPassStep").onclick = () => {
+        const max = passModes[passMode].steps.length - 1;
+        if (passStepIdx < max) passStepIdx++;
+        update();
+      };
+      document.getElementById("btnPassAll").onclick = () => {
+        passStepIdx = passModes[passMode].steps.length - 1;
+        update();
+      };
+      document.getElementById("btnPassReset").onclick = () => { passStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindRecLab() {
+      const codeBox = document.getElementById("recCodeBox");
+      const stateBox = document.getElementById("recStateBox");
+      if (!codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-rec-mode]");
+      const update = () => {
+        const mode = recModes[recMode];
+        const cur = mode.steps[recStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.recMode === recMode));
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+
+        const chainHtml = cur.chain.map((item, idx) => `
+          <div class="mem-card ${idx === cur.chain.length - 1 ? 'active' : ''}">
+            <span class="xs"><code>${esc(item)}</code></span>
+          </div>`).join("");
+
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${recStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span class="xs muted" style="font-weight:700;text-transform:uppercase;">Active Calls</span>
+            ${chainHtml}
+          </div>
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Output:</b> <code>${cur.out ? esc(cur.out) : "(nothing yet)"}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { recMode = btn.dataset.recMode; recStepIdx = 0; update(); });
+      document.getElementById("btnRecStep").onclick = () => {
+        const max = recModes[recMode].steps.length - 1;
+        if (recStepIdx < max) recStepIdx++;
+        update();
+      };
+      document.getElementById("btnRecAll").onclick = () => {
+        recStepIdx = recModes[recMode].steps.length - 1;
+        update();
+      };
+      document.getElementById("btnRecReset").onclick = () => { recStepIdx = 0; update(); };
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindPassLab();
+      bindRecLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

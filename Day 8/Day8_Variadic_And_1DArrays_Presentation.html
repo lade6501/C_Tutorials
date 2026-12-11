@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 8: Variadic Functions (Cont.) &amp; 1D Arrays (Beginner Friendly)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.05vw, 14px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tag-warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .tag-err { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+    .code-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .code-line.active-line {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .mem-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .mem-card.active { border-color: var(--primary); }
+    .var-chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 3px 4px 3px 0;
+    }
+    .var-chip.cursor-active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, var(--content));
+      font-weight: 700;
+    }
+    .locker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .locker {
+      min-width: 72px;
+      flex: 1;
+      background: var(--content);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s ease;
+    }
+    .locker.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      transform: translateY(-2px);
+    }
+    .locker.min-hit { border-color: var(--c2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c2) 25%, transparent); }
+    .locker.max-hit { border-color: var(--c3); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c3) 25%, transparent); }
+    .locker-idx { font-size: 11px; color: var(--muted); }
+    .locker-val { font-size: 18px; font-weight: 700; margin: 2px 0; }
+    .locker-addr { font-size: 10px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 8 • C17 • 90-MIN</span>
+          <h1>C Programming: Variadic Functions (Cont.) &amp; 1D Arrays</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    // =========================================================
+    // Interactive Lab 1 (Slide 3): Variadic Continuation Tracer
+    // =========================================================
+    const varModes = {
+      sentinel: {
+        lines: [
+          "int sumUntilStop(int first, ...) {",
+          "    if (first == -1) return 0;",
+          "    int total = first;",
+          "    va_list args;",
+          "    va_start(args, first);",
+          "    while (1) {",
+          "        int v = va_arg(args, int);",
+          "        if (v == -1) break;",
+          "        total += v;",
+          "    }",
+          "    va_end(args);",
+          "    return total;",
+          "}"
+        ],
+        callLabel: "sumUntilStop(10, 25, 15, -1)",
+        argsList: ["first = 10", "25", "15", "-1 (STOP)"],
+        steps: [
+          { line: 2, cursor: 0, status: "total = 10", msg: "'first' is 10 (not -1), so total starts at 10.", out: "" },
+          { line: 4, cursor: 1, status: "total = 10", msg: "va_start(args, first) places cursor right after 'first', pointing at 25!", out: "" },
+          { line: 8, cursor: 1, status: "total = 35", msg: "Reads v = 25. Not -1 -> total = 10 + 25 = 35.", out: "" },
+          { line: 8, cursor: 2, status: "total = 50", msg: "Reads v = 15. Not -1 -> total = 35 + 15 = 50.", out: "" },
+          { line: 7, cursor: 3, status: "total = 50", msg: "Reads v = -1 -> hits sentinel! 'break' exits the loop immediately.", out: "" },
+          { line: 11, cursor: -1, status: "total = 50", msg: "va_end(args) cleans up and returns 50 without needing a count!", out: "50" }
+        ]
+      },
+      minMaxVar: {
+        lines: [
+          "void findMinMaxVar(int *outMin, int *outMax, int count, ...) {",
+          "    va_list args;",
+          "    va_start(args, count);",
+          "    int first = va_arg(args, int);",
+          "    int mn = first, mx = first;",
+          "    for (int i = 1; i < count; i++) {",
+          "        int v = va_arg(args, int);",
+          "        if (v < mn) mn = v;",
+          "        if (v > mx) mx = v;",
+          "    }",
+          "    va_end(args);",
+          "    *outMin = mn; *outMax = mx;",
+          "}"
+        ],
+        callLabel: "findMinMaxVar(&lo, &hi, 4, 42, 17, 89, 8)",
+        argsList: ["count = 4", "42", "17", "89", "8"],
+        steps: [
+          { line: 2, cursor: 1, status: "mn=?, mx=?", msg: "va_start(args, count) skips &lo, &hi, and count (last fixed param!) -> points at 42.", out: "" },
+          { line: 4, cursor: 1, status: "mn=42, mx=42", msg: "Reads first number 42. Both mn and mx start at 42.", out: "" },
+          { line: 7, cursor: 2, status: "mn=17, mx=42", msg: "i=1: reads 17. Since 17 < 42, mn updates to 17!", out: "" },
+          { line: 8, cursor: 3, status: "mn=17, mx=89", msg: "i=2: reads 89. Since 89 > 42, mx updates to 89!", out: "" },
+          { line: 7, cursor: 4, status: "mn=8, mx=89", msg: "i=3: reads 8. Since 8 < 17, mn updates to 8!", out: "" },
+          { line: 11, cursor: -1, status: "lo=8, hi=89", msg: "va_end(args) cleans up, then *outMin=8 and *outMax=89 update main()'s variables!", out: "Min=8, Max=89" }
+        ]
+      }
+    };
+    let varMode = "sentinel";
+    let varStepIdx = 0;
+
+    // =========================================================
+    // Interactive Lab 2 (Slide 8): 1D Array Min/Max Tracer
+    // =========================================================
+    const minMaxModes = {
+      negatives: {
+        label: "[-12, -45, -3, -89, -20]",
+        arr: [-12, -45, -3, -89, -20],
+        lines: [
+          "int minVal = numbers[0]; // Seed with first!",
+          "int maxVal = numbers[0];",
+          "for (int i = 1; i < 5; i++) {",
+          "    if (numbers[i] < minVal) minVal = numbers[i];",
+          "    if (numbers[i] > maxVal) maxVal = numbers[i];",
+          "}"
+        ],
+        steps: [
+          { line: 0, idx: 0, minI: 0, maxI: 0, minV: -12, maxV: -12, msg: "Seed minVal and maxVal with numbers[0] (-12). Never use 0 when negatives exist!" },
+          { line: 3, idx: 1, minI: 1, maxI: 0, minV: -45, maxV: -12, msg: "i=1 (val -45): -45 < -12 is TRUE! minVal becomes -45 (index 1)." },
+          { line: 4, idx: 2, minI: 1, maxI: 2, minV: -45, maxV: -3,  msg: "i=2 (val -3):  -3 > -12 is TRUE! maxVal becomes -3 (index 2)." },
+          { line: 3, idx: 3, minI: 3, maxI: 2, minV: -89, maxV: -3,  msg: "i=3 (val -89): -89 < -45 is TRUE! minVal becomes -89 (index 3)." },
+          { line: 2, idx: 4, minI: 3, maxI: 2, minV: -89, maxV: -3,  msg: "i=4 (val -20): Not < -89 and not > -3. Loop finishes! Min=-89, Max=-3." }
+        ]
+      },
+      positives: {
+        label: "[34, 12, 85, 7, 50]",
+        arr: [34, 12, 85, 7, 50],
+        lines: [
+          "int minVal = numbers[0]; // Seed with first!",
+          "int maxVal = numbers[0];",
+          "for (int i = 1; i < 5; i++) {",
+          "    if (numbers[i] < minVal) minVal = numbers[i];",
+          "    if (numbers[i] > maxVal) maxVal = numbers[i];",
+          "}"
+        ],
+        steps: [
+          { line: 0, idx: 0, minI: 0, maxI: 0, minV: 34, maxV: 34, msg: "Seed both minVal and maxVal with numbers[0] (34)." },
+          { line: 3, idx: 1, minI: 1, maxI: 0, minV: 12, maxV: 34, msg: "i=1 (val 12): 12 < 34 is TRUE! minVal updates to 12 (index 1)." },
+          { line: 4, idx: 2, minI: 1, maxI: 2, minV: 12, maxV: 85, msg: "i=2 (val 85): 85 > 34 is TRUE! maxVal updates to 85 (index 2)." },
+          { line: 3, idx: 3, minI: 3, maxI: 2, minV: 7,  maxV: 85, msg: "i=3 (val 7):  7 < 12 is TRUE! minVal updates to 7 (index 3)." },
+          { line: 2, idx: 4, minI: 3, maxI: 2, minV: 7,  maxV: 85, msg: "i=4 (val 50): 50 is between 7 and 85. Done! Min=7, Max=85." }
+        ]
+      }
+    };
+    let minMaxMode = "negatives";
+    let minMaxStepIdx = 0;
+
+    // =========================================================
+    // Interactive Lab 3 (Slide 10): Array Passed to Function
+    // =========================================================
+    const fnArraySteps = [
+      {
+        line: 5,
+        activeIdx: -1,
+        marks: [65, 78, 97, 82, 54],
+        bonusMain: 5,
+        bonusFn: "-",
+        msg: "Start in main(): marks = [65, 78, 97, 82, 54], bonus = 5."
+      },
+      {
+        line: 0,
+        activeIdx: -1,
+        marks: [65, 78, 97, 82, 54],
+        bonusMain: 5,
+        bonusFn: 5,
+        msg: "addGraceMarks(marks, 5, bonus) starts! 'marks' sends the ADDRESS of marks[0]; 'b' gets a copy of 5."
+      },
+      {
+        line: 2,
+        activeIdx: 0,
+        marks: [70, 78, 97, 82, 54],
+        bonusMain: 5,
+        bonusFn: 5,
+        msg: "i=0: arr[0] += 5 directly edits main()'s marks[0]: 65 -> 70!"
+      },
+      {
+        line: 2,
+        activeIdx: 2,
+        marks: [70, 83, 102, 82, 54],
+        bonusMain: 5,
+        bonusFn: 5,
+        msg: "i=1 & i=2: arr[1] becomes 83, arr[2] becomes 102 right inside main()'s lockers!"
+      },
+      {
+        line: 2,
+        activeIdx: 4,
+        marks: [70, 83, 102, 87, 59],
+        bonusMain: 5,
+        bonusFn: 5,
+        msg: "i=3 & i=4: arr[3]=87, arr[4]=59. Even if we change local 'b = 99', main()'s 'bonus' stays 5!"
+      },
+      {
+        line: 6,
+        activeIdx: -1,
+        marks: [70, 83, 102, 87, 59],
+        bonusMain: 5,
+        bonusFn: "(gone)",
+        msg: "Back in main(): Every element in 'marks' is permanently updated: [70, 83, 102, 87, 59]!"
+      }
+    ];
+    let fnStepIdx = 0;
+    const fnLines = [
+      "void addGraceMarks(int arr[], int size, int b) {",
+      "    for (int i = 0; i < size; i++) {",
+      "        arr[i] += b;  // Edits original array!",
+      "    }",
+      "    b = 99;           // Local copy only",
+      "}",
+      "// In main(): addGraceMarks(marks, 5, bonus);"
+    ];
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Day 8 Roadmap: From Variadic Functions to 1-Dimensional Arrays",
+        notes: "Bridge directly from Day 7! Remind students that yesterday we saw variadic functions like sumAll(3, 10, 20, 30). Ask: 'What if we have 100 student marks—do we want to type 100 arguments by hand?' No! Today we finish the last variadic patterns and unlock 1D Arrays.",
+        question: "\"Imagine storing 50 student test scores. Would you rather create 50 separate variables (s1, s2, ... s50) or ONE numbered row of boxes?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>Welcome to Day 8: Finishing Variadic &amp; Starting 1D Arrays</h2>
+            <div class="box highlight body-txt">
+              <strong>The Bridge:</strong> Yesterday we learned <code>...</code> functions like <code>sumAll(3, 10, 20, 30)</code>.
+              Today we wrap up variadic functions, then ask: <em>"How do we store and process 50 numbers cleanly?"</em> → <b>1D Arrays!</b>
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box"><strong style="color:var(--c1);">1. Variadic Recap &amp; More</strong><p class="muted small">Sentinel-terminated <code>...</code>, returning Min &amp; Max via pointers, and type promotions.</p></div>
+              <div class="${b(step,2)} box"><strong style="color:var(--c2);">2. 1D Array Basics &amp; I/O</strong><p class="muted small">Declaring, 0-based indexing, reading with <code>scanf</code>, and loop processing.</p></div>
+              <div class="${b(step,3)} box"><strong style="color:var(--c3);">3. Min/Max &amp; Array Functions</strong><p class="muted small">Finding smallest/largest values &amp; modifying arrays inside functions.</p></div>
+              <div class="${b(step,4)} box"><strong style="color:var(--c4);">4. Essential 1D Operations</strong><p class="muted small">Copying an array, Linear Search, and Even/Odd Counting.</p></div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Variadic Cont.",
+        time: "04–11 min",
+        subtitle: "Continuing Variadic Functions from Day 7 (VariadicFunctionsContDemo.c)",
+        notes: "Recap the 4 <stdarg.h> macros quickly, then show two new practical patterns: (1) Sentinel-terminated variadic functions that stop at -1 instead of needing a count, and (2) Combining Day 6 pointers (*outMin, *outMax) with Day 7 '...' so one variadic call can return TWO results.",
+        question: "\"In findMinMaxVar(int *outMin, int *outMax, int count, ...), which parameter do we pass to va_start()?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>2. Continuing Variadic Functions (Left from Day 7)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small">
+                  <strong style="color:var(--primary);">Quick 4-Step Recap (<code>&lt;stdarg.h&gt;</code>)</strong>
+                  <ul>
+                    <li><code>va_list args;</code> — bookmark/cursor</li>
+                    <li><code>va_start(args, lastFixed);</code> — aim right after last named param</li>
+                    <li><code>va_arg(args, type);</code> — read next item &amp; advance</li>
+                    <li><code>va_end(args);</code> — clean up before <code>return</code></li>
+                  </ul>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">Pattern A: Sentinel Stop Value (<code>-1</code>)</strong>
+                  <p class="muted">Instead of counting first, tell the caller: <em>"End your list with <code>-1</code>!"</em><br/><code>sumUntilStop(10, 25, 15, -1)</code> → stops as soon as it sees <code>-1</code>.</p>
+                </div>
+                <div class="${b(step,3)} box small" style="border-color:var(--c3);">
+                  <strong style="color:var(--c3);">Pattern B: Returning 2 Answers with Pointers</strong>
+                  <p class="muted">Combine Day 6 + Day 7:<br/><code>findMinMaxVar(&amp;lo, &amp;hi, 5, 42, 17, 89, 8, 63);</code></p>
+                </div>
+              </div>
+              <pre class="${b(step,4)} codeblock xs">// Promotion Rule Reminder:
+// float -> double, char/short -> int
+void printTaggedScores(const char *tag, int count, ...) {
+    va_list args;
+    va_start(args, count);
+    printf("[%s] ", tag);
+    for (int i = 0; i &lt; count; i++) {
+        double score = va_arg(args, double);
+        printf("%.1f ", score);
+    }
+    va_end(args);
+}
+// Run: gcc -std=c17 -Wall -Wextra VariadicFunctionsContDemo.c -o demo1</pre>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Variadic Lab",
+        time: "11–18 min",
+        subtitle: "Interactive Lab: Tracing Sentinel-Stop & Min/Max Variadic Calls",
+        notes: "Step through both modes slowly. In Mode 1, point out how 'first' is read directly as a normal parameter, and va_start(args, first) skips right to 25. In Mode 2, emphasize that va_start(args, count) uses 'count' (the LAST fixed parameter), NOT '&outMin'. Then ask the bridge question: why don't we use '...' for 1,000 numbers?",
+        question: "\"If you call sumUntilStop(10, 25) and FORGET the -1 at the end, what goes wrong?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>3. Interactive Lab: Variadic Continuation Tracer</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-var-mode="sentinel">1. Sentinel (-1 Stop)</button>
+                <button type="button" class="pill" data-var-mode="minMaxVar">2. findMinMaxVar(&amp;lo, &amp;hi, ...)</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Step through the <code>va_list</code> cursor movement:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnVarStep" class="primary">Step →</button>
+                  <button type="button" id="btnVarAll">Run All</button>
+                  <button type="button" id="btnVarReset">Reset</button>
+                </div>
+              </div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="varCodeBox" class="codeblock xs"></pre>
+                <div id="varStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small highlight">
+              <b>Bridge to 1D Arrays:</b> Variadic functions are great for 2–5 fixed values in code, but you <b>cannot</b> read 50 user inputs from <code>scanf</code> into <code>...</code>! For storing a collection of values in memory, we use a <b>1D Array</b>.
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Declaration",
+        time: "18–25 min",
+        subtitle: "1D Array Concept & Declaration: One Name, Row of Lockers",
+        notes: "Introduce the Locker Row analogy! A 1D array holds multiple values of the SAME data type side-by-side in memory under ONE variable name. Walk through all 4 declaration styles: uninitialized (garbage!), full list, partial list (auto-fills remaining with 0), all-zero {0}, and unsized [] with sizeof(arr)/sizeof(arr[0]).",
+        question: "\"If we declare int partial[5] = {10, 20}; what value does C automatically put in partial[2], partial[3], and partial[4]?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>4. What Is a 1D Array? Declaration &amp; Initialization</h2>
+            <div class="${b(step,1)} box small">
+              <b>Locker Row Analogy:</b> Instead of 5 separate boxes (<code>s0, s1, s2, s3, s4</code>), a <b>1D Array</b> is one continuous row of lockers sharing <b>one name</b> and the <b>same data type</b>.
+            </div>
+            <div class="grid-2" style="align-items:start;">
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--primary);">Syntax: <code>type name[SIZE];</code></strong>
+                <pre class="codeblock xs" style="margin-top:8px;">int ages[5];               // 5 ints (GARBAGE!)
+int marks[5] = {80,90,75,88,92}; // Full init
+int partial[5] = {10, 20}; // Rest become 0!
+int zeros[5] = {0};        // All 5 set to 0!
+int primes[] = {2, 3, 5};  // Compiler counts 3</pre>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,3)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">Finding Array Length with <code>sizeof</code></strong>
+                  <p class="muted"><code>int n = sizeof(primes) / sizeof(primes[0]);</code><br/>12 bytes ÷ 4 bytes = <code>3</code> elements!</p>
+                </div>
+                <div class="${b(step,4)} box small" style="border-color:var(--warn);">
+                  <strong style="color:var(--warn);">Watch Out: Uninitialized Local Array</strong>
+                  <p class="muted">Just like a normal local <code>int x;</code>, writing <code>int a[5];</code> without <code>= {0}</code> leaves random leftover garbage inside!</p>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Accessing",
+        time: "25–32 min",
+        subtitle: "Accessing & Updating Elements: 0-Based Indexing & Memory Layout",
+        notes: "Draw attention to the locker diagram! Index ALWAYS starts at 0 and ends at size - 1 (for size 5: indices 0, 1, 2, 3, 4). Show how each int sits right next to the previous one in RAM (+4 bytes apart). Warn loudly about out-of-bounds access like ages[5]—C does NOT stop you!",
+        question: "\"For an array int ages[5], what is the index of the FIRST element, and what is the index of the LAST element?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>5. Accessing &amp; Updating Elements (0-Based Index)</h2>
+            <div class="${b(step,1)} mem-card active">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <strong class="small">Memory View of <code>int ages[5] = {18, 21, 19, 25, 22};</code></strong>
+                <span class="trace-tag tag-hit">Contiguous RAM (+4 bytes each)</span>
+              </div>
+              <div class="locker-row">
+                <div class="locker"><div class="locker-idx">ages[0]</div><div class="locker-val">18</div><div class="locker-addr">addr 1000</div></div>
+                <div class="locker"><div class="locker-idx">ages[1]</div><div class="locker-val">21</div><div class="locker-addr">addr 1004</div></div>
+                <div class="locker active"><div class="locker-idx">ages[2]</div><div class="locker-val">19 → 30</div><div class="locker-addr">addr 1008</div></div>
+                <div class="locker"><div class="locker-idx">ages[3]</div><div class="locker-val">25</div><div class="locker-addr">addr 1012</div></div>
+                <div class="locker"><div class="locker-idx">ages[4]</div><div class="locker-val">22</div><div class="locker-addr">addr 1016</div></div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c1);">Reading a Locker</strong>
+                <p class="muted"><code>printf("%d", ages[0]);</code> → prints <code>18</code>.<br/>Last item is always <code>ages[size - 1]</code>!</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c2);">Updating a Locker</strong>
+                <p class="muted"><code>ages[2] = 30;</code><br/>Replaces <code>19</code> at index <code>2</code> with <code>30</code>.</p>
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Out-of-Bounds Danger!</strong>
+                <p class="muted"><code>ages[5]</code> does NOT exist! C won't stop you—it reads/corrupts neighbor memory!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Read & Process",
+        time: "32–40 min",
+        subtitle: "Reading Values with scanf() & Processing with Loops (ArrayBasicsAndIODemo.c)",
+        notes: "Walk through ArrayBasicsAndIODemo.c. Emphasize that 'for (int i = 0; i < n; i++)' is the universal heartbeat of 1D arrays! Point out &scores[i] in scanf: each locker is an int, so scanf needs the address of THAT specific locker. Then show common loop processing: print, sum, average (with (double)sum / n), and pass count.",
+        question: "\"Why must we write scanf(\"%d\", &scores[i]); with an & sign before scores[i]?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>6. Reading Values &amp; Processing with <code>for</code> Loops</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">#define MAX_CAPACITY 10
+int scores[MAX_CAPACITY] = {0};
+int n = 0;
+
+printf("How many scores (1..%d)? ", MAX_CAPACITY);
+scanf("%d", &amp;n);
+
+/* 1. Read &amp; Store into Array */
+for (int i = 0; i &lt; n; i++) {
+    scanf("%d", &amp;scores[i]); // &amp; gives locker address!
+}
+
+/* 2. Process: Print, Sum, Average, Count */
+int sum = 0, passCount = 0;
+for (int i = 0; i &lt; n; i++) {
+    printf("%d ", scores[i]);
+    sum += scores[i];
+    if (scores[i] &gt;= 40) passCount++;
+}
+double avg = (double)sum / n;</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>1. Fixed Capacity + <code>n</code>:</b> Reserve safe space (e.g. <code>MAX_CAPACITY = 10</code>), then ask user for <code>n</code> and check <code>1 &lt;= n &lt;= MAX_CAPACITY</code>.</div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);"><b>2. <code>&amp;scores[i]</code> in <code>scanf</code>:</b> <code>scores[i]</code> is one <code>int</code> locker, so <code>&amp;scores[i]</code> hands <code>scanf</code> that locker's address!</div>
+                <div class="${b(step,3)} box small" style="border-color:var(--c3);"><b>3. Loop Pattern <code>i = 0; i &lt; n; i++</code>:</b> Notice <code>&lt; n</code> (not <code>&lt;= n</code>!) visits exact indices <code>0</code> to <code>n - 1</code>.</div>
+                <div class="${b(step,4)} box small"><b>4. Decimal Average:</b> Cast <code>(double)sum / n</code> so <code>257 / 4</code> gives <code>64.25</code> instead of <code>64</code>.</div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Min & Max",
+        time: "40–47 min",
+        subtitle: "Program to Find Minimum & Maximum in an Array (ArrayMinMaxDemo.c)",
+        notes: "Explain why beginners often write 'int min = 0; int max = 0;' and get burned when the array has negative numbers like [-12, -45, -3, -89, -20]—0 would wrongly win as max! Always initialize minVal = numbers[0] and maxVal = numbers[0], then loop from i = 1.",
+        question: "\"If the array is {-12, -45, -3, -89, -20} and we wrongly wrote int maxVal = 0;, what would maxVal print at the end?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>7. Program: Find Min &amp; Max Number in an Array</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">int minVal = numbers[0];
+int maxVal = numbers[0];
+int minIdx = 0, maxIdx = 0;
+
+for (int i = 1; i &lt; n; i++) {
+    if (numbers[i] &lt; minVal) {
+        minVal = numbers[i];
+        minIdx = i;
+    }
+    if (numbers[i] &gt; maxVal) {
+        maxVal = numbers[i];
+        maxIdx = i;
+    }
+}
+printf("Min = %d (idx %d)\\n", minVal, minIdx);
+printf("Max = %d (idx %d)\\n", maxVal, maxIdx);</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                  <strong style="color:var(--err);">Golden Rule: NEVER Start with <code>0</code>!</strong>
+                  <p class="muted">If all numbers are negative (<code>-12, -45, -3</code>), starting <code>maxVal = 0</code> makes <code>0</code> stay the winner—even though <code>0</code> isn't in the array!</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">1. Seed with <code>numbers[0]</code></strong>
+                  <p class="muted">Start both <code>minVal</code> and <code>maxVal</code> as the first element (<code>numbers[0]</code>), and start the loop at <code>i = 1</code>.</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <b>2. Track Positions Too:</b> Saving <code>minIdx</code> and <code>maxIdx</code> tells you <i>where</i> the smallest and largest values live.
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra ArrayMinMaxDemo.c -o demo3 &amp;&amp; ./demo3</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "8. Min/Max Lab",
+        time: "47–55 min",
+        subtitle: "Interactive Lab: Watching Min & Max Scan Through the Array",
+        notes: "Run the negative array preset first to visually prove why seeding with numbers[0] (-12) works! Click Step -> and point out the teal Min border and amber Max border moving across the lockers.",
+        question: "\"Why can the loop start at i = 1 instead of i = 0 when finding min and max?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>8. Interactive Lab: Step-by-Step Min &amp; Max Tracer</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-mm-mode="negatives">1. Negatives [-12, -45, -3, -89, -20]</button>
+                <button type="button" class="pill" data-mm-mode="positives">2. Positives [34, 12, 85, 7, 50]</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Watch <code>minVal</code> (teal) and <code>maxVal</code> (amber) update locker by locker:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnMmStep" class="primary">Step →</button>
+                  <button type="button" id="btnMmAll">Run All</button>
+                  <button type="button" id="btnMmReset">Reset</button>
+                </div>
+              </div>
+              <div id="mmLockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="mmCodeBox" class="codeblock xs"></pre>
+                <div id="mmStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Notice how one single loop finds <b>both</b> Min and Max in just <code>n - 1</code> steps!
+            </div>
+          </div>`
+      },
+      {
+        short: "9. Array + Func",
+        time: "55–63 min",
+        subtitle: "Passing an Array Inside a Function & Making Changes (ArrayFunctionsDemo.c)",
+        notes: "Connect straight back to Day 6 (Pass by Value vs Pass by Reference). When you pass a normal int (like bonus), C sends a photocopy. When you pass an array (marks), C automatically sends the ADDRESS of marks[0]! So changes inside addGraceMarks(marks, size, bonus) change the ORIGINAL array in main()! Also explain why you MUST pass 'int size' alongside 'int arr[]', and how 'const int arr[]' protects read-only functions.",
+        question: "\"Why do we ALWAYS pass 'int size' as a second argument when passing an array to a function?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>9. Passing a 1D Array Inside a Function (<code>ArrayFunctionsDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">void printArray(const int arr[], int size); // Read-only
+void addGraceMarks(int arr[], int size, int bonus);
+
+int main(void) {
+    int marks[5] = {65, 78, 97, 82, 54};
+    addGraceMarks(marks, 5, 5); // No &amp; needed!
+    printArray(marks, 5); // [ 70 83 102 87 59 ]
+}
+
+void addGraceMarks(int arr[], int size, int bonus) {
+    for (int i = 0; i &lt; size; i++) {
+        arr[i] += bonus; // Edits main()'s original!
+    }
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--primary);">
+                  <strong style="color:var(--primary);">1. Array Name = Starting Address!</strong>
+                  <p class="muted">Passing <code>marks</code> does <b>NOT</b> photocopy all 5 ints. It hands the function the address of <code>marks[0]</code>—so edits inside change <code>main()</code>'s array!</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--warn);">
+                  <strong style="color:var(--warn);">2. Always Pass <code>int size</code>!</strong>
+                  <p class="muted">Inside the function, <code>arr</code> is just an address, so <code>sizeof(arr)</code> cannot tell how many elements exist.</p>
+                </div>
+                <div class="${b(step,3)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">3. Protect Read-Only Functions with <code>const</code></strong>
+                  <p class="muted">Write <code>const int arr[]</code> in <code>printArray</code> or <code>calculateSum</code> so the compiler stops accidental edits.</p>
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Contrast:</b> Normal <code>int bonus</code> is still Pass by Value (photocopy), while <code>int arr[]</code> modifies the original!
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Func Array Lab",
+        time: "63–70 min",
+        subtitle: "Interactive Lab: Watching a Function Edit main()'s Original Array",
+        notes: "Step through the trace slowly! Highlight how 'marks' inside main() updates live as addGraceMarks() loops i=0..4, whereas changing local 'b = 99' inside the function never touches 'bonus = 5' back in main().",
+        question: "\"If you want a function to double every item in an array, do you need to 'return' the array?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>10. Interactive Lab: Modifying an Array Inside a Function</h2>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Compare <code>marks[]</code> (shared address) vs. <code>bonus</code> (photocopy):</span>
+                <div class="pill-row">
+                  <button type="button" id="btnFnStep" class="primary">Step →</button>
+                  <button type="button" id="btnFnAll">Run All</button>
+                  <button type="button" id="btnFnReset">Reset</button>
+                </div>
+              </div>
+              <div id="fnLockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="fnCodeBox" class="codeblock xs"></pre>
+                <div id="fnStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Because arrays pass their starting address automatically, <code>void</code> functions can update all elements in place!
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Copy & Search",
+        time: "70–80 min",
+        subtitle: "More 1D Array Stuff: Copying, Linear Search & Even/Odd Count (ArrayOperationsDemo.c)",
+        notes: "Show three super common everyday tasks in ArrayOperationsDemo.c: (1) Why 'b = a;' does NOT copy an array in C—you must copy element-by-element with a loop; (2) Linear Search: walking left-to-right and returning the index immediately when found, or -1 if missing; (3) Counting Even/Odd elements using pointers (*evenCount, *oddCount).",
+        question: "\"Why does linearSearch() return -1 instead of 0 when a number is not found?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>11. Other 1D Array Essentials: Copy, Search &amp; Count</h2>
+            <div class="grid-3" style="align-items:start;">
+              <div class="${b(step,1)} box small">
+                <strong style="color:var(--c1);">1. Copying an Array</strong>
+                <p class="muted">You <b>cannot</b> write <code>dest = src;</code> in C! Copy locker by locker:</p>
+                <pre class="codeblock xs" style="margin-top:8px;">void copyArray(const int src[], int dest[], int size) {
+    for (int i = 0; i &lt; size; i++) {
+        dest[i] = src[i];
+    }
+}</pre>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">2. Linear Search</strong>
+                <p class="muted">Check <code>0</code> to <code>size - 1</code>. Return index if found, or <code>-1</code> if missing:</p>
+                <pre class="codeblock xs" style="margin-top:8px;">int linearSearch(const int arr[], int size, int target) {
+    for (int i = 0; i &lt; size; i++) {
+        if (arr[i] == target) return i;
+    }
+    return -1;
+}</pre>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">3. Even vs. Odd Count</strong>
+                <p class="muted">Check <code>arr[i] % 2 == 0</code> and update pointer counters:</p>
+                <pre class="codeblock xs" style="margin-top:8px;">if (arr[i] % 2 == 0) e++;
+else o++;</pre>
+              </div>
+            </div>
+            <div class="${b(step,4)} box small highlight">
+              <b>Why <code>-1</code>?</b> Because <code>0</code> is a real locker index (the first element!), so returning <code>-1</code> clearly signals <i>"Not found anywhere in the array."</i>
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Top 6 Bugs",
+        time: "80–85 min",
+        subtitle: "Top 6 Day 8 Mistakes (And How to Avoid Them)",
+        notes: "Rapid checklist of the 6 classic beginner bugs with 1D arrays: accessing arr[n], initializing min/max to 0, forgetting & in scanf('%d', &arr[i]), trying to assign b = a, using sizeof(arr) inside a function, and expecting edits inside a function to stay local.",
+        question: "\"If int a[5]; has indices 0..4, what happens if your loop writes for (int i = 0; i <= 5; i++)?\"",
+        beats: 6,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>12. Top 6 Day 8 Array Mistakes to Watch Out For</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">1. Off-by-One (<code>&lt;= n</code>)</strong>
+                <p class="muted">An array of size <code>5</code> only has indices <code>0..4</code>. Writing <code>arr[5]</code> corrupts memory!</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">2. Starting <code>min = 0</code> / <code>max = 0</code></strong>
+                <p class="muted">Fails on negative or all-large arrays. Always start with <code>arr[0]</code>!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">3. Missing <code>&amp;</code> in <code>scanf</code></strong>
+                <p class="muted">Write <code>scanf("%d", &amp;arr[i]);</code> — <code>arr[i]</code> is a value, not an address!</p>
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">4. Writing <code>b = a;</code> to Copy</strong>
+                <p class="muted">Arrays cannot be copied with <code>=</code>. Use a <code>for</code> loop: <code>b[i] = a[i];</code>.</p>
+              </div>
+              <div class="${b(step,5)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">5. <code>sizeof(arr)</code> Inside Function</strong>
+                <p class="muted">Inside <code>void fn(int arr[])</code>, <code>sizeof(arr)</code> gives pointer size, NOT array size!</p>
+              </div>
+              <div class="${b(step,6)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">6. Expecting Unchanged Original</strong>
+                <p class="muted">Editing <code>arr[i]</code> inside a function edits <code>main()</code>'s original! Use <code>const</code> if read-only.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Lab & H.W",
+        time: "85–90 min",
+        subtitle: "In-Class Mini-Lab, Quick Exit Quiz & Day 8 Homework",
+        notes: "Wrap up with hands-on compilation of all 5 demos, the 5-question verbal exit check, and 4 small beginner homework tasks.",
+        question: "\"Exit Check: Why does changing arr[0] = 99 inside a function also change main()'s array, while changing int x = 99 does NOT?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Mini-Lab, Quick Exit Quiz &amp; Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Run all 5 Day 8 demos with <code>gcc -std=c17 -Wall -Wextra</code>.</li>
+                  <li>In <code>ArrayMinMaxDemo.c</code>, test all negative numbers like <code>-12 -45 -3 -89 -20</code>.</li>
+                  <li>In <code>ArrayFunctionsDemo.c</code>, write a <code>doubleValues(int arr[], int size)</code> function.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>How do you end a sentinel variadic call?</li>
+                  <li>First &amp; last valid index of <code>int a[8]</code>?</li>
+                  <li>Why seed <code>min = a[0]</code> instead of <code>0</code>?</li>
+                  <li>Why pass <code>size</code> into array functions?</li>
+                  <li>What does <code>linearSearch</code> return if missing?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 8 Homework</strong>
+                <ul>
+                  <li><code>sum_avg_arr.c</code>: Read <code>n</code> prices into an array; print sum &amp; average.</li>
+                  <li><code>second_largest.c</code>: Find the <b>second largest</b> number in a 1D array.</li>
+                  <li><code>count_target.c</code>: Function <code>countOccurrences(const int a[], int n, int x)</code>.</li>
+                  <li><code>replace_negatives.c</code>: Function that sets all negative array values to <code>0</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function renderCodeLines(lines, activeLine) {
+      return lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active-line' : ''}">${i === activeLine ? '▶ ' : '  '}${esc(line)}</span>`
+      ).join("");
+    }
+
+    function bindVarLab() {
+      const codeBox = document.getElementById("varCodeBox");
+      const stateBox = document.getElementById("varStateBox");
+      if (!codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-var-mode]");
+      const update = () => {
+        const mode = varModes[varMode];
+        const cur = mode.steps[varStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.varMode === varMode));
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+
+        const chipsHtml = mode.argsList.map((arg, idx) => {
+          const isCur = idx === cur.cursor;
+          return `<span class="var-chip ${isCur ? 'cursor-active' : ''}">${isCur ? '👉 ' : ''}${esc(arg)}</span>`;
+        }).join("");
+
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${varStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+              <strong class="xs">Call: <code>${esc(mode.callLabel)}</code></strong>
+              <span class="trace-tag tag-hit">${esc(cur.status)}</span>
+            </div>
+            <div>${chipsHtml}</div>
+          </div>
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Final Result:</b> <code>${cur.out ? esc(cur.out) : "(still scanning...)"}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { varMode = btn.dataset.varMode; varStepIdx = 0; update(); });
+      document.getElementById("btnVarStep").onclick = () => {
+        const max = varModes[varMode].steps.length - 1;
+        if (varStepIdx < max) varStepIdx++;
+        update();
+      };
+      document.getElementById("btnVarAll").onclick = () => {
+        varStepIdx = varModes[varMode].steps.length - 1;
+        update();
+      };
+      document.getElementById("btnVarReset").onclick = () => { varStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindMinMaxLab() {
+      const lockerBox = document.getElementById("mmLockerBox");
+      const codeBox = document.getElementById("mmCodeBox");
+      const stateBox = document.getElementById("mmStateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-mm-mode]");
+      const update = () => {
+        const mode = minMaxModes[minMaxMode];
+        const cur = mode.steps[minMaxStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.mmMode === minMaxMode));
+
+        lockerBox.innerHTML = mode.arr.map((val, i) => {
+          const classes = ["locker"];
+          if (i === cur.idx) classes.push("active");
+          if (i === cur.minI) classes.push("min-hit");
+          if (i === cur.maxI) classes.push("max-hit");
+          const tags = [];
+          if (i === cur.minI) tags.push('<span class="trace-tag tag-hit">MIN</span>');
+          if (i === cur.maxI) tags.push('<span class="trace-tag tag-warn">MAX</span>');
+          return `
+            <div class="${classes.join(" ")}">
+              <div class="locker-idx">idx ${i}</div>
+              <div class="locker-val">${val}</div>
+              <div style="min-height:18px;display:flex;gap:3px;justify-content:center;flex-wrap:wrap;">${tags.join("")}</div>
+            </div>`;
+        }).join("");
+
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${minMaxStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="var-chip">i = ${cur.idx}</span>
+              <span class="var-chip">minVal = ${cur.minV} (idx ${cur.minI})</span>
+              <span class="var-chip">maxVal = ${cur.maxV} (idx ${cur.maxI})</span>
+            </div>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { minMaxMode = btn.dataset.mmMode; minMaxStepIdx = 0; update(); });
+      document.getElementById("btnMmStep").onclick = () => {
+        const max = minMaxModes[minMaxMode].steps.length - 1;
+        if (minMaxStepIdx < max) minMaxStepIdx++;
+        update();
+      };
+      document.getElementById("btnMmAll").onclick = () => {
+        minMaxStepIdx = minMaxModes[minMaxMode].steps.length - 1;
+        update();
+      };
+      document.getElementById("btnMmReset").onclick = () => { minMaxStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindFnArrayLab() {
+      const lockerBox = document.getElementById("fnLockerBox");
+      const codeBox = document.getElementById("fnCodeBox");
+      const stateBox = document.getElementById("fnStateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const update = () => {
+        const cur = fnArraySteps[fnStepIdx];
+        lockerBox.innerHTML = cur.marks.map((val, i) => `
+          <div class="locker ${i === cur.activeIdx ? 'active' : ''}">
+            <div class="locker-idx">marks[${i}]</div>
+            <div class="locker-val">${val}</div>
+            <div class="locker-addr">addr ${2000 + i * 4}</div>
+          </div>`).join("");
+
+        codeBox.innerHTML = renderCodeLines(fnLines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${fnStepIdx + 1} / ${fnArraySteps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="var-chip">main() bonus = ${cur.bonusMain}</span>
+              <span class="var-chip">fn local b = ${cur.bonusFn}</span>
+              <span class="var-chip">arr points to addr 2000</span>
+            </div>
+          </div>`;
+      };
+
+      document.getElementById("btnFnStep").onclick = () => {
+        if (fnStepIdx < fnArraySteps.length - 1) fnStepIdx++;
+        update();
+      };
+      document.getElementById("btnFnAll").onclick = () => {
+        fnStepIdx = fnArraySteps.length - 1;
+        update();
+      };
+      document.getElementById("btnFnReset").onclick = () => { fnStepIdx = 0; update(); };
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindVarLab();
+      bindMinMaxLab();
+      bindFnArrayLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

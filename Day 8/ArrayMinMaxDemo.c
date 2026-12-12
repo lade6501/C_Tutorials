@@ -33,17 +33,26 @@ int main(void) {
     int maxVal = numbers[0];
     int minIdx = 0;
     int maxIdx = 0;
+    int targetValue;
 
     /* Start loop at i = 1 since index 0 is already our starting min & max */
-    for (int i = 1; i < n; i++) {
+    for (int i = 0; i < n; i++) {
+        //Minimum number 
         if (numbers[i] < minVal) {
             minVal = numbers[i];
             minIdx = i;
         }
+
+        //Maximum
         if (numbers[i] > maxVal) {
             maxVal = numbers[i];
             maxIdx = i;
         }
+
+        // if(targetValue == number[i]){
+        //     printf("Element %d is present at %d index", targetValue, index)
+        //     printf("Element %d is present not present in array", targetValue)
+        // }
     }
 
     printf("\nArray elements: ");
@@ -57,4 +66,28 @@ int main(void) {
     printf("Range (Max - Min) = %d\n", maxVal - minVal);
 
     return 0;
+}
+
+
+int findMax(int count);
+
+int findMax(int number[]){
+    for (int i = 0; i < n; i++) {
+        //Minimum number 
+        if (numbers[i] < minVal) {
+            numbers[i] =  numbers[i] + 1;
+            minIdx = i;
+        }
+
+        //Maximum
+        if (numbers[i] > maxVal) {
+            maxVal = numbers[i];
+            maxIdx = i;
+        }
+
+        // if(targetValue == number[i]){
+        //     printf("Element %d is present at %d index", targetValue, index)
+        //     printf("Element %d is present not present in array", targetValue)
+        // }
+    }
 }

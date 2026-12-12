@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 9: Arrays with Functions, Min/Max, Search &amp; 2D Arrays (Beginner Friendly)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.05vw, 14px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tag-warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .tag-err { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+    .code-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .code-line.active-line {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .mem-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .mem-card.active { border-color: var(--primary); }
+    .var-chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 3px 4px 3px 0;
+    }
+    .locker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .locker {
+      min-width: 72px;
+      flex: 1;
+      background: var(--content);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s ease;
+    }
+    .locker.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      transform: translateY(-2px);
+    }
+    .locker.min-hit { border-color: var(--c2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c2) 25%, transparent); }
+    .locker.max-hit { border-color: var(--c3); box-shadow: 0 0 0 2px color-mix(in srgb, var(--c3) 25%, transparent); }
+    .locker.found-hit { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, var(--content)); }
+    .locker-idx { font-size: 11px; color: var(--muted); }
+    .locker-val { font-size: 18px; font-weight: 700; margin: 2px 0; }
+    .grid-2d {
+      display: grid;
+      grid-template-columns: auto repeat(3, minmax(75px, 1fr));
+      gap: 6px;
+      align-items: center;
+    }
+    .grid-2d-hdr {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .cell-2d {
+      background: var(--content);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s ease;
+    }
+    .cell-2d.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, var(--content));
+      transform: scale(1.03);
+    }
+    .cell-2d.done {
+      border-color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 10%, var(--content));
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 9 • C17 • 90-MIN</span>
+          <h1>C Programming: Arrays with Functions, Search &amp; 2D Arrays</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    // =========================================================
+    // Lab 1 (Slide 3): Passing 1D Array to addFive(marks, 5)
+    // =========================================================
+    const fnLines = [
+      "void addFive(int arr[], int size) {",
+      "    for (int i = 0; i < size; i++) {",
+      "        arr[i] = arr[i] + 5;",
+      "    }",
+      "}",
+      "// In main():",
+      "int marks[5] = {60, 70, 80, 90, 50};",
+      "addFive(marks, 5);"
+    ];
+    const fnSteps = [
+      { line: 6, activeIdx: -1, marks: [60, 70, 80, 90, 50], msg: "In main(): marks has 5 lockers: [60, 70, 80, 90, 50]." },
+      { line: 7, activeIdx: -1, marks: [60, 70, 80, 90, 50], msg: "addFive(marks, 5) passes the key to main()'s lockers (no photocopy made!)." },
+      { line: 2, activeIdx: 0, marks: [65, 70, 80, 90, 50], msg: "i = 0: arr[0] = 60 + 5 -> main()'s marks[0] becomes 65!" },
+      { line: 2, activeIdx: 1, marks: [65, 75, 80, 90, 50], msg: "i = 1: arr[1] = 70 + 5 -> main()'s marks[1] becomes 75!" },
+      { line: 2, activeIdx: 2, marks: [65, 75, 85, 90, 50], msg: "i = 2: arr[2] = 80 + 5 -> main()'s marks[2] becomes 85!" },
+      { line: 2, activeIdx: 3, marks: [65, 75, 85, 95, 50], msg: "i = 3: arr[3] = 90 + 5 -> main()'s marks[3] becomes 95!" },
+      { line: 2, activeIdx: 4, marks: [65, 75, 85, 95, 55], msg: "i = 4: arr[4] = 50 + 5 -> marks[4] becomes 55! All original marks updated." }
+    ];
+    let fnStepIdx = 0;
+
+    // =========================================================
+    // Lab 2 (Slide 5): Min & Max Function Tracer
+    // =========================================================
+    const mmModes = {
+      negatives: {
+        arr: [-10, -50, -3, -20],
+        lines: [
+          "int min = arr[0];",
+          "int max = arr[0];",
+          "for (int i = 1; i < 4; i++) {",
+          "    if (arr[i] < min) min = arr[i];",
+          "    if (arr[i] > max) max = arr[i];",
+          "}"
+        ],
+        steps: [
+          { line: 0, idx: 0, minI: 0, maxI: 0, minV: -10, maxV: -10, msg: "Start both min and max at arr[0] (-10). Never start at 0!" },
+          { line: 3, idx: 1, minI: 1, maxI: 0, minV: -50, maxV: -10, msg: "i = 1 (-50): -50 < -10 is TRUE -> min becomes -50!" },
+          { line: 4, idx: 2, minI: 1, maxI: 2, minV: -50, maxV: -3,  msg: "i = 2 (-3):  -3 > -10 is TRUE  -> max becomes -3!" },
+          { line: 2, idx: 3, minI: 1, maxI: 2, minV: -50, maxV: -3,  msg: "i = 3 (-20): Not smaller than -50, not larger than -3. Done! Min = -50, Max = -3." }
+        ]
+      },
+      positives: {
+        arr: [25, 12, 70, 5],
+        lines: [
+          "int min = arr[0];",
+          "int max = arr[0];",
+          "for (int i = 1; i < 4; i++) {",
+          "    if (arr[i] < min) min = arr[i];",
+          "    if (arr[i] > max) max = arr[i];",
+          "}"
+        ],
+        steps: [
+          { line: 0, idx: 0, minI: 0, maxI: 0, minV: 25, maxV: 25, msg: "Start both min and max at arr[0] (25)." },
+          { line: 3, idx: 1, minI: 1, maxI: 0, minV: 12, maxV: 25, msg: "i = 1 (12): 12 < 25 -> min becomes 12!" },
+          { line: 4, idx: 2, minI: 1, maxI: 2, minV: 12, maxV: 70, msg: "i = 2 (70): 70 > 25 -> max becomes 70!" },
+          { line: 3, idx: 3, minI: 3, maxI: 2, minV: 5,  maxV: 70, msg: "i = 3 (5):  5 < 12  -> min becomes 5! Done: Min = 5, Max = 70." }
+        ]
+      }
+    };
+    let mmMode = "negatives";
+    let mmStepIdx = 0;
+
+    // =========================================================
+    // Lab 3 (Slide 7): Linear Search Tracer
+    // =========================================================
+    const searchModes = {
+      found: {
+        target: 23,
+        arr: [15, 42, 8, 23, 50, 19],
+        lines: [
+          "int searchElement(int arr[], int n, int target) {",
+          "    for (int i = 0; i < n; i++) {",
+          "        if (arr[i] == target) {",
+          "            return i;",
+          "        }",
+          "    }",
+          "    return -1;",
+          "}"
+        ],
+        steps: [
+          { line: 1, idx: 0, hit: -1, msg: "Target = 23. Check i = 0: is 15 == 23? No, keep looking." },
+          { line: 1, idx: 1, hit: -1, msg: "Check i = 1: is 42 == 23? No, keep looking." },
+          { line: 1, idx: 2, hit: -1, msg: "Check i = 2: is 8 == 23? No, keep looking." },
+          { line: 3, idx: 3, hit: 3,  msg: "Check i = 3: 23 == 23! MATCH! Immediately return index 3!" }
+        ]
+      },
+      missing: {
+        target: 99,
+        arr: [15, 42, 8, 23, 50, 19],
+        lines: [
+          "int searchElement(int arr[], int n, int target) {",
+          "    for (int i = 0; i < n; i++) {",
+          "        if (arr[i] == target) {",
+          "            return i;",
+          "        }",
+          "    }",
+          "    return -1;",
+          "}"
+        ],
+        steps: [
+          { line: 1, idx: 0, hit: -1, msg: "Target = 99. Check i = 0: 15 != 99." },
+          { line: 1, idx: 2, hit: -1, msg: "Checked i = 1 (42) and i = 2 (8): neither is 99." },
+          { line: 1, idx: 5, hit: -1, msg: "Checked i = 3 (23), i = 4 (50), i = 5 (19): none matched 99." },
+          { line: 6, idx: -1, hit: -1, msg: "Loop finished without finding 99 -> return -1 (means Not Found!)." }
+        ]
+      }
+    };
+    let searchMode = "found";
+    let searchStepIdx = 0;
+
+    // =========================================================
+    // Lab 4 (Slide 10): Nested Loop 2D Array Tracer
+    // =========================================================
+    const grid2dData = [
+      [10, 20, 30],
+      [40, 50, 60]
+    ];
+    const gridLines = [
+      "int total = 0;",
+      "for (int row = 0; row < 2; row++) {",
+      "    for (int col = 0; col < 3; col++) {",
+      "        total = total + grid[row][col];",
+      "    }",
+      "}"
+    ];
+    const gridSteps = [
+      { line: 0, r: -1, c: -1, done: [], total: 0, msg: "Start with total = 0. Outer loop picks row, inner loop walks across columns." },
+      { line: 3, r: 0, c: 0, done: ["0,0"], total: 10, msg: "row = 0, col = 0 -> reads grid[0][0] (10). total = 10." },
+      { line: 3, r: 0, c: 1, done: ["0,0","0,1"], total: 30, msg: "row = 0, col = 1 -> reads grid[0][1] (20). total = 30." },
+      { line: 3, r: 0, c: 2, done: ["0,0","0,1","0,2"], total: 60, msg: "row = 0, col = 2 -> reads grid[0][2] (30). Row 0 complete! total = 60." },
+      { line: 3, r: 1, c: 0, done: ["0,0","0,1","0,2","1,0"], total: 100, msg: "Outer loop moves to row = 1! col resets to 0 -> grid[1][0] (40). total = 100." },
+      { line: 3, r: 1, c: 1, done: ["0,0","0,1","0,2","1,0","1,1"], total: 150, msg: "row = 1, col = 1 -> reads grid[1][1] (50). total = 150." },
+      { line: 3, r: 1, c: 2, done: ["0,0","0,1","0,2","1,0","1,1","1,2"], total: 210, msg: "row = 1, col = 2 -> reads grid[1][2] (60). All 6 cells visited! total = 210." }
+    ];
+    let gridStepIdx = 0;
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Day 9 Roadmap: Arrays with Functions, Search & 2D Arrays",
+        notes: "Welcome students back from Day 8! Keep today's pace calm and friendly for non-CS students. Briefly review that a 1D array is a row of numbered lockers, and today we practice passing arrays into functions (Min/Max, Searching), then level up from 1 row of lockers to a full Table (Rows & Columns = 2D Array).",
+        question: "\"Quick warm-up from yesterday: In int marks[5], what is the index of the first locker and the last locker?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>Welcome to Day 9: Arrays + Functions, Search &amp; 2D Arrays</h2>
+            <div class="box highlight body-txt">
+              <strong>Today's Goal:</strong> Use simple, clean C functions with 1D arrays, then take one step forward from a <b>single row</b> (1D) to a <b>table with rows &amp; columns</b> (2D)!
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box"><strong style="color:var(--c1);">1. Arrays with Functions</strong><p class="muted small">Passing an array to print, sum, or update its values in <code>main()</code>.</p></div>
+              <div class="${b(step,2)} box"><strong style="color:var(--c2);">2. Find Min &amp; Max</strong><p class="muted small">Writing simple <code>findMin()</code> and <code>findMax()</code> functions.</p></div>
+              <div class="${b(step,3)} box"><strong style="color:var(--c3);">3. Search an Element</strong><p class="muted small">Checking lockers one by one to find where a value lives.</p></div>
+              <div class="${b(step,4)} box"><strong style="color:var(--c4);">4. Intro to 2D Arrays</strong><p class="muted small">Storing rows &amp; columns like a spreadsheet or seating chart!</p></div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Array + Func",
+        time: "04–11 min",
+        subtitle: "Continuing Day 8: Passing a 1D Array to a Function (ArrayWithFunctionDemo.c)",
+        notes: "Use a simple everyday analogy: 'Photocopy vs. Room Key'. When you pass a normal int (like x = 10), the function gets a photocopy. When you pass an array (marks), the function gets the key to the actual lockers in main()—so addFive(marks, 5) changes main()'s marks! Also remind them to always pass the size (5).",
+        question: "\"Why do we pass TWO things to addFive(marks, 5) — both the array name AND the number 5?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>2. Passing a 1D Array to a Function (<code>ArrayWithFunctionDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">void printArray(int arr[], int size);
+void addFive(int arr[], int size);
+
+int main(void) {
+    int marks[5] = {60, 70, 80, 90, 50};
+    addFive(marks, 5);   // Just write array name!
+    printArray(marks, 5); // Prints: 65 75 85 95 55
+    return 0;
+}
+
+void addFive(int arr[], int size) {
+    for (int i = 0; i &lt; size; i++) {
+        arr[i] = arr[i] + 5; // Changes original!
+    }
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--primary);">
+                  <strong style="color:var(--primary);">1. Simple Rule:</strong>
+                  <p class="muted">When calling a function, pass just the array name (<code>marks</code>) — no brackets <code>[]</code> needed!</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">2. Room Key Analogy:</strong>
+                  <p class="muted">A normal <code>int</code> sends a photocopy. An array sends the <b>key to the real lockers</b>, so edits inside <code>addFive()</code> change <code>marks</code> in <code>main()</code>.</p>
+                </div>
+                <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+                  <strong style="color:var(--warn);">3. Always Pass <code>size</code>:</strong>
+                  <p class="muted">The function does not automatically know how many boxes are in <code>arr[]</code>, so we tell it with <code>int size</code>.</p>
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Compile &amp; Run:</b> <code>gcc -std=c17 -Wall -Wextra ArrayWithFunctionDemo.c -o demo1 &amp;&amp; ./demo1</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Func Lab",
+        time: "11–18 min",
+        subtitle: "Interactive Lab: Watching addFive(marks, 5) Change main()'s Array",
+        notes: "Click Step -> one step at a time. Show students that every loop step updates main()'s marks[i] directly from 60->65, 70->75, 80->85, 90->95, 50->55.",
+        question: "\"After addFive(marks, 5) finishes, what will marks[0] and marks[4] be in main()?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>3. Interactive Lab: Function Changing an Array</h2>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Watch <code>addFive(marks, 5)</code> update each locker in <code>main()</code>:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnFnStep" class="primary">Step →</button>
+                  <button type="button" id="btnFnAll">Run All</button>
+                  <button type="button" id="btnFnReset">Reset</button>
+                </div>
+              </div>
+              <div id="fnLockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="fnCodeBox" class="codeblock xs"></pre>
+                <div id="fnStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              One <code>void</code> function can update an entire array cleanly without needing to return it!
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Min & Max",
+        time: "18–25 min",
+        subtitle: "Finding Min & Max in an Array Using Functions (MinMaxArrayDemo.c)",
+        notes: "Walk through MinMaxArrayDemo.c. Keep it super simple: read n numbers into arr[50], then call findMin(arr, n) and findMax(arr, n). Emphasize the single most important trick: start min = arr[0] and max = arr[0], NEVER start with 0!",
+        question: "\"Suppose all numbers entered are negative: -10, -50, -3, -20. Why would starting max = 0 give the wrong answer?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>4. Finding Min &amp; Max with Functions (<code>MinMaxArrayDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">int findMin(int arr[], int n) {
+    int min = arr[0]; // Start with first item!
+    for (int i = 1; i &lt; n; i++) {
+        if (arr[i] &lt; min) {
+            min = arr[i];
+        }
+    }
+    return min;
+}
+
+int findMax(int arr[], int n) {
+    int max = arr[0]; // Start with first item!
+    for (int i = 1; i &lt; n; i++) {
+        if (arr[i] &gt; max) {
+            max = arr[i];
+        }
+    }
+    return max;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">Step 1: Start with <code>arr[0]</code></strong>
+                  <p class="muted">Pretend the very first number is the smallest (and largest) so far.</p>
+                </div>
+                <div class="${b(step,2)} box small">
+                  <b>Step 2: Check from <code>i = 1</code> to <code>n - 1</code></b>
+                  <p class="muted">If a new number is smaller than <code>min</code>, replace <code>min</code>. If larger than <code>max</code>, replace <code>max</code>.</p>
+                </div>
+                <div class="${b(step,3)} box small" style="border-color:var(--err);">
+                  <strong style="color:var(--err);">Never Start at <code>0</code>!</strong>
+                  <p class="muted">If the list is <code>{-10, -50, -3}</code>, starting <code>max = 0</code> makes <code>0</code> win even though <code>0</code> isn't in the list!</p>
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra MinMaxArrayDemo.c -o demo2 &amp;&amp; ./demo2</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Min/Max Lab",
+        time: "25–32 min",
+        subtitle: "Interactive Lab: Tracing findMin() and findMax() Step by Step",
+        notes: "Test Mode 1 (negatives) first so students see min=-50 and max=-3 clearly, then switch to Mode 2 (positives) for extra practice.",
+        question: "\"Why does the for loop start at i = 1 instead of i = 0 inside findMin and findMax?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>5. Interactive Lab: Min &amp; Max Tracer</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-mm-mode="negatives">1. Negatives [-10, -50, -3, -20]</button>
+                <button type="button" class="pill" data-mm-mode="positives">2. Positives [25, 12, 70, 5]</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Watch <code>min</code> (teal) and <code>max</code> (amber) update:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnMmStep" class="primary">Step →</button>
+                  <button type="button" id="btnMmAll">Run All</button>
+                  <button type="button" id="btnMmReset">Reset</button>
+                </div>
+              </div>
+              <div id="mmLockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="mmCodeBox" class="codeblock xs"></pre>
+                <div id="mmStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Breaking <code>findMin()</code> and <code>findMax()</code> into small functions keeps <code>main()</code> short and easy to read!
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Search Array",
+        time: "32–40 min",
+        subtitle: "Searching an Element in a 1D Array (SearchArrayDemo.c)",
+        notes: "Use a simple everyday analogy: 'Looking through a row of numbered mailboxes from left to right to find your package.' That is Linear Search! Walk through searchElement(arr, n, target): if arr[i] == target, return i immediately; if the loop ends without finding it, return -1.",
+        question: "\"Why do we return -1 when the number is not found, instead of returning 0?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>6. Searching an Element in an Array (<code>SearchArrayDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">int searchElement(int arr[], int n, int target) {
+    for (int i = 0; i &lt; n; i++) {
+        if (arr[i] == target) {
+            return i; // Found! Stop &amp; send index
+        }
+    }
+    return -1; // Checked all boxes, not here
+}
+
+// In main():
+int index = searchElement(numbers, 6, target);
+if (index != -1) {
+    printf("Found at index %d\\n", index);
+} else {
+    printf("Not found!\\n");
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small">
+                  <strong style="color:var(--primary);">Mailbox Analogy (Linear Search)</strong>
+                  <p class="muted">Open locker <code>0</code>, then <code>1</code>, then <code>2</code>... one by one until you spot <code>target</code>.</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">1. Found → <code>return i;</code></strong>
+                  <p class="muted">As soon as <code>arr[i] == target</code>, stop searching right away and return the locker number <code>i</code>.</p>
+                </div>
+                <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+                  <strong style="color:var(--warn);">2. Missing → <code>return -1;</code></strong>
+                  <p class="muted"><code>0</code> is a real locker index! So <code>-1</code> is our clear signal for <i>"Not found anywhere."</i></p>
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra SearchArrayDemo.c -o demo3 &amp;&amp; ./demo3</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Search Lab",
+        time: "40–47 min",
+        subtitle: "Interactive Lab: Watching Linear Search Find (or Miss) a Value",
+        notes: "Run Mode 1 (target = 23) to show how search stops early at index 3, then Mode 2 (target = 99) to show it checks all 6 boxes before returning -1.",
+        question: "\"If 23 is at index 3, how many boxes did searchElement() check before stopping?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>7. Interactive Lab: Linear Search Tracer</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-sr-mode="found">1. Search for 23 (Found)</button>
+                <button type="button" class="pill" data-sr-mode="missing">2. Search for 99 (Not Found)</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Step through the lockers left to right:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnSrStep" class="primary">Step →</button>
+                  <button type="button" id="btnSrAll">Run All</button>
+                  <button type="button" id="btnSrReset">Reset</button>
+                </div>
+              </div>
+              <div id="srLockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="srCodeBox" class="codeblock xs"></pre>
+                <div id="srStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Remember: <code>return -1;</code> MUST be placed <b>after</b> the <code>for</code> loop finishes—never inside an <code>else</code>!
+            </div>
+          </div>`
+      },
+      {
+        short: "8. 2D Arrays",
+        time: "47–55 min",
+        subtitle: "Introduction to 2D Arrays: Rows & Columns (Like a Table!)",
+        notes: "Introduce 2D arrays with zero scary math! A 1D array is ONE row of lockers. A 2D array is simply a TABLE with Rows and Columns—like an Excel sheet, a cinema seating chart, or a school timetable. Emphasize the order: [ROWS][COLUMNS] always!",
+        question: "\"In int seats[3][4]; how many rows are there, and how many seats are in each row?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>8. What Is a 2D Array? (Tables with Rows &amp; Columns)</h2>
+            <div class="${b(step,1)} box small highlight">
+              <b>Simple Idea:</b> A <b>1D Array</b> is one single row. A <b>2D Array</b> is a grid/table with <b>Rows</b> (across) and <b>Columns</b> (down) — just like an Excel sheet or classroom seating chart!
+            </div>
+            <div class="grid-2" style="align-items:start;">
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--primary);">Declaration: <code>type name[ROWS][COLS];</code></strong>
+                <pre class="codeblock xs" style="margin-top:8px;">int grid[2][3] = {
+    {10, 20, 30},  // Row 0
+    {40, 50, 60}   // Row 1
+};</pre>
+                <p class="muted" style="margin-top:8px;">Total boxes = <code>2 × 3 = 6</code> integers.</p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,3)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">Rule: ROW First, COLUMN Second!</strong>
+                  <p class="muted"><code>grid[row][col]</code><br/>Row index: <code>0</code> to <code>ROWS - 1</code><br/>Col index: <code>0</code> to <code>COLS - 1</code></p>
+                </div>
+                <div class="${b(step,4)} box small" style="border-color:var(--c4);">
+                  <strong style="color:var(--c4);">Real-Life Examples</strong>
+                  <p class="muted">• Student marks (3 students × 4 subjects)<br/>• Movie theater seats (rows × seat #)<br/>• Weekly expenses (7 days × 3 meals)</p>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. 2D Access",
+        time: "55–63 min",
+        subtitle: "Accessing, Updating & Printing a 2D Array (TwoDArrayBasicsDemo.c)",
+        notes: "Walk through TwoDArrayBasicsDemo.c. Show the visual 2x3 grid so students can point to grid[0][1] (20) and grid[1][2] (60 -> updated to 99). Connect nested for loops back to Day 5: outer loop picks the row (0, 1), inner loop prints all 3 columns of that row, then printf(\"\\n\") drops to the next line!",
+        question: "\"Why do we put printf(\"\\n\"); after the INNER loop instead of inside the inner loop?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>9. Accessing &amp; Printing a 2D Array (<code>TwoDArrayBasicsDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <div class="${b(step,1)} mem-card active">
+                <strong class="small" style="display:block;margin-bottom:8px;">Visual Grid: <code>int grid[2][3]</code></strong>
+                <div class="grid-2d">
+                  <div></div>
+                  <div class="grid-2d-hdr">Col 0</div>
+                  <div class="grid-2d-hdr">Col 1</div>
+                  <div class="grid-2d-hdr">Col 2</div>
+
+                  <div class="grid-2d-hdr">Row 0</div>
+                  <div class="cell-2d"><div class="locker-idx">[0][0]</div><div class="locker-val">10</div></div>
+                  <div class="cell-2d active"><div class="locker-idx">[0][1]</div><div class="locker-val">20</div></div>
+                  <div class="cell-2d"><div class="locker-idx">[0][2]</div><div class="locker-val">30</div></div>
+
+                  <div class="grid-2d-hdr">Row 1</div>
+                  <div class="cell-2d"><div class="locker-idx">[1][0]</div><div class="locker-val">40</div></div>
+                  <div class="cell-2d"><div class="locker-idx">[1][1]</div><div class="locker-val">50</div></div>
+                  <div class="cell-2d" style="border-color:var(--c3);"><div class="locker-idx">[1][2]</div><div class="locker-val">60 → 99</div></div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <pre class="${b(step,2)} codeblock xs">printf("%d", grid[0][1]); // Prints 20
+grid[1][2] = 99;          // Updates cell
+
+for (int row = 0; row &lt; 2; row++) {
+    for (int col = 0; col &lt; 3; col++) {
+        printf("%d\\t", grid[row][col]);
+    }
+    printf("\\n"); // New line after each row!
+}</pre>
+                <div class="${b(step,3)} box small"><b>2 Loops = 2 Dimensions:</b> Outer loop walks down the <b>rows</b>; inner loop walks across the <b>columns</b>.</div>
+                <div class="${b(step,4)} box small"><b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra TwoDArrayBasicsDemo.c -o demo4 &amp;&amp; ./demo4</code></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. 2D Lab",
+        time: "63–72 min",
+        subtitle: "Interactive Lab: Watching Nested Loops Walk a 2D Array",
+        notes: "Click Step -> slowly! Point out how row stays at 0 while col goes 0 -> 1 -> 2, and then row becomes 1 and col resets back to 0 -> 1 -> 2.",
+        question: "\"For a 2x3 grid, how many times does the inner line (total = total + grid[row][col]) run in total?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>10. Interactive Lab: Nested Loop 2D Grid Tracer</h2>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Watch <code>row</code> and <code>col</code> visit all 6 cells one by one:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnGrStep" class="primary">Step →</button>
+                  <button type="button" id="btnGrAll">Run All</button>
+                  <button type="button" id="btnGrReset">Reset</button>
+                </div>
+              </div>
+              <div id="grTableBox" class="grid-2d"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="grCodeBox" class="codeblock xs"></pre>
+                <div id="grStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              Every time the outer <code>row</code> moves down by 1, the inner <code>col</code> resets to <code>0</code> and walks across the whole row again!
+            </div>
+          </div>`
+      },
+      {
+        short: "11. 2D Input & Sum",
+        time: "72–80 min",
+        subtitle: "Reading Values into a 2D Array & Row/Total Sum (TwoDArrayInputSumDemo.c)",
+        notes: "Walk through TwoDArrayInputSumDemo.c. Show how reading a 2D array uses the exact same nested loop, just replacing printf with scanf(\"%d\", &table[r][c]);. Then show how resetting int rowSum = 0; at the start of each row gives the sum of each row separately, plus total sum across the whole table!",
+        question: "\"In TwoDArrayInputSumDemo.c, why do we put int rowSum = 0; INSIDE the outer row loop instead of before the outer loop?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>11. Reading a 2D Table &amp; Finding Sums (<code>TwoDArrayInputSumDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">int table[2][3];
+int total = 0;
+
+/* 1. Read 6 values from user */
+for (int r = 0; r &lt; 2; r++) {
+    for (int c = 0; c &lt; 3; c++) {
+        scanf("%d", &amp;table[r][c]);
+    }
+}
+
+/* 2. Print table, Row Sum, and Total Sum */
+for (int r = 0; r &lt; 2; r++) {
+    int rowSum = 0; // Reset for each row!
+    for (int c = 0; c &lt; 3; c++) {
+        printf("%d\\t", table[r][c]);
+        rowSum = rowSum + table[r][c];
+        total = total + table[r][c];
+    }
+    printf("| Row %d Sum = %d\\n", r, rowSum);
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--primary);">
+                  <strong style="color:var(--primary);">1. Reading with <code>scanf</code>:</strong>
+                  <p class="muted">Write <code>scanf("%d", &amp;table[r][c]);</code> — remember the <code>&amp;</code> so <code>scanf</code> knows which cell address to fill!</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">2. Row Sum Reset:</strong>
+                  <p class="muted">Setting <code>int rowSum = 0;</code> inside the <code>r</code> loop resets the counter cleanly for each new row.</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <b>3. Grand Total:</b> <code>total</code> is declared <b>outside</b> both loops so it keeps adding across all rows!
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra TwoDArrayInputSumDemo.c -o demo5 &amp;&amp; ./demo5</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Top 6 Bugs",
+        time: "80–85 min",
+        subtitle: "Top 6 Day 9 Mistakes (And How to Avoid Them)",
+        notes: "Quick review of the 6 most common beginner slip-ups from Day 9: swapping [row][col], starting min/max at 0, putting return -1 inside the search loop, forgetting size in array functions, wrong row/col loop limits, and missing & in scanf.",
+        question: "\"What goes wrong if you put 'else return -1;' inside the for loop of searchElement()?\"",
+        beats: 6,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>12. Top 6 Day 9 Mistakes to Watch Out For</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">1. Putting <code>return -1;</code> Inside Loop</strong>
+                <p class="muted">If the 1st item doesn't match, an <code>else return -1;</code> quits before checking the rest!</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">2. Starting <code>min = 0</code> / <code>max = 0</code></strong>
+                <p class="muted">Breaks on negative numbers. Always start with <code>arr[0]</code>!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">3. Forgetting <code>size</code> in Function</strong>
+                <p class="muted">Always pass <code>int size</code> (or <code>n</code>) alongside <code>int arr[]</code>.</p>
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">4. Swapping <code>[row][col]</code></strong>
+                <p class="muted">In <code>int a[2][3]</code>, row goes <code>0..1</code> and col goes <code>0..2</code> — never swap them!</p>
+              </div>
+              <div class="${b(step,5)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">5. Missing <code>&amp;</code> in 2D <code>scanf</code></strong>
+                <p class="muted">Write <code>scanf("%d", &amp;table[r][c]);</code> with <code>&amp;</code> before <code>table[r][c]</code>.</p>
+              </div>
+              <div class="${b(step,6)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">6. Missing Newline in 2D Print</strong>
+                <p class="muted">Put <code>printf("\\n");</code> after the inner <code>col</code> loop so each row prints on its own line.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Lab & H.W",
+        time: "85–90 min",
+        subtitle: "In-Class Mini-Lab, Quick Exit Quiz & Day 9 Homework",
+        notes: "Wrap up with simple hands-on tasks, the 5-question verbal check, and 4 beginner homework exercises.",
+        question: "\"Exit Check: In a 2D array int marks[3][4], how many rows, how many columns, and how many total values can it hold?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Mini-Lab, Quick Exit Quiz &amp; Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Run all 5 Day 9 demos (<code>demo1</code> to <code>demo5</code>).</li>
+                  <li>In <code>ArrayWithFunctionDemo.c</code>, write a <code>doubleAll(int arr[], int size)</code> function.</li>
+                  <li>In <code>TwoDArrayBasicsDemo.c</code>, change the grid to <code>3</code> rows × <code>2</code> columns and print it.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>Does changing <code>arr[i]</code> in a function change <code>main()</code>?</li>
+                  <li>Why seed <code>min = arr[0]</code> instead of <code>0</code>?</li>
+                  <li>What should <code>searchElement()</code> return if missing?</li>
+                  <li>Which comes first: <code>[row]</code> or <code>[col]</code>?</li>
+                  <li>How many loops do we use to print a 2D array?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 9 Homework</strong>
+                <ul>
+                  <li><code>count_even_fn.c</code>: Function <code>int countEven(int arr[], int n)</code>.</li>
+                  <li><code>search_user.c</code>: Read 5 numbers from user, then search for a number.</li>
+                  <li><code>grid_max.c</code>: Find the largest number inside a <code>2x3</code> 2D array.</li>
+                  <li><code>student_marks.c</code>: Store marks for 3 students × 3 subjects and print each student's total.</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function renderCodeLines(lines, activeLine) {
+      return lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active-line' : ''}">${i === activeLine ? '▶ ' : '  '}${esc(line)}</span>`
+      ).join("");
+    }
+
+    function bindFnLab() {
+      const lockerBox = document.getElementById("fnLockerBox");
+      const codeBox = document.getElementById("fnCodeBox");
+      const stateBox = document.getElementById("fnStateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const update = () => {
+        const cur = fnSteps[fnStepIdx];
+        lockerBox.innerHTML = cur.marks.map((val, i) => `
+          <div class="locker ${i === cur.activeIdx ? 'active' : ''}">
+            <div class="locker-idx">marks[${i}]</div>
+            <div class="locker-val">${val}</div>
+          </div>`).join("");
+
+        codeBox.innerHTML = renderCodeLines(fnLines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${fnStepIdx + 1} / ${fnSteps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <span class="var-chip">size = 5</span>
+            <span class="var-chip">i = ${cur.activeIdx >= 0 ? cur.activeIdx : "-"}</span>
+          </div>`;
+      };
+
+      document.getElementById("btnFnStep").onclick = () => { if (fnStepIdx < fnSteps.length - 1) fnStepIdx++; update(); };
+      document.getElementById("btnFnAll").onclick = () => { fnStepIdx = fnSteps.length - 1; update(); };
+      document.getElementById("btnFnReset").onclick = () => { fnStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindMmLab() {
+      const lockerBox = document.getElementById("mmLockerBox");
+      const codeBox = document.getElementById("mmCodeBox");
+      const stateBox = document.getElementById("mmStateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-mm-mode]");
+      const update = () => {
+        const mode = mmModes[mmMode];
+        const cur = mode.steps[mmStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.mmMode === mmMode));
+
+        lockerBox.innerHTML = mode.arr.map((val, i) => {
+          const classes = ["locker"];
+          if (i === cur.idx) classes.push("active");
+          if (i === cur.minI) classes.push("min-hit");
+          if (i === cur.maxI) classes.push("max-hit");
+          const tags = [];
+          if (i === cur.minI) tags.push('<span class="trace-tag tag-hit">MIN</span>');
+          if (i === cur.maxI) tags.push('<span class="trace-tag tag-warn">MAX</span>');
+          return `
+            <div class="${classes.join(" ")}">
+              <div class="locker-idx">arr[${i}]</div>
+              <div class="locker-val">${val}</div>
+              <div style="min-height:18px;display:flex;gap:3px;justify-content:center;flex-wrap:wrap;">${tags.join("")}</div>
+            </div>`;
+        }).join("");
+
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${mmStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <span class="var-chip">i = ${cur.idx}</span>
+            <span class="var-chip">min = ${cur.minV}</span>
+            <span class="var-chip">max = ${cur.maxV}</span>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { mmMode = btn.dataset.mmMode; mmStepIdx = 0; update(); });
+      document.getElementById("btnMmStep").onclick = () => {
+        const max = mmModes[mmMode].steps.length - 1;
+        if (mmStepIdx < max) mmStepIdx++;
+        update();
+      };
+      document.getElementById("btnMmAll").onclick = () => { mmStepIdx = mmModes[mmMode].steps.length - 1; update(); };
+      document.getElementById("btnMmReset").onclick = () => { mmStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindSrLab() {
+      const lockerBox = document.getElementById("srLockerBox");
+      const codeBox = document.getElementById("srCodeBox");
+      const stateBox = document.getElementById("srStateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-sr-mode]");
+      const update = () => {
+        const mode = searchModes[searchMode];
+        const cur = mode.steps[searchStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.srMode === searchMode));
+
+        lockerBox.innerHTML = mode.arr.map((val, i) => {
+          const classes = ["locker"];
+          if (i === cur.idx) classes.push("active");
+          if (i === cur.hit) classes.push("found-hit");
+          return `
+            <div class="${classes.join(" ")}">
+              <div class="locker-idx">arr[${i}]</div>
+              <div class="locker-val">${val}</div>
+              <div style="min-height:18px;">${i === cur.hit ? '<span class="trace-tag tag-hit">FOUND!</span>' : ''}</div>
+            </div>`;
+        }).join("");
+
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${searchStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <span class="var-chip">target = ${mode.target}</span>
+            <span class="var-chip">i = ${cur.idx >= 0 ? cur.idx : "done"}</span>
+            <span class="var-chip">return = ${cur.hit >= 0 ? cur.hit : (cur.idx === -1 ? "-1" : "...")}</span>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { searchMode = btn.dataset.srMode; searchStepIdx = 0; update(); });
+      document.getElementById("btnSrStep").onclick = () => {
+        const max = searchModes[searchMode].steps.length - 1;
+        if (searchStepIdx < max) searchStepIdx++;
+        update();
+      };
+      document.getElementById("btnSrAll").onclick = () => { searchStepIdx = searchModes[searchMode].steps.length - 1; update(); };
+      document.getElementById("btnSrReset").onclick = () => { searchStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindGrLab() {
+      const tableBox = document.getElementById("grTableBox");
+      const codeBox = document.getElementById("grCodeBox");
+      const stateBox = document.getElementById("grStateBox");
+      if (!tableBox || !codeBox || !stateBox) return;
+
+      const update = () => {
+        const cur = gridSteps[gridStepIdx];
+        let html = `<div></div><div class="grid-2d-hdr">Col 0</div><div class="grid-2d-hdr">Col 1</div><div class="grid-2d-hdr">Col 2</div>`;
+        for (let r = 0; r < 2; r++) {
+          html += `<div class="grid-2d-hdr">Row ${r}</div>`;
+          for (let c = 0; c < 3; c++) {
+            const isCur = r === cur.r && c === cur.c;
+            const isDone = cur.done.includes(`${r},${c}`);
+            const cls = isCur ? "cell-2d active" : (isDone ? "cell-2d done" : "cell-2d");
+            html += `<div class="${cls}"><div class="locker-idx">[${r}][${c}]</div><div class="locker-val">${grid2dData[r][c]}</div></div>`;
+          }
+        }
+        tableBox.innerHTML = html;
+        codeBox.innerHTML = renderCodeLines(gridLines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${gridStepIdx + 1} / ${gridSteps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="mem-card active">
+            <span class="var-chip">row = ${cur.r >= 0 ? cur.r : "-"}</span>
+            <span class="var-chip">col = ${cur.c >= 0 ? cur.c : "-"}</span>
+            <span class="var-chip">total = ${cur.total}</span>
+          </div>`;
+      };
+
+      document.getElementById("btnGrStep").onclick = () => { if (gridStepIdx < gridSteps.length - 1) gridStepIdx++; update(); };
+      document.getElementById("btnGrAll").onclick = () => { gridStepIdx = gridSteps.length - 1; update(); };
+      document.getElementById("btnGrReset").onclick = () => { gridStepIdx = 0; update(); };
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindFnLab();
+      bindMmLab();
+      bindSrLab();
+      bindGrLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

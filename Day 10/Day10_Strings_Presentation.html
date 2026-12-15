@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 10: Strings &amp; String Library Functions in C (Beginner Friendly)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.05vw, 14px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tag-warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .tag-err { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+    .code-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .code-line.active-line {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .mem-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .mem-card.active { border-color: var(--primary); }
+    .var-chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin: 3px 4px 3px 0;
+    }
+    .locker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .locker {
+      min-width: 62px;
+      flex: 1;
+      background: var(--content);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s ease;
+    }
+    .locker.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      transform: translateY(-2px);
+    }
+    .locker.null-box {
+      border-color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 12%, var(--content));
+    }
+    .locker.ignored-box {
+      opacity: 0.45;
+    }
+    .locker-idx { font-size: 11px; color: var(--muted); }
+    .locker-val { font-size: 18px; font-weight: 700; margin: 2px 0; }
+    .locker-addr { font-size: 10px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 10 • C17 • 90-MIN</span>
+          <h1>C Programming: Strings, Memory Layout &amp; &lt;string.h&gt; Functions</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    // =========================================================
+    // Lab 1 (Slide 5): String Memory & '\0' Stop Sign Tracer
+    // =========================================================
+    const memModes = {
+      hello: {
+        boxes: [
+          { ch: "'H'", code: 72 },
+          { ch: "'e'", code: 101 },
+          { ch: "'l'", code: 108 },
+          { ch: "'l'", code: 108 },
+          { ch: "'o'", code: 111 },
+          { ch: "'\\0'", code: 0, isNull: true }
+        ],
+        lines: [
+          "char word[] = \"Hello\";",
+          "// Prints each letter until '\\0':",
+          "for (int i = 0; word[i] != '\\0'; i++) {",
+          "    printf(\"%c\", word[i]);",
+          "}",
+          "// Stops when it hits '\\0' at index 5!"
+        ],
+        steps: [
+          { line: 0, idx: -1, out: "", msg: "\"Hello\" creates 6 boxes in memory: 5 letters + 1 hidden '\\0' at index 5!" },
+          { line: 3, idx: 0, out: "H", msg: "i = 0: 'H' is not '\\0' -> prints H." },
+          { line: 3, idx: 2, out: "Hel", msg: "i = 1 ('e'), i = 2 ('l') -> prints Hel." },
+          { line: 3, idx: 4, out: "Hello", msg: "i = 3 ('l'), i = 4 ('o') -> prints Hello." },
+          { line: 5, idx: 5, out: "Hello", msg: "i = 5: Sees '\\0' (code 0)! Loop & printf(\"%s\") STOP immediately!" }
+        ]
+      },
+      earlyNull: {
+        boxes: [
+          { ch: "'H'", code: 72 },
+          { ch: "'e'", code: 101 },
+          { ch: "'\\0'", code: 0, isNull: true },
+          { ch: "'l'", code: 108, afterNull: true },
+          { ch: "'o'", code: 111, afterNull: true },
+          { ch: "'\\0'", code: 0, isNull: true, afterNull: true }
+        ],
+        lines: [
+          "char word[] = \"Hello\";",
+          "word[2] = '\\0'; // Put stop sign early!",
+          "printf(\"%s\", word);",
+          "// Reads: 'H', 'e', then hits '\\0'!"
+        ],
+        steps: [
+          { line: 1, idx: 2, out: "", msg: "We overwrote word[2] with '\\0'. The old 'l', 'o' are still in RAM after it!" },
+          { line: 2, idx: 0, out: "H", msg: "printf(\"%s\") starts at index 0 -> reads 'H'." },
+          { line: 2, idx: 1, out: "He", msg: "Index 1 -> reads 'e'." },
+          { line: 3, idx: 2, out: "He", msg: "Index 2 -> hits '\\0'! Stops right away and prints only \"He\"!" }
+        ]
+      }
+    };
+    let memMode = "hello";
+    let memStepIdx = 0;
+
+    // =========================================================
+    // Lab 2 (Slide 10): <string.h> 4-Function Playground
+    // =========================================================
+    const strLibCards = {
+      strlen: {
+        title: "strlen(fruit) — Count Letters Before '\\0'",
+        code: "char fruit[10] = \"Mango\";\nint len = strlen(fruit); // Returns 5",
+        boxes: ["'M'", "'a'", "'n'", "'g'", "'o'", "'\\0'", "?", "?", "?", "?"],
+        note: "Box capacity is 10, but strlen() counts ONLY the 5 letters before '\\0'!"
+      },
+      strcpy: {
+        title: "strcpy(dest, src) — Copy One String Into Another",
+        code: "char a[10] = \"Mango\";\nchar b[10];\nstrcpy(b, a); // b becomes \"Mango\"",
+        boxes: ["'M'", "'a'", "'n'", "'g'", "'o'", "'\\0'", "?", "?", "?", "?"],
+        note: "Remember the order: strcpy(DESTINATION, SOURCE). Never write b = a; in C!"
+      },
+      strcat: {
+        title: "strcat(dest, src) — Join Second String to End of First",
+        code: "char g[15] = \"Hi \";\nstrcat(g, \"Riya\"); // g becomes \"Hi Riya\"",
+        boxes: ["'H'", "'i'", "' '", "'R'", "'i'", "'y'", "'a'", "'\\0'", "?", "?"],
+        note: "strcat() finds the old '\\0' after \"Hi \", replaces it with 'R', and puts a new '\\0' at the end!"
+      },
+      strcmp: {
+        title: "strcmp(a, b) — Compare Two Strings Alphabetically",
+        code: "strcmp(\"Apple\", \"Apple\")  // 0  (Equal!)\nstrcmp(\"Apple\", \"Banana\") // <0 (Apple first)\nstrcmp(\"Cat\", \"Ant\")      // >0 (Cat after)",
+        boxes: ["'A'", "'p'", "'p'", "'l'", "'e'", "'\\0'"],
+        note: "0 means EXACT MATCH! Never write if (a == b) — always write if (strcmp(a, b) == 0)!"
+      }
+    };
+    let selectedStrFn = "strlen";
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        time: "00–04 min",
+        subtitle: "Day 10 Roadmap: Strings & <string.h> Library Functions",
+        notes: "Bridge cleanly from Day 8 & 9! Yesterday we stored numbers in int arrays like int marks[5]. Today we ask: 'How do we store words and names in C?' Answer: an array of char ending with '\\0'!",
+        question: "\"We know int stores numbers and char stores ONE letter like 'A'. How would you store a whole word like \\\"Alice\\\"?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>Welcome to Day 10: Strings in C</h2>
+            <div class="box highlight body-txt">
+              <strong>The Big Idea:</strong> Yesterday we used arrays of <code>int</code> for numbers. Today we use arrays of <code>char</code> to store text — called <b>Strings</b>!
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,1)} box"><strong style="color:var(--c1);">1. What Are Strings?</strong><p class="muted small">How to declare, print with <code>%s</code>, and read a word with <code>scanf</code>.</p></div>
+              <div class="${b(step,2)} box"><strong style="color:var(--c2);">2. Memory &amp; <code>'\\0'</code></strong><p class="muted small">Why <code>"Hello"</code> takes <b>6</b> bytes in RAM, not 5!</p></div>
+              <div class="${b(step,3)} box"><strong style="color:var(--c3);">3. <code>strlen</code> &amp; <code>strcpy</code></strong><p class="muted small">Measuring string length and copying text safely.</p></div>
+              <div class="${b(step,4)} box"><strong style="color:var(--c4);">4. <code>strcat</code> &amp; <code>strcmp</code></strong><p class="muted small">Joining two strings together and comparing words.</p></div>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. What Is String",
+        time: "04–11 min",
+        subtitle: "What Is a String in C? (char Array + '\\0' End Marker)",
+        notes: "Use the Bead Bracelet analogy: a string is a row of letter beads (char array) with a stopper knot ('\\0') at the end so C knows where the word stops! Point out the difference between single quotes 'A' (1 char) and double quotes \"A\" (string: 'A' + '\\0').",
+        question: "\"What is the difference between 'A' (single quotes) and \\\"A\\\" (double quotes) in C?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>2. What Is a String in C?</h2>
+            <div class="${b(step,1)} box highlight body-txt">
+              <strong>Plain-English Definition:</strong> In C, a <b>string</b> is simply a <b>1D array of <code>char</code></b> that ends with a special stop character: <code>'\\0'</code> (called the <b>Null Character</b>).
+            </div>
+            <div class="grid-2">
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Bead Bracelet Analogy</strong>
+                <p class="muted">Imagine beads spelling <code>C</code> <code>a</code> <code>t</code> on a thread, followed by a <b>stopper knot</b> <code>'\\0'</code> so the beads don't slide off. Without <code>'\\0'</code>, <code>printf("%s")</code> wouldn't know where to stop!</p>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c3);">Single Quotes vs. Double Quotes</strong>
+                <ul class="muted">
+                  <li><code>'A'</code> → 1 single character (1 byte)</li>
+                  <li><code>"A"</code> → a string: <code>'A'</code> + <code>'\\0'</code> (2 bytes!)</li>
+                  <li><code>"Cat"</code> → <code>'C'</code>, <code>'a'</code>, <code>'t'</code>, <code>'\\0'</code> (4 bytes!)</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Declare & Use",
+        time: "11–19 min",
+        subtitle: "Declaring, Printing & Reading Strings (StringBasicsDemo.c)",
+        notes: "Walk through StringBasicsDemo.c. Show all 3 declaration styles (double quotes automatically add '\\0' for you!). Show %s in printf and scanf. Highlight why scanf(\"%s\", friendName); does NOT need '&' (because an array name already gives the starting address!). Mention that scanf(\"%s\") reads one word (stops at space).",
+        question: "\"Why do we write scanf(\\\"%s\\\", friendName); WITHOUT an '&' sign before friendName?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>3. Declaring, Printing &amp; Reading Strings (<code>StringBasicsDemo.c</code>)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">char name[20] = "Alice"; // Double quotes add '\\0'
+char city[] = "Pune";    // Size auto-set to 5
+char pet[4] = {'C', 'a', 't', '\\0'}; // Manual '\\0'
+
+printf("Name: %s\\n", name);
+
+pet[0] = 'B'; // Change 'Cat' -> 'Bat'
+
+char friendName[20];
+scanf("%s", friendName); // NO '&' needed!
+printf("Hello, %s!\\n", friendName);</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small"><b>1. Auto <code>'\\0'</code>:</b> Writing <code>"Alice"</code> automatically puts <code>'\\0'</code> at the end for you!</div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);"><b>2. Print &amp; Edit:</b> Use <code>%s</code> to print the whole word, or <code>pet[0] = 'B'</code> to change one letter.</div>
+                <div class="${b(step,3)} box small" style="border-color:var(--warn);"><b>3. Reading with <code>scanf</code>:</b> Write <code>scanf("%s", friendName);</code> (no <code>&amp;</code> needed for char arrays, and it stops at a space).</div>
+                <div class="${b(step,4)} box small"><b>Run It:</b> <code>gcc -std=c17 -Wall -Wextra StringBasicsDemo.c -o demo1 &amp;&amp; ./demo1</code></div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Memory Layout",
+        time: "19–27 min",
+        subtitle: "String Memory Representation & the '\\0' Null Character (StringMemoryDemo.c)",
+        notes: "Show the memory boxes for \"Hello\": 5 letters + 1 hidden '\\0' = 6 bytes! Point out that each char takes 1 byte in RAM, and '\\0' has numeric code 0. Then show the cool trick from StringMemoryDemo.c: if you set word[2] = '\\0'; then printf(\"%s\", word) prints only \"He\"!",
+        question: "\"If char word[] = \\\"Hello\\\"; has 5 letters, what does sizeof(word) give and why?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>4. Memory Layout: How <code>"Hello"</code> Lives in RAM (<code>StringMemoryDemo.c</code>)</h2>
+            <div class="${b(step,1)} mem-card active">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <strong class="small"><code>char word[] = "Hello";</code> (6 Bytes in Contiguous Memory)</strong>
+                <span class="trace-tag tag-hit">1 byte per char</span>
+              </div>
+              <div class="locker-row">
+                <div class="locker"><div class="locker-idx">word[0]</div><div class="locker-val">'H'</div><div class="locker-addr">code 72</div></div>
+                <div class="locker"><div class="locker-idx">word[1]</div><div class="locker-val">'e'</div><div class="locker-addr">code 101</div></div>
+                <div class="locker"><div class="locker-idx">word[2]</div><div class="locker-val">'l'</div><div class="locker-addr">code 108</div></div>
+                <div class="locker"><div class="locker-idx">word[3]</div><div class="locker-val">'l'</div><div class="locker-addr">code 108</div></div>
+                <div class="locker"><div class="locker-idx">word[4]</div><div class="locker-val">'o'</div><div class="locker-addr">code 111</div></div>
+                <div class="locker null-box"><div class="locker-idx">word[5]</div><div class="locker-val">'\\0'</div><div class="locker-addr">code 0 (STOP)</div></div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="${b(step,2)} box small"><strong style="color:var(--c1);">Always +1 Box</strong><p class="muted">To store a 5-letter word, you need at least <code>char w[6]</code> so <code>'\\0'</code> fits!</p></div>
+              <div class="${b(step,3)} box small"><strong style="color:var(--c2);">Not Zero Character</strong><p class="muted"><code>'\\0'</code> (code <code>0</code>) is the end marker — NOT the digit <code>'0'</code> (code <code>48</code>)!</p></div>
+              <div class="${b(step,4)} box small" style="border-color:var(--warn);"><strong style="color:var(--warn);">Early Stop Test</strong><p class="muted">If you write <code>word[2] = '\\0';</code>, then <code>printf("%s", word);</code> stops early and prints <code>He</code>!</p></div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Memory Lab",
+        time: "27–34 min",
+        subtitle: "Interactive Lab: Watching printf(\"%s\") Stop at '\\0'",
+        notes: "Step through Mode 1 ('Hello') and Mode 2 ('He\\0lo'). Students visually see the faded 'l', 'o' boxes sitting in RAM after index 2 that printf completely ignores once it hits '\\0'!",
+        question: "\"In Mode 2, after word[2] = '\\0', are 'l' and 'o' erased from memory, or just ignored by %s?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>5. Interactive Lab: How C Reads Until <code>'\\0'</code></h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-mem-mode="hello">1. Normal "Hello"</button>
+                <button type="button" class="pill" data-mem-mode="earlyNull">2. word[2] = '\\0'</button>
+              </div>
+            </div>
+            <div class="${b(step,1)} lab-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span class="small muted">Watch the reader step box by box until <code>'\\0'</code>:</span>
+                <div class="pill-row">
+                  <button type="button" id="btnMemStep" class="primary">Step →</button>
+                  <button type="button" id="btnMemAll">Run All</button>
+                  <button type="button" id="btnMemReset">Reset</button>
+                </div>
+              </div>
+              <div id="memLockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="memCodeBox" class="codeblock xs"></pre>
+                <div id="memStateBox" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+            <div class="${b(step,2)} box small muted">
+              <code>'\\0'</code> is the secret rule behind every C string function — <code>printf</code>, <code>strlen</code>, <code>strcpy</code>, <code>strcat</code>, and <code>strcmp</code> all stop at <code>'\\0'</code>!
+            </div>
+          </div>`
+      },
+      {
+        short: "6. strlen()",
+        time: "34–42 min",
+        subtitle: "String Library Functions (#include <string.h>) — 1. strlen()",
+        notes: "Introduce #include <string.h> (just like <stdio.h> gave us printf, <string.h> gives us ready-made string tools!). Start with strlen(str): counts how many characters appear BEFORE '\\0'. Contrast with box size: char fruit[20] = \"Mango\"; has box size 20, but strlen(fruit) is 5!",
+        question: "\"If char fruit[20] = \\\"Mango\\\";, what is strlen(fruit) — is it 20, 6, or 5?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>6. <code>&lt;string.h&gt;</code> Function #1: <code>strlen()</code> (String Length)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt; // Required header!
+
+int main(void) {
+    char fruit[20] = "Mango";
+    int length = strlen(fruit);
+
+    printf("Fruit  = %s\\n", fruit);
+    printf("Length = %d\\n", length); // Prints 5!
+    return 0;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small highlight">
+                  <strong style="color:var(--primary);">What <code>strlen()</code> Does:</strong>
+                  <p class="muted">Counts the characters <b>before</b> <code>'\\0'</code>. It does <b>not</b> count <code>'\\0'</code> itself, and it does <b>not</b> return the array size <code>20</code>!</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);"><code>strlen</code> vs. <code>sizeof</code></strong>
+                  <ul class="muted">
+                    <li><code>strlen("Mango")</code> → <b>5</b> (actual letters)</li>
+                    <li><code>sizeof(fruit)</code> → <b>20</b> (total locker boxes)</li>
+                  </ul>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <b>Remember:</b> Always put <code>#include &lt;string.h&gt;</code> at the top of your file!
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. strcpy()",
+        time: "42–50 min",
+        subtitle: "2. strcpy() — Copying One String Into Another (StrlenAndStrcpyDemo.c)",
+        notes: "Remind students of Day 8: just like you couldn't write b = a; for int arrays, you CANNOT write copy = fruit; for strings! Instead, use strcpy(destination, source). Emphasize parameter order: DESTINATION comes FIRST, SOURCE comes SECOND (just like copy = fruit, left side receives the value!).",
+        question: "\"In strcpy(boxA, boxB); which string gets changed — boxA or boxB?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>7. <code>&lt;string.h&gt;</code> Function #2: <code>strcpy()</code> (String Copy)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">char fruit[20] = "Mango";
+char copy[20];
+
+// copy = fruit;  <-- ERROR! Illegal in C!
+
+strcpy(copy, fruit); // Copies "Mango" into copy
+printf("Copied = %s\\n", copy);
+
+strcpy(copy, "Banana"); // Overwrites with "Banana"
+printf("New    = %s\\n", copy);</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                  <strong style="color:var(--err);">Why Not <code>copy = fruit;</code>?</strong>
+                  <p class="muted">Strings are arrays, and C does not allow copying an entire array with <code>=</code> after declaration!</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--c2);">
+                  <strong style="color:var(--c2);">Order Rule: <code>strcpy(dest, src);</code></strong>
+                  <p class="muted"><b>Left</b> = destination box (gets filled).<br/><b>Right</b> = source text (copied from, including <code>'\\0'</code>).</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <b>Run Demo 3:</b> <code>gcc -std=c17 -Wall -Wextra StrlenAndStrcpyDemo.c -o demo3 &amp;&amp; ./demo3</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "8. strcat()",
+        time: "50–58 min",
+        subtitle: "3. strcat() — Joining / Concatenating Two Strings (StrcatDemo.c)",
+        notes: "Walk through StrcatDemo.c. 'cat' is short for concatenate (join end-to-end). Show how strcat(greeting, name) attaches \"Riya\" onto the end of \"Hello \". Remind students: greeting MUST have enough empty space (e.g. char greeting[30]) to hold BOTH words plus '\\0'!",
+        question: "\"Why did we declare char greeting[30] = \\\"Hello \\\"; with size 30 instead of char greeting[] = \\\"Hello \\\"; before calling strcat?\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>8. <code>&lt;string.h&gt;</code> Function #3: <code>strcat()</code> (String Join)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char greeting[30] = "Hello ";
+    char name[15] = "Riya";
+
+    strcat(greeting, name); // Joins onto greeting!
+    printf("%s\\n", greeting); // "Hello Riya"
+
+    strcat(greeting, "!");
+    printf("%s\\n", greeting); // "Hello Riya!"
+    return 0;
+}</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--primary);">
+                  <strong style="color:var(--primary);">What <code>strcat(first, second)</code> Does:</strong>
+                  <p class="muted">Finds the <code>'\\0'</code> at the end of <code>first</code>, glues <code>second</code> right there, and adds a new <code>'\\0'</code> at the end. (<code>second</code> stays unchanged.)</p>
+                </div>
+                <div class="${b(step,2)} box small" style="border-color:var(--warn);">
+                  <strong style="color:var(--warn);">Make Enough Room!</strong>
+                  <p class="muted"><code>first</code> must be large enough to fit <b>both</b> strings + <code>'\\0'</code> (that's why we gave <code>greeting[30]</code> plenty of space!).</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <b>Run Demo 4:</b> <code>gcc -std=c17 -Wall -Wextra StrcatDemo.c -o demo4 &amp;&amp; ./demo4</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. strcmp()",
+        time: "58–66 min",
+        subtitle: "4. strcmp() — Comparing Two Strings (StrcmpDemo.c)",
+        notes: "Explain the #1 beginner surprise: writing if (guess == secret) compares memory addresses, NOT the text inside! Always use strcmp(guess, secret). Walk through the 3 possible return values: 0 (identical!), < 0 (first word comes earlier in dictionary), > 0 (first word comes later).",
+        question: "\"What number does strcmp(\\\"apple\\\", \\\"apple\\\") return — 1, or 0?\"",
+        beats: 4,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>9. <code>&lt;string.h&gt;</code> Function #4: <code>strcmp()</code> (String Compare)</h2>
+            <div class="grid-2" style="align-items:start;">
+              <pre class="codeblock xs">char secret[20] = "apple";
+char guess[20];
+scanf("%s", guess);
+
+// NEVER write: if (guess == secret)
+if (strcmp(guess, secret) == 0) {
+    printf("Correct! Match!\\n");
+} else {
+    printf("Wrong!\\n");
+}
+
+int r = strcmp("Apple", "Banana"); // &lt; 0</pre>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="${b(step,1)} box small" style="border-color:var(--ok);">
+                  <strong style="color:var(--ok);"><code>== 0</code> Means EQUAL!</strong>
+                  <p class="muted">Think: <i>"Difference between the two strings is <b>0</b>!"</i></p>
+                </div>
+                <div class="${b(step,2)} box small">
+                  <strong style="color:var(--c1);"><code>&lt; 0</code> (Negative)</strong>
+                  <p class="muted">First word comes <b>before</b> second word alphabetically (<code>"Apple"</code> before <code>"Banana"</code>).</p>
+                </div>
+                <div class="${b(step,3)} box small">
+                  <strong style="color:var(--c3);"><code>&gt; 0</code> (Positive)</strong>
+                  <p class="muted">First word comes <b>after</b> second word (<code>"Cat"</code> after <code>"Ant"</code>).</p>
+                </div>
+                <div class="${b(step,4)} box small">
+                  <b>Run Demo 5:</b> <code>gcc -std=c17 -Wall -Wextra StrcmpDemo.c -o demo5 &amp;&amp; ./demo5</code>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. String Lab",
+        time: "66–74 min",
+        subtitle: "Interactive Lab: Exploring the 4 <string.h> Functions",
+        notes: "Click each of the 4 pills (strlen, strcpy, strcat, strcmp) with the class and trace what happens in the character boxes!",
+        question: "\"In strcat(\\\"Hi \\\", \\\"Riya\\\"), what happens to the old '\\0' that was right after the space in \\\"Hi \\\"?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2>10. Interactive Lab: <code>&lt;string.h&gt;</code> Explorer</h2>
+              <div class="pill-row">
+                <button type="button" class="pill" data-str-fn="strlen">strlen()</button>
+                <button type="button" class="pill" data-str-fn="strcpy">strcpy()</button>
+                <button type="button" class="pill" data-str-fn="strcat">strcat()</button>
+                <button type="button" class="pill" data-str-fn="strcmp">strcmp()</button>
+              </div>
+            </div>
+            <div id="strLabBox" class="${b(step,1)} lab-card"></div>
+            <div class="${b(step,2)} box small muted">
+              Notice that all 4 functions rely on <code>'\\0'</code> to know where every string ends!
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Cheat Sheet",
+        time: "74–80 min",
+        subtitle: "Quick Reference: All 4 <string.h> Functions Side by Side",
+        notes: "Pause here for 5 minutes so students can review the cheat sheet and ask questions about parameter order or return values.",
+        question: "\"Which of the 4 functions actually CHANGES the first string you pass to it?\"",
+        beats: 2,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <h2>11. Quick Cheat Sheet: The 4 String Functions</h2>
+            <div class="${b(step,1)} card" style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Function</th>
+                    <th>Meaning</th>
+                    <th>Example</th>
+                    <th>Result / Effect</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>strlen(s)</code></td><td>Count letters before <code>'\\0'</code></td><td><code>int n = strlen("Cat");</code></td><td><code>n</code> is <code>3</code></td></tr>
+                  <tr><td><code>strcpy(d, s)</code></td><td>Copy <code>s</code> into <code>d</code></td><td><code>strcpy(b, "Dog");</code></td><td><code>b</code> holds <code>"Dog"</code></td></tr>
+                  <tr><td><code>strcat(d, s)</code></td><td>Attach <code>s</code> to end of <code>d</code></td><td><code>strcat(a, "!");</code></td><td>Adds <code>"!"</code> onto <code>a</code></td></tr>
+                  <tr><td><code>strcmp(a, b)</code></td><td>Compare <code>a</code> and <code>b</code></td><td><code>strcmp("Hi", "Hi")</code></td><td>Returns <code>0</code> if equal</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="${b(step,2)} box small highlight">
+              <b>Memory Trick:</b> <code>strcpy</code> and <code>strcat</code> modify their <b>FIRST</b> argument (destination). <code>strlen</code> and <code>strcmp</code> only read!
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Top 6 Bugs",
+        time: "80–85 min",
+        subtitle: "Top 6 Day 10 String Mistakes (And How to Avoid Them)",
+        notes: "Rapid checklist of the 6 classic beginner string mistakes.",
+        question: "\"What is wrong with: char word[5] = \\\"Hello\\\"; ?\"",
+        beats: 6,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>12. Top 6 Day 10 String Mistakes to Watch Out For</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">1. Forgetting Space for <code>'\\0'</code></strong>
+                <p class="muted"><code>char w[5] = "Hello";</code> has NO room for <code>'\\0'</code>! Always use at least <code>w[6]</code>.</p>
+              </div>
+              <div class="${b(step,2)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">2. Using <code>b = a;</code> to Copy</strong>
+                <p class="muted">Cannot assign strings with <code>=</code> after declaration — use <code>strcpy(b, a);</code>!</p>
+              </div>
+              <div class="${b(step,3)} box small" style="border-color:var(--err);">
+                <strong style="color:var(--err);">3. Using <code>if (a == b)</code></strong>
+                <p class="muted">Compares addresses, not text! Always use <code>if (strcmp(a, b) == 0)</code>.</p>
+              </div>
+              <div class="${b(step,4)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">4. Putting <code>&amp;</code> in <code>scanf("%s")</code></strong>
+                <p class="muted">Write <code>scanf("%s", name);</code> — no <code>&amp;</code> before an array name!</p>
+              </div>
+              <div class="${b(step,5)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">5. Forgetting <code>#include &lt;string.h&gt;</code></strong>
+                <p class="muted">Required whenever you use <code>strlen</code>, <code>strcpy</code>, <code>strcat</code>, or <code>strcmp</code>.</p>
+              </div>
+              <div class="${b(step,6)} box small" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">6. Too-Small Box in <code>strcat</code></strong>
+                <p class="muted">Make sure destination has enough size for BOTH strings + <code>'\\0'</code>.</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Lab & H.W",
+        time: "85–90 min",
+        subtitle: "In-Class Mini-Lab, Quick Exit Quiz & Day 10 Homework",
+        notes: "Wrap up with hands-on running of demo1-demo5, the 5-question verbal exit check, and 4 beginner homework tasks.",
+        question: "\"Exit Check: Name the 4 <string.h> functions we learned today and what each one does in one short sentence!\"",
+        beats: 3,
+        render: (step) => `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <h2>13. Mini-Lab, Quick Exit Quiz &amp; Homework</h2>
+            <div class="grid-3">
+              <div class="${b(step,1)} box highlight small">
+                <strong style="color:var(--primary);">In-Class Mini-Lab (5–10m)</strong>
+                <ul>
+                  <li>Compile &amp; run all 5 Day 10 demos (<code>demo1</code> to <code>demo5</code>).</li>
+                  <li>In <code>StringMemoryDemo.c</code>, try setting <code>word[3] = '\\0';</code> and predict the output.</li>
+                  <li>In <code>StrcatDemo.c</code>, join your first name and last name with a space <code>" "</code> in between.</li>
+                </ul>
+              </div>
+              <div class="${b(step,2)} box small">
+                <strong style="color:var(--c2);">Quick Exit Quiz</strong>
+                <ul>
+                  <li>What character marks the end of every C string?</li>
+                  <li>How many bytes does <code>"Hi"</code> take in memory?</li>
+                  <li>What header gives us <code>strlen</code> and <code>strcmp</code>?</li>
+                  <li>What does <code>strcmp(a, b)</code> return if equal?</li>
+                  <li>How do we copy string <code>a</code> into <code>b</code>?</li>
+                </ul>
+              </div>
+              <div class="${b(step,3)} box small">
+                <strong style="color:var(--c4);">Day 10 Homework</strong>
+                <ul>
+                  <li><code>name_length.c</code>: Ask user for their name and print how many letters it has using <code>strlen()</code>.</li>
+                  <li><code>full_name.c</code>: Read first and last name separately, then join them with <code>strcat()</code>.</li>
+                  <li><code>login_check.c</code>: Compare entered username with <code>"admin"</code> using <code>strcmp()</code>.</li>
+                  <li><code>manual_len.c</code>: Count string length using a <code>for</code> loop stopping at <code>'\\0'</code> (without <code>strlen</code>).</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0, beatIdx = 1, isPlaying = false, timer = null, showNotes = true, showTabs = true;
+    const stage = document.getElementById("stage");
+    const slideNav = document.getElementById("slideNav");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const mainArea = document.getElementById("mainArea");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function renderCodeLines(lines, activeLine) {
+      return lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active-line' : ''}">${i === activeLine ? '▶ ' : '  '}${esc(line)}</span>`
+      ).join("");
+    }
+
+    function bindMemLab() {
+      const lockerBox = document.getElementById("memLockerBox");
+      const codeBox = document.getElementById("memCodeBox");
+      const stateBox = document.getElementById("memStateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-mem-mode]");
+      const update = () => {
+        const mode = memModes[memMode];
+        const cur = mode.steps[memStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.memMode === memMode));
+
+        lockerBox.innerHTML = mode.boxes.map((bx, i) => {
+          const classes = ["locker"];
+          if (i === cur.idx) classes.push("active");
+          if (bx.isNull) classes.push("null-box");
+          if (bx.afterNull) classes.push("ignored-box");
+          return `
+            <div class="${classes.join(" ")}">
+              <div class="locker-idx">word[${i}]</div>
+              <div class="locker-val">${esc(bx.ch)}</div>
+              <div class="locker-addr">${bx.isNull ? "STOP (0)" : "code " + bx.code}</div>
+            </div>`;
+        }).join("");
+
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${memStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Printed Output:</b> <code>${cur.out ? esc(cur.out) : "(nothing yet)"}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { memMode = btn.dataset.memMode; memStepIdx = 0; update(); });
+      document.getElementById("btnMemStep").onclick = () => {
+        const max = memModes[memMode].steps.length - 1;
+        if (memStepIdx < max) memStepIdx++;
+        update();
+      };
+      document.getElementById("btnMemAll").onclick = () => { memStepIdx = memModes[memMode].steps.length - 1; update(); };
+      document.getElementById("btnMemReset").onclick = () => { memStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindStrLab() {
+      const box = document.getElementById("strLabBox");
+      if (!box) return;
+
+      const btns = document.querySelectorAll("[data-str-fn]");
+      const update = () => {
+        const item = strLibCards[selectedStrFn];
+        btns.forEach(btn => btn.classList.toggle("active", btn.dataset.strFn === selectedStrFn));
+
+        const lockers = item.boxes.map((ch, i) => {
+          const isNull = ch === "'\\0'";
+          return `
+            <div class="locker ${isNull ? 'null-box' : ''}">
+              <div class="locker-idx">[${i}]</div>
+              <div class="locker-val">${esc(ch)}</div>
+            </div>`;
+        }).join("");
+
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="color:var(--primary);">${esc(item.title)}</strong>
+          </div>
+          <div class="locker-row">${lockers}</div>
+          <div class="grid-2" style="align-items:start;">
+            <pre class="codeblock xs">${esc(item.code)}</pre>
+            <div class="box small"><b>Key Takeaway:</b><p class="muted">${esc(item.note)}</p></div>
+          </div>`;
+      };
+
+      btns.forEach(btn => btn.onclick = () => { selectedStrFn = btn.dataset.strFn; update(); });
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindMemLab();
+      bindStrLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 11: Pointers, Address Operator, Arithmetic &amp; Pointer-to-Pointer in C</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.05vw, 14px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tag-warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .tag-err { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+    .code-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .code-line.active-line {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .locker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .locker {
+      min-width: 110px;
+      flex: 1;
+      background: var(--content);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s ease;
+    }
+    .locker.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      transform: translateY(-2px);
+    }
+    .locker.ok-box {
+      border-color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 12%, var(--content));
+    }
+    .locker.warn-box {
+      border-color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 12%, var(--content));
+    }
+    .locker.err-box {
+      border-color: var(--err);
+      background: color-mix(in srgb, var(--err) 12%, var(--content));
+    }
+    .locker-idx { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .locker-val { font-size: 18px; font-weight: 700; margin: 4px 0; }
+    .locker-addr { font-size: 11px; color: var(--muted); }
+    .chain-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .chain-arrow {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .mem-vis {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    .mem-cell {
+      min-width: 170px;
+      flex: 1;
+      max-width: 260px;
+      background: var(--content);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s ease;
+    }
+    .mem-cell.active { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+    .mem-cell.ok-box { border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
+    .mem-cell.warn-box { border-color: var(--warn); }
+    .mem-cell-top {
+      background: color-mix(in srgb, var(--primary) 10%, var(--card));
+      border-bottom: 1px solid var(--border);
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .mem-cell-body {
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .mem-cell-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+    .mem-cell-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .mem-cell-foot {
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .mem-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 115px;
+    }
+    .mem-link-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--primary) 15%, var(--content));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      white-space: nowrap;
+    }
+    .mem-link-tag.disconnected {
+      background: color-mix(in srgb, var(--warn) 15%, var(--content));
+      color: var(--warn);
+      border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+    }
+    .mem-link-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -1px;
+    }
+    .mem-link-line.disconnected { color: var(--warn); opacity: 0.7; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 11 • C17 • 90-MIN</span>
+          <h1>C Programming: Pointers, Address Operator, Arithmetic &amp; Double Pointers</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    // =========================================================
+    // Lab 1 (Slide 5): Pointer & Dereferencing Tracer
+    // =========================================================
+    const ptrModes = {
+      basic: {
+        lines: [
+          "int score = 75;",
+          "int *ptr = NULL;",
+          "ptr = &score;",
+          "printf(\"%d\", *ptr);",
+          "*ptr = 95;",
+          "printf(\"%d\", score);"
+        ],
+        steps: [
+          {
+            line: 0,
+            scoreVal: "75",
+            ptrVal: "(uninitialized)",
+            ptrState: "warn-box",
+            scoreState: "active",
+            msg: "int score = 75; reserves 4 bytes in RAM at address 0x1000 and stores 75 inside.",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 1,
+            scoreVal: "75",
+            ptrVal: "NULL (0x0)",
+            ptrState: "active",
+            scoreState: "",
+            msg: "int *ptr = NULL; creates a pointer variable at 0x1008 pointing nowhere safely.",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 2,
+            scoreVal: "75",
+            ptrVal: "0x1000 (&score)",
+            ptrState: "active",
+            scoreState: "ok-box",
+            msg: "ptr = &score; stores score's address (0x1000) inside ptr. Now ptr points to score!",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 3,
+            scoreVal: "75",
+            ptrVal: "0x1000 (&score)",
+            ptrState: "",
+            scoreState: "active",
+            msg: "*ptr follows the address 0x1000 and reads the value inside score: 75.",
+            out: "75"
+          },
+          {
+            line: 4,
+            scoreVal: "95",
+            ptrVal: "0x1000 (&score)",
+            ptrState: "active",
+            scoreState: "ok-box",
+            msg: "*ptr = 95; follows 0x1000 and overwrites score's locker with 95!",
+            out: "75"
+          },
+          {
+            line: 5,
+            scoreVal: "95",
+            ptrVal: "0x1000 (&score)",
+            ptrState: "",
+            scoreState: "active",
+            msg: "Printing score directly now shows 95 — changing *ptr changed score!",
+            out: "95"
+          }
+        ]
+      },
+      nullSafe: {
+        lines: [
+          "int score = 75;",
+          "int *safePtr = NULL;",
+          "if (safePtr != NULL) {",
+          "    printf(\"%d\", *safePtr);",
+          "} else {",
+          "    printf(\"Skipped safely!\");",
+          "}"
+        ],
+        steps: [
+          {
+            line: 0,
+            scoreVal: "75",
+            ptrVal: "(not created yet)",
+            ptrState: "",
+            scoreState: "active",
+            msg: "score = 75 lives at address 0x1000.",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 1,
+            scoreVal: "75",
+            ptrVal: "NULL (0x0)",
+            ptrState: "warn-box",
+            scoreState: "",
+            msg: "safePtr is initialized to NULL (points to no valid variable).",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 2,
+            scoreVal: "75",
+            ptrVal: "NULL (0x0)",
+            ptrState: "active",
+            scoreState: "",
+            msg: "Check if (safePtr != NULL): FALSE! Because safePtr IS NULL.",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 5,
+            scoreVal: "75",
+            ptrVal: "NULL (0x0)",
+            ptrState: "ok-box",
+            scoreState: "",
+            msg: "Else branch runs: program skips *safePtr and avoids a crash (segfault)!",
+            out: "Skipped safely!"
+          }
+        ]
+      }
+    };
+
+    // =========================================================
+    // Lab 2 (Slide 9): Pointer Arithmetic & Pointer-to-Pointer Explorer
+    // =========================================================
+    const advCards = {
+      intStep: {
+        title: "int *p = nums; (Each step jumps +4 bytes)",
+        boxes: [
+          { idx: "nums[0] / *(p+0)", val: "10", addr: "0x2000", cls: "active" },
+          { idx: "nums[1] / *(p+1)", val: "20", addr: "0x2004", cls: "ok-box" },
+          { idx: "nums[2] / *(p+2)", val: "30", addr: "0x2008", cls: "" },
+          { idx: "nums[3] / *(p+3)", val: "40", addr: "0x200C", cls: "" }
+        ],
+        code:
+`int nums[4] = {10, 20, 30, 40};
+int *p = nums;      // 0x2000
+p++;                // moves to 0x2004 (+4 bytes!)
+printf("%d", *p);   // prints 20
+printf("%td", &nums[3] - &nums[0]); // 3 elements`,
+        note: "Adding 1 to an int* adds sizeof(int) = 4 bytes, NOT 1 byte! C automatically scales pointer math by the target data type size."
+      },
+      charStep: {
+        title: "char *cp = letters; (Each step jumps +1 byte)",
+        boxes: [
+          { idx: "letters[0] / *(cp+0)", val: "'A'", addr: "0x3000", cls: "active" },
+          { idx: "letters[1] / *(cp+1)", val: "'B'", addr: "0x3001", cls: "ok-box" },
+          { idx: "letters[2] / *(cp+2)", val: "'C'", addr: "0x3002", cls: "" },
+          { idx: "letters[3] / *(cp+3)", val: "'D'", addr: "0x3003", cls: "" }
+        ],
+        code:
+`char letters[4] = {'A', 'B', 'C', 'D'};
+char *cp = letters; // 0x3000
+cp++;               // moves to 0x3001 (+1 byte!)
+printf("%c", *cp);  // prints 'B'`,
+        note: "Because sizeof(char) is 1 byte, cp + 1 advances by just 1 byte. Same p++ syntax, different jump size depending on pointer type!"
+      },
+      doublePtr: {
+        title: "int **pp = &p; (2-Hop Pointer-to-Pointer Chain)",
+        boxes: [
+          { idx: "pp (int **)", val: "0x1008 (&p)", addr: "addr: 0x1010", cls: "warn-box" },
+          { idx: "p (int *)", val: "0x1000 (&val)", addr: "addr: 0x1008", cls: "active" },
+          { idx: "val (int)", val: "50 → 999", addr: "addr: 0x1000", cls: "ok-box" }
+        ],
+        code:
+`int val = 50;
+int *p = &val;   // p holds 0x1000
+int **pp = &p;   // pp holds 0x1008
+
+printf("%p", (void *)*pp); // 0x1000 (1 hop -> p)
+printf("%d", **pp);        // 50     (2 hops -> val)
+**pp = 999;                // val is now 999!`,
+        note: "*pp follows 1 arrow and lands on p (an address). **pp follows 2 arrows (pp → p → val) and reaches the int value 50!"
+      }
+    };
+
+    let ptrMode = "basic";
+    let ptrStepIdx = 0;
+    let selectedAdv = "intStep";
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        subtitle: "From Variables & Arrays to Memory Pointers",
+        time: "00–05 min",
+        beats: 3,
+        notes: "Bridge from Day 10: remind students why scanf(\"%s\", name) did NOT need '&', while scanf(\"%d\", &age) DID need '&'. Today we finally open the hood and see what memory addresses and pointers really are!",
+        question: "Why did we put '&' in scanf(\"%d\", &age), and what do you think '&age' actually gives C?",
+        render: (cur) => `
+          <div>
+            <h2>Day 11 Roadmap: Unlocking Pointers in C</h2>
+            <p class="sub body-txt">Yesterday you used addresses secretly in <code>scanf</code> and strings. Today you take direct control of them!</p>
+            <div class="grid-2" style="margin-top:14px;">
+              <div class="box ${b(cur,1)}">
+                <strong style="color:var(--primary);">Part 1 — Addresses &amp; Basic Pointers</strong>
+                <ul class="small muted">
+                  <li><b>Address Operator (<code>&amp;</code>):</b> Finding where variables live in RAM.</li>
+                  <li><b>Declaration &amp; Assignment:</b> Creating <code>int *p = &amp;x;</code>.</li>
+                  <li><b>Dereferencing (<code>*p</code>):</b> Reading &amp; changing values remotely.</li>
+                </ul>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <strong style="color:var(--c2);">Part 2 — Pointer Math &amp; Double Pointers</strong>
+                <ul class="small muted">
+                  <li><b>Pointer Arithmetic:</b> Why <code>p + 1</code> jumps by bytes of its type.</li>
+                  <li><b>Pointer to Pointer (<code>**pp</code>):</b> Storing the address of another pointer.</li>
+                  <li><b>5 Live C17 Demos</b> + 2 interactive tracers.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="box highlight ${b(cur,3)}" style="margin-top:14px;">
+              <strong>What Is a Pointer in One Sentence?</strong>
+              <span class="muted"> A <b>pointer</b> is simply a variable whose value is the <b>memory address</b> of another variable.</span>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Address (&)",
+        subtitle: "Every Variable Has a Value AND a Locker Address",
+        time: "05–14 min",
+        beats: 4,
+        notes: "Use the 'Street Address / Locker Number' analogy. Inside the locker is the value (21). On the front door is the locker number (&age = 0x1000). Mention (void *)&age with %p is standard C17.",
+        question: "If 'int marks[3]' starts at address 0x1000 and each int is 4 bytes, what address is marks[1] at?",
+        render: (cur) => `
+          <div>
+            <h2>The Address Operator (<code>&amp;</code>)</h2>
+            <p class="sub body-txt">Think of RAM as a giant row of numbered lockers. Every variable gets its own numbered locker.</p>
+            <div class="grid-3" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <span class="trace-tag tag-hit">Value (Inside)</span>
+                <div style="font-size:20px;font-weight:700;margin-top:6px;"><code>int age = 21;</code></div>
+                <p class="small muted">Stores the number <b>21</b> inside the locker.</p>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <span class="trace-tag tag-warn">Address (Door #)</span>
+                <div style="font-size:20px;font-weight:700;margin-top:6px;"><code>&amp;age</code></div>
+                <p class="small muted">Means <b>"address of age"</b> (e.g., <code>0x16d6f62f0</code> in hex).</p>
+              </div>
+              <div class="box ${b(cur,3)}">
+                <span class="trace-tag tag-hit">Print with %p</span>
+                <div style="font-size:16px;font-weight:700;margin-top:6px;"><code>printf("%p", (void *)&amp;age);</code></div>
+                <p class="small muted">Always use <code>%p</code> and cast to <code>(void *)</code> in C17.</p>
+              </div>
+            </div>
+            <div class="grid-2 ${b(cur,4)}" style="margin-top:12px;">
+              <pre class="codeblock small">// AddressOperatorDemo.c (demo1)
+int age = 21;
+double price = 99.50;
+char grade = 'A';
+
+printf("age = %d | &amp;age = %p\\n", age, (void *)&amp;age);
+
+int marks[3] = {80, 85, 90};
+// marks[0] -> 0x...f8 (+4 bytes)
+// marks[1] -> 0x...fc (+4 bytes)
+// marks[2] -> 0x...00</pre>
+              <div class="box">
+                <strong>Key Observation from <code>demo1</code>:</strong>
+                <ul class="small muted">
+                  <li><code>int</code> takes 4 bytes, <code>double</code> takes 8 bytes, <code>char</code> takes 1 byte.</li>
+                  <li>Array elements sit <b>side-by-side</b> in memory (4 bytes apart for <code>int</code>).</li>
+                  <li>Hexadecimal (<code>0x...</code>) is just base-16 shorthand for memory locations.</li>
+                </ul>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Declare & Assign",
+        subtitle: "Creating a Pointer Variable & Assigning an Address",
+        time: "14–23 min",
+        beats: 4,
+        notes: "Show the 3-step lifecycle: Declare (int *ptr = NULL;), Assign (ptr = &score;), Use (*ptr). Emphasize that pointer type must match target type, yet sizeof(ptr) is always 8 bytes on 64-bit machines because every address is 64 bits.",
+        question: "Does a pointer to a char take fewer bytes than a pointer to a double? Why or why not?",
+        render: (cur) => `
+          <div>
+            <h2>Declaring &amp; Assigning Pointer Variables</h2>
+            <p class="sub body-txt">A normal <code>int</code> stores a number. An <code>int *</code> stores the <b>address</b> of an <code>int</code>.</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <pre class="codeblock small ${b(cur,1)}">// 1. Declare a pointer (safe habit: start at NULL)
+int *ptr = NULL;
+
+// 2. Create a regular variable
+int score = 75;
+
+// 3. Assign the address of score to ptr
+ptr = &amp;score;
+
+// Shortcut (declare + assign together):
+int *p2 = &amp;score;</pre>
+              <div class="box ${b(cur,2)}">
+                <strong>How to Read <code>int *ptr;</code> in Plain English</strong>
+                <ul class="small muted">
+                  <li><code>int *</code> → "pointer to an <code>int</code>"</li>
+                  <li><code>char *</code> → "pointer to a <code>char</code>"</li>
+                  <li><code>double *</code> → "pointer to a <code>double</code>"</li>
+                  <li><b>Rule:</b> Pointer type must match the target variable's type!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="box ${b(cur,3)}" style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                <strong>Memory Visualization: A Pointer Stores Another Variable's Address</strong>
+                <span class="xs muted"><code>ptr = &amp;score;</code></span>
+              </div>
+              <div class="mem-vis">
+                <div class="mem-cell active">
+                  <div class="mem-cell-top"><span>ptr (int *)</span><span class="muted">8 bytes</span></div>
+                  <div class="mem-cell-body">
+                    <div class="mem-cell-val" style="color:var(--primary);">0x1000</div>
+                    <div class="mem-cell-sub">stored value = <code>&amp;score</code></div>
+                  </div>
+                  <div class="mem-cell-foot">own address: <b>0x1008</b></div>
+                </div>
+                <div class="mem-link">
+                  <span class="mem-link-tag">points to 0x1000</span>
+                  <span class="mem-link-line">────────▶</span>
+                  <span class="xs muted"><code>*ptr</code> follows arrow</span>
+                </div>
+                <div class="mem-cell ok-box">
+                  <div class="mem-cell-top"><span>score (int)</span><span class="muted">4 bytes</span></div>
+                  <div class="mem-cell-body">
+                    <div class="mem-cell-val" style="color:var(--ok);">75</div>
+                    <div class="mem-cell-sub">stored value = integer</div>
+                  </div>
+                  <div class="mem-cell-foot">own address: <b>0x1000</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,3)}">
+                <strong><code>NULL</code> = "Empty / Points Nowhere"</strong>
+                <p class="small muted">Initializing <code>int *ptr = NULL;</code> prevents random garbage addresses (wild pointers). Always start pointers as <code>NULL</code> if you don't have an address yet.</p>
+              </div>
+              <div class="box highlight ${b(cur,4)}">
+                <strong>Surprise Fact (<code>PointerTypesAndSizeDemo.c</code>):</strong>
+                <p class="small muted">On a 64-bit OS, <code>sizeof(int *)</code>, <code>sizeof(char *)</code>, and <code>sizeof(double *)</code> are ALL <b>8 bytes</b> — because every locker number has the same length!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Dereferencing (*)",
+        subtitle: "Reading & Modifying Values Through a Pointer",
+        time: "23–33 min",
+        beats: 4,
+        notes: "Clarify the two uses of '*'! In 'int *ptr', '*' declares a pointer. In '*ptr' inside an expression, '*' is the dereference operator meaning 'go to the address stored in ptr and get/set the value there'. Walk through PointerBasicsDemo.c.",
+        question: "If ptr = &score and we write '*ptr = 95;', what happens to 'score'?",
+        render: (cur) => `
+          <div>
+            <h2>Dereferencing (<code>*</code>): Follow the Address!</h2>
+            <p class="sub body-txt">Once <code>ptr</code> holds <code>&amp;score</code>, the star <code>*ptr</code> acts like a remote control for <code>score</code>.</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <strong style="color:var(--primary);">Two Different Jobs of <code>*</code></strong>
+                <ul class="small muted">
+                  <li><b>In a declaration:</b> <code>int *ptr;</code> → makes <code>ptr</code> a pointer variable.</li>
+                  <li><b>In a statement:</b> <code>*ptr</code> → means <b>"value at the address inside ptr"</b> (dereference).</li>
+                </ul>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <strong style="color:var(--ok);">Read vs. Write via <code>*ptr</code></strong>
+                <ul class="small muted">
+                  <li><b>Read:</b> <code>printf("%d", *ptr);</code> → reads <code>score</code> (75).</li>
+                  <li><b>Write:</b> <code>*ptr = 95;</code> → updates <code>score</code> to 95!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="grid-2 ${b(cur,3)}" style="margin-top:12px;">
+              <pre class="codeblock small">// PointerBasicsDemo.c (demo2)
+int score = 75;
+int *ptr = &amp;score;
+
+printf("*ptr = %d\\n", *ptr); // 75
+*ptr = 95;                   // changes score!
+printf("score = %d\\n", score); // 95</pre>
+              <div class="box ${b(cur,4)}" style="border-color:var(--warn);">
+                <strong style="color:var(--warn);">Safety Rule: Never Dereference <code>NULL</code>!</strong>
+                <pre class="codeblock xs" style="margin-top:6px;">int *safePtr = NULL;
+if (safePtr != NULL) {
+    printf("%d", *safePtr);
+} else {
+    printf("Skipped safely!\\n");
+}</pre>
+                <p class="xs muted" style="margin:6px 0 0;">Dereferencing a <code>NULL</code> pointer crashes your program (Segmentation Fault).</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Interactive Lab 1",
+        subtitle: "Step-by-Step Tracer: Pointer Assignment, Dereference & NULL Check",
+        time: "33–42 min",
+        beats: 2,
+        notes: "Click Step in Mode 1 to show ptr receiving 0x1000 (&score) and *ptr = 95 mutating score remotely. Then switch to Mode 2 to show how 'if (safePtr != NULL)' prevents a crash.",
+        question: "In Mode 1 Step 5, did '*ptr = 95;' change the address inside ptr, or the value inside score?",
+        render: (cur) => `
+          <div>
+            <h2>Interactive Lab 1: Pointer &amp; Dereference Tracer</h2>
+            <p class="sub body-txt">Trace each line and watch both RAM lockers (<code>score</code> and <code>ptr</code>) update in real time.</p>
+            <div class="lab-card ${b(cur,1)}" style="margin-top:12px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+                <div class="pill-row">
+                  <button class="pill active" data-ptr-mode="basic">Mode 1: Assign &amp; *ptr = 95</button>
+                  <button class="pill" data-ptr-mode="nullSafe">Mode 2: NULL Safety Check</button>
+                </div>
+                <div class="pill-row">
+                  <button id="btnPtrStep" class="primary">Step →</button>
+                  <button id="btnPtrAll">Finish</button>
+                  <button id="btnPtrReset">Reset</button>
+                </div>
+              </div>
+              <div id="ptrLockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="ptrCodeBox" class="codeblock small"></pre>
+                <div id="ptrStateBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+            <div class="box small ${b(cur,2)}" style="margin-top:10px;">
+              <b>Notice:</b> <code>ptr</code>'s address (<code>0x1000</code>) never changed when we ran <code>*ptr = 95;</code> — only the value <b>at</b> <code>0x1000</code> changed!
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Pointer Math",
+        subtitle: "Why p + 1 Jumps by sizeof(type) Bytes!",
+        time: "42–53 min",
+        beats: 4,
+        notes: "Students often think p + 1 adds literally 1 to the hex address. Explain why C multiplies by sizeof(type): if an int takes 4 bytes (0x2000..0x2003), the very next int MUST start at 0x2004, not 0x2001! Compare int* (+4) vs char* (+1).",
+        question: "If 'double *dp' holds address 0x4000 and sizeof(double) is 8, what address is 'dp + 1'?",
+        render: (cur) => `
+          <div>
+            <h2>Pointer Arithmetic: Smart Byte-Scaled Steps</h2>
+            <p class="sub body-txt">In C, adding <code>1</code> to a pointer means <b>"move to the next item of this type"</b>, NOT "+1 byte".</p>
+            <div class="box highlight ${b(cur,1)}" style="margin-top:12px;">
+              <strong>The Golden Formula:</strong>
+              <code>new_address = old_address + (n × sizeof(*p))</code>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,2)}">
+                <strong style="color:var(--primary);"><code>int *p</code> (4 bytes each)</strong>
+                <div class="locker-row" style="margin-top:8px;">
+                  <div class="locker active"><div class="locker-idx">p + 0</div><div class="locker-val">10</div><div class="locker-addr">0x2000</div></div>
+                  <div class="locker"><div class="locker-idx">p + 1</div><div class="locker-val">20</div><div class="locker-addr">0x2004 (+4)</div></div>
+                  <div class="locker"><div class="locker-idx">p + 2</div><div class="locker-val">30</div><div class="locker-addr">0x2008 (+8)</div></div>
+                </div>
+              </div>
+              <div class="box ${b(cur,3)}">
+                <strong style="color:var(--c2);"><code>char *cp</code> (1 byte each)</strong>
+                <div class="locker-row" style="margin-top:8px;">
+                  <div class="locker active"><div class="locker-idx">cp + 0</div><div class="locker-val">'A'</div><div class="locker-addr">0x3000</div></div>
+                  <div class="locker"><div class="locker-idx">cp + 1</div><div class="locker-val">'B'</div><div class="locker-addr">0x3001 (+1)</div></div>
+                  <div class="locker"><div class="locker-idx">cp + 2</div><div class="locker-val">'C'</div><div class="locker-addr">0x3002 (+2)</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="box small ${b(cur,4)}" style="margin-top:12px;">
+              <b>Allowed Operations:</b> <code>p + n</code>, <code>p - n</code>, <code>p++</code>, <code>p--</code>, <code>p2 - p1</code> (distance), and comparing <code>p1 &lt; p2</code> within the same array.
+              <br><span class="muted">Not allowed: <code>p1 + p2</code>, <code>p * 2</code>, or <code>p / 2</code> (adding two addresses makes no sense!).</span>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. Arrays & Math",
+        subtitle: "Walking Arrays with p++, *(p + i), and end - start",
+        time: "53–62 min",
+        beats: 4,
+        notes: "Connect arrays to pointers! An array name like 'nums' automatically gives the address of nums[0] (&nums[0]). Show that *(p + i) is identical to nums[i]. Walk through PointerArithmeticDemo.c.",
+        question: "If 'int *p = nums;' points to nums[0] (10), what does '*p' print after 'p += 2;'?",
+        render: (cur) => `
+          <div>
+            <h2>Walking Arrays with Pointer Arithmetic</h2>
+            <p class="sub body-txt">Because array elements sit side-by-side in RAM, pointers can glide across them effortlessly.</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <pre class="codeblock small ${b(cur,1)}">// PointerArithmeticDemo.c (demo4)
+int nums[4] = {10, 20, 30, 40};
+int *p = nums; // same as &amp;nums[0]
+
+printf("%d\\n", *p);       // 10
+p++;                      // moves to nums[1]
+printf("%d\\n", *p);       // 20
+p += 2;                   // moves to nums[3]
+printf("%d\\n", *p);       // 40
+p--;                      // back to nums[2]
+printf("%d\\n", *p);       // 30</pre>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="box ${b(cur,2)}">
+                  <strong>Array Indexing Secret</strong>
+                  <p class="small muted"><code>nums[i]</code> is literally shorthand for <code>*(nums + i)</code>! That is why array indexes start at <code>0</code> (zero steps from the start).</p>
+                </div>
+                <div class="box ${b(cur,3)}">
+                  <strong>Pointer Subtraction (<code>end - start</code>)</strong>
+                  <pre class="codeblock xs" style="margin-top:6px;">int *start = &amp;nums[0];
+int *end   = &amp;nums[3];
+printf("%td\\n", end - start); // 3 elements</pre>
+                  <p class="xs muted" style="margin:6px 0 0;">Subtracting two pointers in the same array gives the <b>number of elements</b> between them (use <code>%td</code>).</p>
+                </div>
+                <div class="box ${b(cur,4)}" style="border-color:var(--warn);">
+                  <strong>Watch the Fence!</strong>
+                  <p class="xs muted">Never dereference a pointer past the end of the array (<code>nums[4]</code> or beyond).</p>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "8. Ptr to Ptr (**)",
+        subtitle: "Double Pointers: Storing the Address of Another Pointer",
+        time: "62–72 min",
+        beats: 4,
+        notes: "Use the 'Note to a Locker' analogy: Locker 0x1000 holds 50 (val). Locker 0x1008 holds a note saying 'Look at 0x1000' (p). Locker 0x1010 holds a note saying 'Look at 0x1008' (pp). Two stars (**pp) means follow two arrows! Walk through PointerToPointerDemo.c.",
+        question: "In 'int **pp = &p;' where 'p = &val;', what does '*pp' (one star) give you vs. '**pp' (two stars)?",
+        render: (cur) => `
+          <div>
+            <h2>Pointer to Pointer (<code>int **pp</code>)</h2>
+            <p class="sub body-txt">A pointer is also a variable in RAM — so it has its <b>own address</b>, which another pointer can store!</p>
+            <div class="chain-row ${b(cur,1)}" style="margin-top:12px;">
+              <div class="locker warn-box">
+                <div class="locker-idx">pp (int **)</div>
+                <div class="locker-val">0x1008</div>
+                <div class="locker-addr">own addr: 0x1010</div>
+              </div>
+              <div class="chain-arrow">→</div>
+              <div class="locker active">
+                <div class="locker-idx">p (int *)</div>
+                <div class="locker-val">0x1000</div>
+                <div class="locker-addr">own addr: 0x1008</div>
+              </div>
+              <div class="chain-arrow">→</div>
+              <div class="locker ok-box">
+                <div class="locker-idx">val (int)</div>
+                <div class="locker-val">50</div>
+                <div class="locker-addr">own addr: 0x1000</div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <pre class="codeblock small ${b(cur,2)}">// PointerToPointerDemo.c (demo5)
+int val = 50;
+int *p = &amp;val;   // 1st pointer
+int **pp = &amp;p;   // pointer to pointer
+
+printf("*p   = %d\\n", *p);           // 50
+printf("*pp  = %p\\n", (void *)*pp);  // 0x1000 (&amp;val)
+printf("**pp = %d\\n", **pp);         // 50
+
+**pp = 999; // changes val to 999!</pre>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="box ${b(cur,3)}">
+                  <strong>Count the Stars to Count the Hops:</strong>
+                  <ul class="small muted">
+                    <li><code>pp</code> → address of <code>p</code> (<code>0x1008</code>)</li>
+                    <li><code>*pp</code> → 1 hop → value of <code>p</code> (<code>0x1000</code>, i.e., <code>&amp;val</code>)</li>
+                    <li><code>**pp</code> → 2 hops → value of <code>val</code> (<code>50</code>)</li>
+                  </ul>
+                </div>
+                <div class="box ${b(cur,4)}">
+                  <strong>Why Use <code>**</code> in Real C?</strong>
+                  <p class="xs muted">When a function needs to change which address a caller's pointer points to (e.g. dynamic memory or linked lists), or for arrays of strings (<code>char **argv</code>).</p>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. Interactive Lab 2",
+        subtitle: "Visual Explorer: Pointer Arithmetic & Double Pointers",
+        time: "72–78 min",
+        beats: 2,
+        notes: "Toggle all 3 tabs interactively. Emphasize the address jump difference (+4 vs +1) and the 2-hop dereference chain in int **pp.",
+        question: "Why does pp hold 0x1008 instead of 0x1000?",
+        render: (cur) => `
+          <div>
+            <h2>Interactive Lab 2: Pointer Math &amp; Double Pointers</h2>
+            <p class="sub body-txt">Switch between the 3 cards to compare byte jumps and multi-hop pointers.</p>
+            <div class="lab-card ${b(cur,1)}" style="margin-top:12px;">
+              <div class="pill-row">
+                <button class="pill active" data-adv="intStep">int *p (+4 bytes)</button>
+                <button class="pill" data-adv="charStep">char *cp (+1 byte)</button>
+                <button class="pill" data-adv="doublePtr">int **pp (2 Hops)</button>
+              </div>
+              <div id="advLabBox" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+            <div class="box small ${b(cur,2)}" style="margin-top:10px;">
+              <b>Summary:</b> Type decides step size (<code>+4</code> vs <code>+1</code>); number of <code>*</code> decides how many address hops C takes!
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Cheat Sheet",
+        subtitle: "All Day 11 Pointer Operators & Syntax at a Glance",
+        time: "78–82 min",
+        beats: 2,
+        notes: "Walk row by row through the table as a quick recap before covering common mistakes.",
+        question: "Which operator gives an address, and which operator visits an address?",
+        render: (cur) => `
+          <div>
+            <h2>Day 11 Pointer Cheat Sheet</h2>
+            <p class="sub body-txt">Keep this table handy whenever you read or write pointer code in C.</p>
+            <div class="box ${b(cur,1)}" style="margin-top:12px;overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Syntax</th><th>Name</th><th>Meaning</th><th>Example</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>&amp;x</code></td><td>Address-of</td><td>Gets RAM address of <code>x</code></td><td><code>ptr = &amp;score;</code></td></tr>
+                  <tr><td><code>int *p;</code></td><td>Pointer Declaration</td><td>Creates pointer to an <code>int</code></td><td><code>int *p = NULL;</code></td></tr>
+                  <tr><td><code>*p</code></td><td>Dereference</td><td>Reads or writes value at address <code>p</code></td><td><code>*p = 95;</code></td></tr>
+                  <tr><td><code>p + i</code> / <code>p++</code></td><td>Pointer Arithmetic</td><td>Moves forward by <code>i × sizeof(*p)</code> bytes</td><td><code>*(p + 2)</code></td></tr>
+                  <tr><td><code>p2 - p1</code></td><td>Pointer Difference</td><td>Number of elements between two pointers</td><td><code>end - start</code></td></tr>
+                  <tr><td><code>int **pp</code></td><td>Pointer to Pointer</td><td>Stores address of an <code>int *</code> pointer</td><td><code>pp = &amp;p; **pp = 99;</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="box small ${b(cur,2)}" style="margin-top:10px;">
+              <b>Golden Rule:</b> <code>&amp;</code> asks <em>"Where do you live?"</em> and <code>*</code> says <em>"Go to that address!"</em>
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Mistakes",
+        subtitle: "Top 6 Beginner Pointer Bugs (And How to Prevent Them)",
+        time: "82–86 min",
+        beats: 3,
+        notes: "Cover each mistake cleanly. Mistake #5 (int* a, b;) trips up almost everyone because '*' binds to the variable name, not the type!",
+        question: "In 'int* a, b;', is 'b' a pointer or a regular int?",
+        render: (cur) => `
+          <div>
+            <h2>Top 6 Day 11 Pointer Mistakes</h2>
+            <p class="sub body-txt">Learn these traps now so you save hours of debugging later!</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <span class="trace-tag tag-err">Mistake 1: Wild Pointer</span>
+                <p class="small muted"><code>int *p; *p = 10;</code> — <code>p</code> holds garbage! Always initialize <code>int *p = NULL;</code> or <code>&amp;x</code>.</p>
+                <span class="trace-tag tag-err">Mistake 2: Dereferencing NULL</span>
+                <p class="small muted">Always check <code>if (p != NULL)</code> before using <code>*p</code>.</p>
+                <span class="trace-tag tag-err">Mistake 3: Type Mismatch</span>
+                <p class="small muted"><code>double *dp = &amp;intVar;</code> causes wrong byte reads &amp; compiler warnings.</p>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <span class="trace-tag tag-warn">Mistake 4: Confusing p vs *p</span>
+                <p class="small muted"><code>p</code> is the address; <code>*p</code> is the value inside that address.</p>
+                <span class="trace-tag tag-warn">Mistake 5: int* a, b; Trap</span>
+                <p class="small muted">Here <code>a</code> is a pointer, but <code>b</code> is a normal <code>int</code>! Write <code>int *a, *b;</code>.</p>
+                <span class="trace-tag tag-warn">Mistake 6: Out-of-Bounds p++</span>
+                <p class="small muted">Don't keep doing <code>p++</code> and <code>*p</code> past the end of an array.</p>
+              </div>
+            </div>
+            <div class="box highlight ${b(cur,3)}" style="margin-top:12px;">
+              <strong>Compiler Tip:</strong> Always compile with <code>gcc -std=c17 -Wall -Wextra</code> — warnings catch pointer type mismatches right away!
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Lab & Quiz",
+        subtitle: "Hands-On Mini-Lab, 5-Question Exit Check & Homework",
+        time: "86–90 min",
+        beats: 3,
+        notes: "Have students compile & run demo1 through demo5, run the 5-question verbal exit quiz, and assign the 4 short homework programs.",
+        question: "Ready for the 5-question check? Question 1: What symbol gets a variable's address?",
+        render: (cur) => `
+          <div>
+            <h2>Mini-Lab, Exit Quiz &amp; Day 11 Homework</h2>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <strong style="color:var(--primary);">In-Class Mini-Lab</strong>
+                <pre class="codeblock xs" style="margin-top:6px;">gcc -std=c17 -Wall -Wextra AddressOperatorDemo.c -o demo1 &amp;&amp; ./demo1
+gcc -std=c17 -Wall -Wextra PointerBasicsDemo.c -o demo2 &amp;&amp; ./demo2
+gcc -std=c17 -Wall -Wextra PointerTypesAndSizeDemo.c -o demo3 &amp;&amp; ./demo3
+gcc -std=c17 -Wall -Wextra PointerArithmeticDemo.c -o demo4 &amp;&amp; ./demo4
+gcc -std=c17 -Wall -Wextra PointerToPointerDemo.c -o demo5 &amp;&amp; ./demo5</pre>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <strong style="color:var(--c2);">5-Question Verbal Exit Quiz</strong>
+                <ol class="small muted" style="padding-left:18px;margin-top:6px;">
+                  <li>Which operator gets a variable's address? (<code>&amp;</code>)</li>
+                  <li>Which format specifier prints an address? (<code>%p</code>)</li>
+                  <li>If <code>p = &amp;x</code>, how do you change <code>x</code> to 50? (<code>*p = 50;</code>)</li>
+                  <li>If <code>int *p</code> is at <code>0x1000</code>, what is <code>p + 1</code>? (<code>0x1004</code>)</li>
+                  <li>How do you reach <code>val</code> from <code>int **pp = &amp;p;</code>? (<code>**pp</code>)</li>
+                </ol>
+              </div>
+            </div>
+            <div class="box ${b(cur,3)}" style="margin-top:12px;">
+              <strong style="color:var(--c3);">Day 11 Homework (4 Short C Programs)</strong>
+              <ul class="small muted">
+                <li><code>address_print.c</code>: Declare <code>int</code>, <code>float</code>, and <code>char</code> variables and print their values, sizes, and addresses.</li>
+                <li><code>swap_with_pointers.c</code>: Swap two <code>int</code> variables using pointers (<code>*p1</code> and <code>*p2</code>).</li>
+                <li><code>array_pointer_sum.c</code>: Sum 5 integers in an array using a moving pointer (<code>p++</code>) instead of <code>arr[i]</code>.</li>
+                <li><code>double_pointer_update.c</code>: Declare <code>int x = 10;</code>, <code>int *p = &amp;x;</code>, <code>int **pp = &amp;p;</code> and update <code>x</code> to <code>200</code> via <code>**pp</code>.</li>
+              </ul>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0;
+    let beatIdx = 1;
+    let isPlaying = false;
+    let timer = null;
+    let showNotes = true;
+    let showTabs = true;
+
+    const stage = document.getElementById("stage");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const mainArea = document.getElementById("mainArea");
+    const slideNav = document.getElementById("slideNav");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function renderCodeLines(lines, activeLine) {
+      return lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active-line' : ''}">${i === activeLine ? '▶ ' : '  '}${esc(line)}</span>`
+      ).join("");
+    }
+
+    function bindPtrLab() {
+      const lockerBox = document.getElementById("ptrLockerBox");
+      const codeBox = document.getElementById("ptrCodeBox");
+      const stateBox = document.getElementById("ptrStateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-ptr-mode]");
+      const update = () => {
+        const mode = ptrModes[ptrMode];
+        const cur = mode.steps[ptrStepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.ptrMode === ptrMode));
+
+        const isLinked = cur.ptrVal.indexOf("0x1000") !== -1;
+        const linkLabel = isLinked
+          ? (cur.line === 4 ? "writes 95 to 0x1000" : "points to 0x1000")
+          : (cur.ptrVal.indexOf("NULL") !== -1 ? "NULL (no target)" : "not linked yet");
+
+        lockerBox.innerHTML = `
+          <div class="mem-vis" style="width:100%;">
+            <div class="mem-cell ${cur.ptrState}">
+              <div class="mem-cell-top"><span>${ptrMode === "basic" ? "ptr (int *)" : "safePtr (int *)"}</span><span class="muted">8 bytes</span></div>
+              <div class="mem-cell-body">
+                <div class="mem-cell-val" style="font-size:16px;">${esc(cur.ptrVal)}</div>
+                <div class="mem-cell-sub">${isLinked ? "holds &amp;score" : "no variable address"}</div>
+              </div>
+              <div class="mem-cell-foot">own address: <b>0x1008</b></div>
+            </div>
+            <div class="mem-link">
+              <span class="mem-link-tag ${isLinked ? "" : "disconnected"}">${linkLabel}</span>
+              <span class="mem-link-line ${isLinked ? "" : "disconnected"}">${isLinked ? "────────▶" : "──── ✕ ────"}</span>
+              <span class="xs muted">${isLinked ? "<code>*ptr</code> visits 0x1000" : "cannot dereference"}</span>
+            </div>
+            <div class="mem-cell ${cur.scoreState}">
+              <div class="mem-cell-top"><span>score (int)</span><span class="muted">4 bytes</span></div>
+              <div class="mem-cell-body">
+                <div class="mem-cell-val">${esc(cur.scoreVal)}</div>
+                <div class="mem-cell-sub">stored integer value</div>
+              </div>
+              <div class="mem-cell-foot">own address: <b>0x1000</b></div>
+            </div>
+          </div>`;
+
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${ptrStepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Console Output:</b> <code>${esc(cur.out)}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { ptrMode = btn.dataset.ptrMode; ptrStepIdx = 0; update(); });
+      document.getElementById("btnPtrStep").onclick = () => {
+        const max = ptrModes[ptrMode].steps.length - 1;
+        if (ptrStepIdx < max) ptrStepIdx++;
+        update();
+      };
+      document.getElementById("btnPtrAll").onclick = () => { ptrStepIdx = ptrModes[ptrMode].steps.length - 1; update(); };
+      document.getElementById("btnPtrReset").onclick = () => { ptrStepIdx = 0; update(); };
+      update();
+    }
+
+    function bindAdvLab() {
+      const box = document.getElementById("advLabBox");
+      if (!box) return;
+
+      const btns = document.querySelectorAll("[data-adv]");
+      const update = () => {
+        const item = advCards[selectedAdv];
+        btns.forEach(btn => btn.classList.toggle("active", btn.dataset.adv === selectedAdv));
+
+        const lockers = item.boxes.map((bx) => `
+          <div class="locker ${bx.cls}">
+            <div class="locker-idx">${esc(bx.idx)}</div>
+            <div class="locker-val">${esc(bx.val)}</div>
+            <div class="locker-addr">${esc(bx.addr)}</div>
+          </div>`).join("");
+
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="color:var(--primary);">${esc(item.title)}</strong>
+          </div>
+          <div class="locker-row">${lockers}</div>
+          <div class="grid-2" style="align-items:start;">
+            <pre class="codeblock xs">${esc(item.code)}</pre>
+            <div class="box small"><b>Key Takeaway:</b><p class="muted">${esc(item.note)}</p></div>
+          </div>`;
+      };
+
+      btns.forEach(btn => btn.onclick = () => { selectedAdv = btn.dataset.adv; update(); });
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindPtrLab();
+      bindAdvLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

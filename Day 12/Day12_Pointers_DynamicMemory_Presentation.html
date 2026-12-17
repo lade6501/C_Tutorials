@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 12: Double Pointers, Functions, 2D Arrays &amp; Dynamic Memory in C</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    .header {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .badge {
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: clamp(20px, 2.2vw, 28px); margin: 0; }
+    .sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--primary); }
+    .nav { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; flex-shrink: 0; }
+    .nav button { white-space: nowrap; background: var(--card); color: var(--muted); font-size: 12px; padding: 5px 10px; }
+    .nav button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .main-area { flex: 1; display: grid; grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+    .main-area.with-notes { grid-template-columns: minmax(0, 1fr) 340px; }
+    @media (max-width: 960px) { .main-area.with-notes { grid-template-columns: 1fr; } }
+    .stage-wrap { display: flex; flex-direction: column; overflow: hidden; min-height: 460px; }
+    .progress-track { height: 6px; background: var(--content); flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s ease; }
+    .stage {
+      flex: 1;
+      padding: clamp(18px, 2.5vw, 34px);
+      background-image: radial-gradient(color-mix(in srgb, var(--muted) 25%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .stage > div { margin-top: auto; margin-bottom: auto; }
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .notes-drawer {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 150px);
+    }
+    .notes-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .box.highlight { border: 2px solid var(--primary); }
+    .muted { color: var(--muted); }
+    .body-txt { font-size: clamp(13px, 1.15vw, 15px); }
+    .small { font-size: 13px; }
+    .xs { font-size: 12px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+    pre.codeblock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.02vw, 13.5px);
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    .lab-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .trace-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+    .tag-hit { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+    .tag-skip { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tag-warn { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+    .tag-err { background: color-mix(in srgb, var(--err) 20%, transparent); color: var(--err); }
+    .tag-purp { background: color-mix(in srgb, var(--c4) 20%, transparent); color: var(--c4); }
+    .code-line { display: block; padding: 1px 6px; border-radius: 4px; }
+    .code-line.active-line {
+      background: color-mix(in srgb, var(--primary) 20%, transparent);
+      border-left: 3px solid var(--primary);
+      font-weight: 600;
+    }
+    .locker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .locker {
+      min-width: 105px;
+      flex: 1;
+      background: var(--content);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: all 0.2s ease;
+    }
+    .locker.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      transform: translateY(-2px);
+    }
+    .locker.ok-box {
+      border-color: var(--ok);
+      background: color-mix(in srgb, var(--ok) 12%, var(--content));
+    }
+    .locker.warn-box {
+      border-color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 12%, var(--content));
+    }
+    .locker.err-box {
+      border-color: var(--err);
+      background: color-mix(in srgb, var(--err) 12%, var(--content));
+    }
+    .locker.purp-box {
+      border-color: var(--c4);
+      background: color-mix(in srgb, var(--c4) 12%, var(--content));
+    }
+    .locker-idx { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .locker-val { font-size: 17px; font-weight: 700; margin: 4px 0; }
+    .locker-addr { font-size: 11px; color: var(--muted); }
+    .chain-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .chain-arrow {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 1fr));
+      gap: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+    th { background: var(--card); font-weight: 700; }
+    ul { margin: 6px 0 0; padding-left: 18px; }
+    li { margin-bottom: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .beat-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+    .beat-visible { animation: popIn 0.35s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge">DAY 12 • C17 • 90-MIN</span>
+          <h1>Double Pointers, Functions, 2D Arrays &amp; Dynamic Memory</h1>
+        </div>
+        <p id="slideSubtitle" class="sub"></p>
+      </div>
+      <div class="controls">
+        <button id="btnPlay" class="primary"><span id="playIcon">▶</span> <span id="playLabel">Auto-Play</span></button>
+        <select id="speedSelect" title="Auto-Play step interval">
+          <option value="6000">Slow (6s)</option>
+          <option value="4000" selected>Normal (4s)</option>
+          <option value="2200">Fast (2.2s)</option>
+        </select>
+        <button id="btnRevealAll">Reveal Slide</button>
+        <button id="btnTabs">Tabs (T)</button>
+        <button id="btnNotes">Speaker Notes (N)</button>
+        <button id="btnTheme">Theme</button>
+        <button id="btnFullscreen" class="primary">⛶ Fullscreen (F)</button>
+      </div>
+    </div>
+
+    <div id="slideNav" class="nav"></div>
+
+    <div id="mainArea" class="main-area with-notes">
+      <div class="card stage-wrap">
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+        <div id="stage" class="stage"></div>
+        <div class="footer">
+          <div class="muted">
+            <strong id="beatCounter" style="color:var(--fg);"></strong>
+            <span> • Shortcuts: Space (Play), ←/→ (Step), F (Fullscreen), N (Notes), T (Tabs)</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btnPrevSlide">⏮ Slide</button>
+            <button id="btnPrev">← Back</button>
+            <button id="btnNext" class="primary">Next →</button>
+            <button id="btnNextSlide">Slide ⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="notesPanel" class="card notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="notes-title">Teacher Script &amp; Pacing</span>
+          <span id="timeBadge" class="badge" style="background:var(--content);color:var(--fg);border:1px solid var(--border);"></span>
+        </div>
+        <div id="notesBody" class="body-txt"></div>
+        <div class="box" style="margin-top:auto;">
+          <div class="notes-title" style="margin-bottom:4px;">Ask the Class</div>
+          <div id="notesQuestion" class="small muted"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const b = (cur, req) => (cur >= req ? "beat-visible" : "beat-hidden");
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    // =========================================================
+    // Lab 1 (Slide 5): Double Pointer Redirect & 2D Row-Pointer Tracer
+    // =========================================================
+    const lab1Modes = {
+      redirect: {
+        lines: [
+          "int a = 100, b = 500;",
+          "int *ptr = &a;",
+          "redirectPointer(&ptr, &b);",
+          "  // inside fn: *pp = newTarget;",
+          "printf(\"%d\", *ptr);"
+        ],
+        steps: [
+          {
+            line: 0,
+            boxes: [
+              { idx: "a (int)", val: "100", addr: "0x1000", cls: "active" },
+              { idx: "b (int)", val: "500", addr: "0x1004", cls: "active" },
+              { idx: "ptr (int *)", val: "(unset)", addr: "0x1008", cls: "" },
+              { idx: "pp (int **)", val: "(not called)", addr: "stack frame", cls: "" }
+            ],
+            msg: "a (100 at 0x1000) and b (500 at 0x1004) are created in main().",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 1,
+            boxes: [
+              { idx: "a (int)", val: "100", addr: "0x1000", cls: "ok-box" },
+              { idx: "b (int)", val: "500", addr: "0x1004", cls: "" },
+              { idx: "ptr (int *)", val: "0x1000 (&a)", addr: "0x1008", cls: "active" },
+              { idx: "pp (int **)", val: "(not called)", addr: "stack frame", cls: "" }
+            ],
+            msg: "ptr stores &a (0x1000). Right now *ptr reads 100.",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 2,
+            boxes: [
+              { idx: "a (int)", val: "100", addr: "0x1000", cls: "" },
+              { idx: "b (int)", val: "500", addr: "0x1004", cls: "" },
+              { idx: "ptr (int *)", val: "0x1000 (&a)", addr: "0x1008", cls: "warn-box" },
+              { idx: "pp (int **)", val: "0x1008 (&ptr)", addr: "newTarget=0x1004", cls: "active" }
+            ],
+            msg: "We pass &ptr to redirectPointer! Inside the function, pp holds 0x1008 (ptr's own address).",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 3,
+            boxes: [
+              { idx: "a (int)", val: "100", addr: "0x1000", cls: "" },
+              { idx: "b (int)", val: "500", addr: "0x1004", cls: "ok-box" },
+              { idx: "ptr (int *)", val: "0x1004 (&b)", addr: "0x1008", cls: "ok-box" },
+              { idx: "pp (int **)", val: "0x1008 (&ptr)", addr: "wrote 0x1004!", cls: "active" }
+            ],
+            msg: "*pp = newTarget; goes to 0x1008 (ptr) and overwrites ptr's value with 0x1004 (&b)!",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 4,
+            boxes: [
+              { idx: "a (int)", val: "100", addr: "0x1000", cls: "" },
+              { idx: "b (int)", val: "500", addr: "0x1004", cls: "ok-box" },
+              { idx: "ptr (int *)", val: "0x1004 (&b)", addr: "0x1008", cls: "active" },
+              { idx: "pp (int **)", val: "(returned)", addr: "done", cls: "" }
+            ],
+            msg: "Back in main(), ptr now points to b! *ptr prints 500.",
+            out: "500"
+          }
+        ]
+      },
+      rowPtr2D: {
+        lines: [
+          "int grid[2][3] = {{10,20,30},{40,50,60}};",
+          "int (*rowPtr)[3] = grid;",
+          "rowPtr++; // jumps +12 bytes (1 row!)",
+          "int val = *(*(rowPtr + 0) + 2);",
+          "printf(\"%d\", val);"
+        ],
+        steps: [
+          {
+            line: 0,
+            boxes: [
+              { idx: "grid[0][0]", val: "10", addr: "0x2000", cls: "active" },
+              { idx: "grid[0][1]", val: "20", addr: "0x2004", cls: "" },
+              { idx: "grid[0][2]", val: "30", addr: "0x2008", cls: "" },
+              { idx: "grid[1][0]", val: "40", addr: "0x200C", cls: "" },
+              { idx: "grid[1][1]", val: "50", addr: "0x2010", cls: "" },
+              { idx: "grid[1][2]", val: "60", addr: "0x2014", cls: "" }
+            ],
+            msg: "2D array grid sits in RAM as 6 consecutive ints: Row 0 (0x2000..0x2008), then Row 1 (0x200C..0x2014).",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 1,
+            boxes: [
+              { idx: "grid[0][0]", val: "10", addr: "rowPtr → Row 0", cls: "active" },
+              { idx: "grid[0][1]", val: "20", addr: "0x2004", cls: "active" },
+              { idx: "grid[0][2]", val: "30", addr: "0x2008", cls: "active" },
+              { idx: "grid[1][0]", val: "40", addr: "0x200C", cls: "" },
+              { idx: "grid[1][1]", val: "50", addr: "0x2010", cls: "" },
+              { idx: "grid[1][2]", val: "60", addr: "0x2014", cls: "" }
+            ],
+            msg: "rowPtr points to an entire row of 3 ints (12 bytes). Right now it points to Row 0 (0x2000).",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 2,
+            boxes: [
+              { idx: "grid[0][0]", val: "10", addr: "0x2000", cls: "" },
+              { idx: "grid[0][1]", val: "20", addr: "0x2004", cls: "" },
+              { idx: "grid[0][2]", val: "30", addr: "0x2008", cls: "" },
+              { idx: "grid[1][0]", val: "40", addr: "rowPtr → Row 1", cls: "warn-box" },
+              { idx: "grid[1][1]", val: "50", addr: "0x2010", cls: "warn-box" },
+              { idx: "grid[1][2]", val: "60", addr: "0x2014", cls: "warn-box" }
+            ],
+            msg: "rowPtr++ skips all 3 ints of Row 0 (+12 bytes) and lands cleanly on Row 1 (0x200C)!",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 3,
+            boxes: [
+              { idx: "grid[0][0]", val: "10", addr: "0x2000", cls: "" },
+              { idx: "grid[0][1]", val: "20", addr: "0x2004", cls: "" },
+              { idx: "grid[0][2]", val: "30", addr: "0x2008", cls: "" },
+              { idx: "grid[1][0]", val: "40", addr: "0x200C", cls: "" },
+              { idx: "grid[1][1]", val: "50", addr: "0x2010", cls: "" },
+              { idx: "grid[1][2]", val: "60", addr: "0x2014 (+2 cols)", cls: "ok-box" }
+            ],
+            msg: "*rowPtr gives the start of Row 1 (0x200C). Adding +2 steps 2 ints right to 0x2014; outer * reads 60!",
+            out: "(nothing printed yet)"
+          },
+          {
+            line: 4,
+            boxes: [
+              { idx: "grid[0][0]", val: "10", addr: "0x2000", cls: "" },
+              { idx: "grid[0][1]", val: "20", addr: "0x2004", cls: "" },
+              { idx: "grid[0][2]", val: "30", addr: "0x2008", cls: "" },
+              { idx: "grid[1][0]", val: "40", addr: "0x200C", cls: "" },
+              { idx: "grid[1][1]", val: "50", addr: "0x2010", cls: "" },
+              { idx: "grid[1][2]", val: "60", addr: "grid[1][2]", cls: "ok-box" }
+            ],
+            msg: "*(*(rowPtr + 0) + 2) is identical to grid[1][2] = 60!",
+            out: "60"
+          }
+        ]
+      }
+    };
+
+    // =========================================================
+    // Lab 2 (Slide 10): Dynamic Memory Lifecycle Simulator
+    // =========================================================
+    const heapCards = {
+      mallocOp: {
+        title: "malloc(3 * sizeof(int)) → Reserves 12 raw bytes on the Heap",
+        boxes: [
+          { idx: "arr[0]", val: "?? (garbage)", addr: "0x5000", cls: "warn-box" },
+          { idx: "arr[1]", val: "?? (garbage)", addr: "0x5004", cls: "warn-box" },
+          { idx: "arr[2]", val: "?? (garbage)", addr: "0x5008", cls: "warn-box" }
+        ],
+        code:
+`int *arr = malloc(3 * sizeof(int));
+if (arr == NULL) return 1;
+// Must assign before reading!
+arr[0] = 10; arr[1] = 20; arr[2] = 30;`,
+        note: "malloc is fast because it skips clearing memory. Always initialize elements yourself before reading them!"
+      },
+      callocOp: {
+        title: "calloc(3, sizeof(int)) → Reserves 12 bytes AND sets every bit to 0",
+        boxes: [
+          { idx: "arr[0]", val: "0", addr: "0x6000", cls: "ok-box" },
+          { idx: "arr[1]", val: "0", addr: "0x6004", cls: "ok-box" },
+          { idx: "arr[2]", val: "0", addr: "0x6008", cls: "ok-box" }
+        ],
+        code:
+`int *arr = calloc(3, sizeof(int));
+if (arr == NULL) return 1;
+// Safe to read right away: 0, 0, 0!`,
+        note: "calloc takes TWO arguments (count, item_size) and guarantees clean zero-initialized lockers."
+      },
+      reallocOp: {
+        title: "realloc(arr, 5 * sizeof(int)) → Grows array while keeping 10, 20, 30",
+        boxes: [
+          { idx: "arr[0]", val: "10 (kept)", addr: "0x7000", cls: "active" },
+          { idx: "arr[1]", val: "20 (kept)", addr: "0x7004", cls: "active" },
+          { idx: "arr[2]", val: "30 (kept)", addr: "0x7008", cls: "active" },
+          { idx: "arr[3]", val: "40 (new)", addr: "0x700C", cls: "ok-box" },
+          { idx: "arr[4]", val: "50 (new)", addr: "0x7010", cls: "ok-box" }
+        ],
+        code:
+`int *temp = realloc(arr, 5 * sizeof(int));
+if (temp != NULL) {
+    arr = temp; // old 10,20,30 preserved!
+    arr[3] = 40; arr[4] = 50;
+}`,
+        note: "Always catch realloc in a temp pointer first! If realloc fails and returns NULL, your original arr pointer is still safe."
+      },
+      freeOp: {
+        title: "free(arr); arr = NULL; → Returns Heap lockers & prevents dangling pointer",
+        boxes: [
+          { idx: "arr (ptr)", val: "NULL (0x0)", addr: "stack", cls: "purp-box" },
+          { idx: "0x7000..0x7010", val: "Returned to OS", addr: "freed!", cls: "" }
+        ],
+        code:
+`free(arr);
+arr = NULL; // Safe! No dangling address!`,
+        note: "Calling free() gives the memory back to the OS, and setting arr = NULL prevents accidental reuse or double-free crashes."
+      }
+    };
+
+    let lab1Mode = "redirect";
+    let lab1StepIdx = 0;
+    let selectedHeap = "mallocOp";
+
+    const slides = [
+      {
+        short: "1. Roadmap",
+        subtitle: "From Basic Pointers to Functions, 2D Arrays & Dynamic Heap Memory",
+        time: "00–05 min",
+        beats: 3,
+        notes: "Welcome to Day 12! Start by telling students we extracted Pointer-to-Pointer (**) from yesterday's Day 11 deck so we can pair it directly with Functions, 2D Arrays, and Dynamic Memory Allocation today.",
+        question: "Quick recap from Day 11: If 'int x = 10;' and 'int *p = &x;', what does '*p = 25;' do?",
+        render: (cur) => `
+          <div>
+            <h2>Day 12 Roadmap: Power Pointers &amp; Dynamic Memory</h2>
+            <p class="sub body-txt">Yesterday you learned what a pointer is (<code>&amp;</code>, <code>*</code>, <code>p++</code>). Today you learn what real C programs <b>build</b> with pointers!</p>
+            <div class="grid-2" style="margin-top:14px;">
+              <div class="box ${b(cur,1)}">
+                <strong style="color:var(--primary);">Part 1 — Advanced Pointers</strong>
+                <ul class="small muted">
+                  <li><b>Pointer to Pointer (<code>char **pp</code>):</b> Extracted from Day 11 — strings array &amp; 2-hop addressing.</li>
+                  <li><b>Pointers with Functions:</b> Multiple outputs (<code>int *</code>) &amp; redirecting pointers (<code>int **</code>).</li>
+                  <li><b>Pointers for 2D Arrays:</b> Row pointers <code>int (*p)[COLS]</code> &amp; <code>*(*(p+r)+c)</code>.</li>
+                </ul>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <strong style="color:var(--c2);">Part 2 — Dynamic Memory &amp; Dynamic Arrays</strong>
+                <ul class="small muted">
+                  <li><b>Stack vs. Heap:</b> Requesting memory at runtime via <code>&lt;stdlib.h&gt;</code>.</li>
+                  <li><b>4 Core Functions:</b> <code>malloc</code>, <code>calloc</code>, <code>realloc</code>, and <code>free</code>.</li>
+                  <li><b>Dynamic 1D &amp; 2D Arrays:</b> Resizable arrays &amp; <code>int **matrix</code>!</li>
+                </ul>
+              </div>
+            </div>
+            <div class="box highlight ${b(cur,3)}" style="margin-top:14px;">
+              <strong>Today's Big Connection:</strong>
+              <span class="muted"> Why did we save <code>int **</code> for today? Because you need <code>int **</code> to <b>redirect a pointer in a function</b> AND to build a <b>Dynamic 2D Array</b>!</span>
+            </div>
+          </div>`
+      },
+      {
+        short: "2. Ptr to Ptr (**)",
+        subtitle: "Extracted from Day 11: Array of Strings (char *names[] & char **pp)",
+        time: "05–13 min",
+        beats: 4,
+        notes: "Walk through PointerToPointerDemo.c (demo1) using an array of strings! Each element of char *names[3] is already a char * pointer (to 'A' of \"Alice\", 'B' of \"Bob\", 'C' of \"Charlie\"). So char **pp = names; points to a pointer! Emphasize: *pp (1 hop) gives the whole string \"Alice\", while **pp (2 hops) gives the single letter 'A'.",
+        question: "In 'char *names[3] = {\"Alice\", \"Bob\", \"Charlie\"}; char **pp = names;', what does '*pp' print vs. '**pp'?",
+        render: (cur) => `
+          <div>
+            <h2>Pointer to Pointer (<code>char **pp</code>): Strings Array!</h2>
+            <p class="sub body-txt">An array of strings (<code>char *names[3]</code>) stores 3 <code>char *</code> pointers — so a pointer to that array is a <b>pointer to pointer</b> (<code>char **</code>)!</p>
+            <div class="chain-row ${b(cur,1)}" style="margin-top:12px;">
+              <div class="locker warn-box">
+                <div class="locker-idx">pp (char **)</div>
+                <div class="locker-val">&amp;names[0]</div>
+                <div class="locker-addr">0x16b40</div>
+              </div>
+              <div class="chain-arrow">→</div>
+              <div class="locker active">
+                <div class="locker-idx">names[0] (char *)</div>
+                <div class="locker-val">0x10490</div>
+                <div class="locker-addr">slot addr: 0x16b40</div>
+              </div>
+              <div class="chain-arrow">→</div>
+              <div class="locker ok-box">
+                <div class="locker-idx">"Alice" (chars)</div>
+                <div class="locker-val">'A'|'l'|'i'|'c'|'e'|'\\0'</div>
+                <div class="locker-addr">starts at 0x10490</div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <pre class="codeblock small ${b(cur,2)}">// PointerToPointerDemo.c (demo1)
+char *names[3] = {"Alice", "Bob", "Charlie"};
+char **pp = names; // points to names[0]
+
+printf("%s\\n", *pp);         // "Alice" (1 hop)
+printf("%c\\n", **pp);        // 'A'     (2 hops)
+printf("%s\\n", *(pp + 1));   // "Bob"
+printf("%c\\n", *(*(pp+1)+0));// 'B'
+
+*pp = "Zara"; // updates names[0] to "Zara"!</pre>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="box ${b(cur,3)}">
+                  <strong>Count the Stars to Count the Hops:</strong>
+                  <ul class="small muted">
+                    <li><code>pp</code> → address of <code>names[0]</code> (<code>char **</code>)</li>
+                    <li><code>*pp</code> → 1 hop → <code>names[0]</code> (<code>"Alice"</code>, a <code>char *</code>)</li>
+                    <li><code>**pp</code> → 2 hops → first character (<code>'A'</code>, a <code>char</code>)</li>
+                  </ul>
+                </div>
+                <div class="box ${b(cur,4)}">
+                  <strong>Real-World C Connection:</strong>
+                  <p class="xs muted">This is the exact type of <code>char **argv</code> in <code>int main(int argc, char **argv)</code> — an array of command-line strings!</p>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "3. Ptrs + Functions",
+        subtitle: "Multiple Return Values (int *) & Redirecting Pointers (int **)",
+        time: "13–23 min",
+        beats: 4,
+        notes: "Walk through PointersWithFunctionsDemo.c (demo2). First show how a C function can only 'return' ONE value directly, so passing &low and &high lets getMinMax fill TWO results. Then show the punchline: if you pass 'ptr' (int *) to a function, changing it inside only changes a copy of the address; passing '&ptr' (int **) lets the function change 'ptr' itself!",
+        question: "Why did redirectPointer(&ptr, &b) need 'int **pp' instead of 'int *p'?",
+        render: (cur) => `
+          <div>
+            <h2>Pointers with Functions (<code>int *</code> &amp; <code>int **</code>)</h2>
+            <p class="sub body-txt">Functions copy arguments by value. Passing an address lets a function update the caller's original variable — or even the caller's pointer!</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <span class="trace-tag tag-hit">Pattern 1: Multiple Outputs (int *)</span>
+                <pre class="codeblock xs" style="margin-top:6px;">void getMinMax(const int *arr, int n,
+               int *minOut, int *maxOut) {
+    *minOut = arr[0];
+    *maxOut = arr[0];
+    // update *minOut &amp; *maxOut in loop
+}
+// Call: getMinMax(scores, 4, &amp;low, &amp;high);</pre>
+                <p class="xs muted" style="margin:6px 0 0;"><code>return</code> only sends 1 value back — pointers let you send back 2, 3, or more!</p>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <span class="trace-tag tag-warn">Pattern 2: Redirect a Pointer (int **)</span>
+                <pre class="codeblock xs" style="margin-top:6px;">void redirectPointer(int **pp, int *newTarget) {
+    *pp = newTarget; // changes caller's ptr!
+}
+void safeReset(int **pp) { *pp = NULL; }
+
+// Call: redirectPointer(&amp;ptr, &amp;b);</pre>
+                <p class="xs muted" style="margin:6px 0 0;">Pass <code>&amp;ptr</code> (type <code>int **</code>) so the function can change <b>where <code>ptr</code> points</b>.</p>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box small ${b(cur,3)}">
+                <strong>Arrays in Functions:</strong>
+                <code>void doubleValues(int *arr, int n)</code> receives the address of element 0, so <code>*(arr + i) *= 2;</code> edits the original array!
+              </div>
+              <div class="box small ${b(cur,4)}" style="border-color:var(--err);">
+                <strong style="color:var(--err);">Danger Rule:</strong>
+                Never return the address of a local variable (<code>int x = 5; return &amp;x;</code>) — <code>x</code> dies when the function ends! (Use <code>malloc</code> instead.)
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "4. Ptrs + 2D Arrays",
+        subtitle: "Row Pointers int (*rowPtr)[3], Pointer Math & Passing 2D Arrays",
+        time: "23–33 min",
+        beats: 4,
+        notes: "Walk through PointersFor2DArraysDemo.c (demo3). Explain that in RAM a 2D array is really a flat 1D line stored row-by-row (row-major). That's why C must know the number of columns (e.g. [3]) so rowPtr + 1 knows to jump 3 ints (12 bytes) to reach Row 1!",
+        question: "If 'int (*rowPtr)[3] = grid;' starts at 0x2000 and sizeof(int) is 4, what address is 'rowPtr + 1'?",
+        render: (cur) => `
+          <div>
+            <h2>Pointers for 2D Arrays (<code>int (*rowPtr)[COLS]</code>)</h2>
+            <p class="sub body-txt">In RAM, a 2D grid is laid out <b>row-by-row</b>. A 2D array name decays to a <b>pointer to Row 0</b>!</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <strong>How <code>int grid[2][3]</code> Lives in RAM:</strong>
+                <div class="matrix-grid" style="margin-top:8px;">
+                  <div class="locker active"><div class="locker-idx">[0][0]</div><div class="locker-val">10</div><div class="locker-addr">0x2000</div></div>
+                  <div class="locker active"><div class="locker-idx">[0][1]</div><div class="locker-val">20</div><div class="locker-addr">0x2004</div></div>
+                  <div class="locker active"><div class="locker-idx">[0][2]</div><div class="locker-val">30</div><div class="locker-addr">0x2008</div></div>
+                  <div class="locker ok-box"><div class="locker-idx">[1][0]</div><div class="locker-val">40</div><div class="locker-addr">0x200C</div></div>
+                  <div class="locker ok-box"><div class="locker-idx">[1][1]</div><div class="locker-val">50</div><div class="locker-addr">0x2010</div></div>
+                  <div class="locker ok-box"><div class="locker-idx">[1][2]</div><div class="locker-val">60</div><div class="locker-addr">0x2014</div></div>
+                </div>
+                <p class="xs muted" style="margin:8px 0 0;"><code>rowPtr</code> jumps <b>12 bytes</b> (1 full row of 3 ints) when you do <code>rowPtr + 1</code>!</p>
+              </div>
+              <pre class="codeblock small ${b(cur,2)}">// PointersFor2DArraysDemo.c (demo3)
+int grid[2][3] = {{10, 20, 30}, {40, 50, 60}};
+int (*rowPtr)[3] = grid; // pointer to row of 3 ints
+
+// Both read grid[1][2] (60):
+int a = grid[1][2];
+int b = *(*(rowPtr + 1) + 2);
+
+// Passing 2D array to a function:
+int sumMatrix(int (*mat)[3], int rows) {
+    // identical to: int mat[][3]
+}</pre>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box small ${b(cur,3)}">
+                <strong>Decoding <code>*(*(mat + r) + c)</code>:</strong>
+                <code>mat + r</code> jumps to Row <code>r</code> → <code>*(mat + r)</code> gets that row's start address → <code>+ c</code> steps to Column <code>c</code> → outer <code>*</code> reads the int!
+              </div>
+              <div class="box small ${b(cur,4)}" style="border-color:var(--warn);">
+                <strong>Parentheses Matter!</strong>
+                <code>int (*p)[3]</code> = pointer to 1 row of 3 ints.<br>
+                <code>int *p[3]</code> = array of 3 separate <code>int *</code> pointers!
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "5. Interactive Lab 1",
+        subtitle: "Step-by-Step Tracer: int ** Redirect & 2D Row-Pointer Math",
+        time: "33–41 min",
+        beats: 2,
+        notes: "Use Mode 1 to trace redirectPointer(&ptr, &b) line by line so students see ptr's value change from 0x1000 to 0x1004. Then switch to Mode 2 to trace rowPtr++ jumping +12 bytes over Row 0 straight to Row 1.",
+        question: "In Mode 1 Step 4, why did '*pp = newTarget;' change 'ptr' instead of changing 'a'?",
+        render: (cur) => `
+          <div>
+            <h2>Interactive Lab 1: Double Pointer &amp; 2D Row Tracer</h2>
+            <p class="sub body-txt">Step through both pointer mechanisms and watch RAM lockers update live.</p>
+            <div class="lab-card ${b(cur,1)}" style="margin-top:12px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+                <div class="pill-row">
+                  <button class="pill active" data-lab1-mode="redirect">Mode 1: int ** Redirect</button>
+                  <button class="pill" data-lab1-mode="rowPtr2D">Mode 2: 2D Row Pointer</button>
+                </div>
+                <div class="pill-row">
+                  <button id="btnLab1Step" class="primary">Step →</button>
+                  <button id="btnLab1All">Finish</button>
+                  <button id="btnLab1Reset">Reset</button>
+                </div>
+              </div>
+              <div id="lab1LockerBox" class="locker-row"></div>
+              <div class="grid-2" style="align-items:start;">
+                <pre id="lab1CodeBox" class="codeblock small"></pre>
+                <div id="lab1StateBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+            <div class="box small ${b(cur,2)}" style="margin-top:10px;">
+              <b>Key Insight:</b> Passing <code>&amp;ptr</code> (<code>int **</code>) gives a function permission to re-aim <code>ptr</code>; <code>int (*rowPtr)[3]</code> teaches C how wide each row is!
+            </div>
+          </div>`
+      },
+      {
+        short: "6. Stack vs Heap",
+        subtitle: "Why Fixed Arrays Aren't Enough — Meet Dynamic Memory Allocation",
+        time: "41–49 min",
+        beats: 4,
+        notes: "Use the 'Pre-Booked Hotel Room vs. On-Demand Storage Unit' analogy. Stack variables (like int scores[50];) must be fixed or short-lived and auto-delete when a function ends. Heap memory lets us ask the OS at runtime for the exact size we need—and grow or free it whenever we choose!",
+        question: "If a user says they have 5 students today and 5,000 tomorrow, what is wrong with hardcoding 'int marks[100];'?",
+        render: (cur) => `
+          <div>
+            <h2>Stack vs. Heap: Why Dynamic Memory?</h2>
+            <p class="sub body-txt">Normal variables live on the <b>Stack</b> (fixed &amp; automatic). Dynamic arrays live on the <b>Heap</b> (flexible &amp; manual)!</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <span class="trace-tag tag-warn">Stack Memory (Automatic)</span>
+                <ul class="small muted">
+                  <li>Size usually picked <b>before</b> running (e.g. <code>int a[100];</code>).</li>
+                  <li>Wastes RAM if you only use 5 slots; crashes/overflows if you need 500!</li>
+                  <li>Automatically destroyed when the function returns.</li>
+                </ul>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <span class="trace-tag tag-hit">Heap Memory (Dynamic — &lt;stdlib.h&gt;)</span>
+                <ul class="small muted">
+                  <li>Ask for exact size <b>at runtime</b> using <code>n</code> from user input!</li>
+                  <li>Can <b>grow or shrink</b> later with <code>realloc()</code>.</li>
+                  <li>Stays alive across functions until <b>you</b> call <code>free()</code>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box small ${b(cur,3)}">
+                <strong>Header Required:</strong> Always include <code>#include &lt;stdlib.h&gt;</code> at the top of your C file.
+              </div>
+              <div class="box small ${b(cur,4)}">
+                <strong>The 4 Heap Functions:</strong> <code>malloc()</code>, <code>calloc()</code>, <code>realloc()</code>, and <code>free()</code> — all return or accept pointers!
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "7. malloc, calloc, free",
+        subtitle: "Allocating Raw vs. Zeroed Heap Memory & Cleaning Up Safely",
+        time: "49–58 min",
+        beats: 4,
+        notes: "Walk through MallocCallocFreeDemo.c (demo4). Highlight the two crucial habits: (1) Always check 'if (ptr == NULL)' in case RAM is full, and (2) Always pair every malloc/calloc with 'free(ptr); ptr = NULL;'. Emphasize that malloc does NOT clear old bytes, while calloc sets every byte to 0.",
+        question: "What is the main difference between 'malloc(3 * sizeof(int))' and 'calloc(3, sizeof(int))'?",
+        render: (cur) => `
+          <div>
+            <h2><code>malloc</code>, <code>calloc</code>, and <code>free</code></h2>
+            <p class="sub body-txt">Both <code>malloc</code> and <code>calloc</code> rent Heap bytes and return a pointer — here is how they differ:</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <span class="trace-tag tag-warn">malloc(totalBytes)</span>
+                <pre class="codeblock xs" style="margin-top:6px;">int *mArr = malloc(3 * sizeof(int));
+if (mArr == NULL) return 1;
+mArr[0] = 10; mArr[1] = 20; mArr[2] = 30;</pre>
+                <p class="xs muted" style="margin:6px 0 0;">Takes <b>1 argument</b> (total bytes). Leaves old garbage values inside — write before reading!</p>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <span class="trace-tag tag-hit">calloc(count, itemSize)</span>
+                <pre class="codeblock xs" style="margin-top:6px;">int *cArr = calloc(3, sizeof(int));
+if (cArr == NULL) return 1;
+// cArr[0], cArr[1], cArr[2] are all 0!</pre>
+                <p class="xs muted" style="margin:6px 0 0;">Takes <b>2 arguments</b> and automatically clears every byte to <b>0</b>.</p>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,3)}">
+                <strong style="color:var(--c4);">Always Check <code>NULL</code>!</strong>
+                <p class="small muted">If the OS cannot give you memory, <code>malloc</code>/<code>calloc</code> return <code>NULL</code>. Checking <code>if (ptr == NULL)</code> prevents a crash.</p>
+              </div>
+              <div class="box ${b(cur,4)}" style="border-color:var(--ok);">
+                <strong style="color:var(--ok);">Returning the Keys: <code>free()</code></strong>
+                <pre class="codeblock xs" style="margin-top:6px;">free(mArr);
+mArr = NULL; // prevents dangling pointer!</pre>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "8. 1D Dynamic & realloc",
+        subtitle: "Sizing an Array at Runtime & Growing It Safely with realloc()",
+        time: "58–67 min",
+        beats: 4,
+        notes: "Walk through DynamicArrayReallocDemo.c (demo5). Show students how arr[i] works identically on a Heap pointer just like a Stack array! Stress the temp-pointer rule for realloc: never write 'arr = realloc(arr, ...)' directly because if realloc fails, it returns NULL and leaks the old arr pointer!",
+        question: "Why should we store the return value of 'realloc(arr, ...)' in a 'temp' pointer before updating 'arr'?",
+        render: (cur) => `
+          <div>
+            <h2>1D Dynamic Arrays &amp; Resizing with <code>realloc</code></h2>
+            <p class="sub body-txt">Once <code>malloc</code> gives you a pointer <code>int *arr</code>, you can index it with <code>arr[i]</code> just like a normal array — AND resize it later!</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <pre class="codeblock small ${b(cur,1)}">// DynamicArrayReallocDemo.c (demo5)
+int n;
+scanf("%d", &amp;n);
+int *arr = malloc((size_t)n * sizeof(int));
+
+// Fill initial n items: 10, 20, 30...
+for (int i = 0; i &lt; n; i++) arr[i] = (i + 1) * 10;
+
+// Grow array by +2 slots using temp!
+int *temp = realloc(arr, (size_t)(n + 2) * sizeof(int));
+if (temp == NULL) { free(arr); return 1; }
+arr = temp; // Old elements are preserved!</pre>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="box ${b(cur,2)}">
+                  <strong>How <code>realloc</code> Works Under the Hood:</strong>
+                  <ul class="small muted">
+                    <li>If space right next to <code>arr</code> is free, it extends in place.</li>
+                    <li>Otherwise, it allocates a bigger block, <b>copies old data</b>, and frees the old block automatically!</li>
+                  </ul>
+                </div>
+                <div class="box ${b(cur,3)}" style="border-color:var(--warn);">
+                  <strong style="color:var(--warn);">The Golden <code>temp</code> Pattern:</strong>
+                  <p class="xs muted">Never do <code>arr = realloc(arr, ...);</code> directly! If it returns <code>NULL</code>, you lose the only address of your old data (Memory Leak).</p>
+                </div>
+                <div class="box small ${b(cur,4)}">
+                  <b>Don't Forget:</b> Call <code>free(arr); arr = NULL;</code> once you are done with the resized array.
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "9. 2D Dynamic Arrays",
+        subtitle: "Uniting int ** + 2D Arrays + malloc & Reverse-Order free()",
+        time: "67–75 min",
+        beats: 4,
+        notes: "Walk through Dynamic2DArrayDemo.c (demo6). This ties the entire Day 12 lesson together! matrix is an int** pointing to an array of row pointers (int *), and each row pointer points to its own dynamic 1D array of ints. Stress the reverse-order free rule: free each row FIRST, then free(matrix)!",
+        question: "Why must we free each 'matrix[r]' in a loop BEFORE calling 'free(matrix)'?",
+        render: (cur) => `
+          <div>
+            <h2>2D Dynamic Arrays Using <code>int **matrix</code></h2>
+            <p class="sub body-txt">Need a 2D table whose <code>rows</code> AND <code>cols</code> are both decided at runtime? Build an array of row pointers!</p>
+            <div class="chain-row ${b(cur,1)}" style="margin-top:12px;">
+              <div class="locker purp-box">
+                <div class="locker-idx">matrix (int **)</div>
+                <div class="locker-val">0x8000</div>
+                <div class="locker-addr">points to row ptrs</div>
+              </div>
+              <div class="chain-arrow">→</div>
+              <div class="locker active">
+                <div class="locker-idx">matrix[0] (int *)</div>
+                <div class="locker-val">0x8100</div>
+                <div class="locker-addr">Row 0 pointer</div>
+              </div>
+              <div class="chain-arrow">→</div>
+              <div class="locker ok-box">
+                <div class="locker-idx">Row 0 Data</div>
+                <div class="locker-val">10 | 20 | 30</div>
+                <div class="locker-addr">3 ints on Heap</div>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <pre class="codeblock small ${b(cur,2)}">// Dynamic2DArrayDemo.c (demo6)
+int **matrix = malloc(rows * sizeof(int *));
+for (int r = 0; r &lt; rows; r++) {
+    matrix[r] = malloc(cols * sizeof(int));
+}
+
+matrix[1][2] = 60; // Use just like a 2D array!
+
+// Free in REVERSE order!
+for (int r = 0; r &lt; rows; r++) free(matrix[r]);
+free(matrix);
+matrix = NULL;</pre>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="box ${b(cur,3)}">
+                  <strong>2-Step Allocation:</strong>
+                  <ol class="small muted" style="padding-left:18px;margin-top:4px;">
+                    <li>Allocate the spine: <code>rows</code> pointers of type <code>int *</code>.</li>
+                    <li>Loop over <code>r</code> and allocate <code>cols</code> ints for each row.</li>
+                  </ol>
+                </div>
+                <div class="box ${b(cur,4)}" style="border-color:var(--err);">
+                  <strong style="color:var(--err);">Reverse-Order Free Rule:</strong>
+                  <p class="xs muted">If you call <code>free(matrix)</code> first, you throw away the addresses of <code>matrix[0]</code> and <code>matrix[1]</code> — causing a memory leak!</p>
+                </div>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        short: "10. Interactive Lab 2",
+        subtitle: "Heap Simulator: Compare malloc, calloc, realloc & free",
+        time: "75–81 min",
+        beats: 2,
+        notes: "Click through all 4 Heap buttons interactively. Have students notice garbage vs 0s (malloc vs calloc), preserved data in realloc, and NULL after free.",
+        question: "After calling 'free(arr); arr = NULL;', what happens if you try to free(arr) a second time?",
+        render: (cur) => `
+          <div>
+            <h2>Interactive Lab 2: Heap Memory Explorer</h2>
+            <p class="sub body-txt">Click each Heap operation to inspect the allocated memory blocks and safe C code.</p>
+            <div class="lab-card ${b(cur,1)}" style="margin-top:12px;">
+              <div class="pill-row">
+                <button class="pill active" data-heap="mallocOp">1. malloc(3)</button>
+                <button class="pill" data-heap="callocOp">2. calloc(3)</button>
+                <button class="pill" data-heap="reallocOp">3. realloc(5)</button>
+                <button class="pill" data-heap="freeOp">4. free() + NULL</button>
+              </div>
+              <div id="heapLabBox" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+            <div class="box small ${b(cur,2)}" style="margin-top:10px;">
+              <b>Bonus Fact:</b> Calling <code>free(NULL)</code> in C is completely safe and does nothing — another great reason to always write <code>arr = NULL;</code> after freeing!
+            </div>
+          </div>`
+      },
+      {
+        short: "11. Cheat Sheet",
+        subtitle: "All Day 12 Syntax & Memory Patterns at a Glance",
+        time: "81–84 min",
+        beats: 2,
+        notes: "Walk quickly through every row of the cheat sheet so students have a single reference page for homework.",
+        question: "Which function resizes an existing Heap allocation while keeping its old elements?",
+        render: (cur) => `
+          <div>
+            <h2>Day 12 Cheat Sheet</h2>
+            <p class="sub body-txt">Your quick reference for double pointers, 2D row pointers, and Heap allocation in C17.</p>
+            <div class="box ${b(cur,1)}" style="margin-top:12px;overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Topic</th><th>Syntax</th><th>Purpose</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Double Pointer</td><td><code>char **pp = names;</code></td><td>Points to a <code>char *</code> string array; <code>*pp</code> = string, <code>**pp</code> = char</td></tr>
+                  <tr><td>Function + <code>int **</code></td><td><code>void fn(int **pp)</code></td><td>Lets a function redirect or <code>NULL</code> caller's pointer</td></tr>
+                  <tr><td>2D Row Pointer</td><td><code>int (*rowPtr)[3] = grid;</code></td><td>Points to a row of 3 ints (<code>+1</code> jumps 1 row)</td></tr>
+                  <tr><td><code>malloc</code></td><td><code>malloc(n * sizeof(int))</code></td><td>Allocates uninitialized Heap memory (check <code>NULL</code>)</td></tr>
+                  <tr><td><code>calloc</code></td><td><code>calloc(n, sizeof(int))</code></td><td>Allocates Heap memory initialized to <code>0</code></td></tr>
+                  <tr><td><code>realloc</code></td><td><code>temp = realloc(p, newBytes)</code></td><td>Resizes Heap block safely using a <code>temp</code> pointer</td></tr>
+                  <tr><td><code>free</code></td><td><code>free(p); p = NULL;</code></td><td>Releases Heap memory and avoids dangling pointers</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="box small ${b(cur,2)}" style="margin-top:10px;">
+              <b>Golden Rule:</b> Every <code>malloc</code> / <code>calloc</code> must have a matching <code>free</code>!
+            </div>
+          </div>`
+      },
+      {
+        short: "12. Mistakes",
+        subtitle: "Top 6 Day 12 Bugs (Memory Leaks, Dangling Pointers & Syntax Traps)",
+        time: "84–87 min",
+        beats: 3,
+        notes: "Walk through all 6 bugs. Mistake #3 (arr = realloc(arr, ...)) and Mistake #6 (freeing matrix before matrix[r]) are classic interview & exam questions!",
+        question: "What happens if you call 'free(matrix);' before freeing 'matrix[r]'?",
+        render: (cur) => `
+          <div>
+            <h2>Top 6 Day 12 Mistakes</h2>
+            <p class="sub body-txt">Catch these 6 bugs early and your C programs will stay rock-solid!</p>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <span class="trace-tag tag-err">Mistake 1: Memory Leak</span>
+                <p class="small muted">Calling <code>malloc</code>/<code>calloc</code> and forgetting <code>free()</code> before losing the pointer.</p>
+                <span class="trace-tag tag-err">Mistake 2: Dangling Pointer</span>
+                <p class="small muted">Using <code>*p</code> after <code>free(p)</code>! Always set <code>p = NULL;</code> right after <code>free(p);</code>.</p>
+                <span class="trace-tag tag-err">Mistake 3: Unsafe realloc</span>
+                <p class="small muted">Writing <code>arr = realloc(arr, ...);</code> without a <code>temp</code> pointer risks leaking <code>arr</code> if it fails.</p>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <span class="trace-tag tag-warn">Mistake 4: Reading Uninitialized malloc</span>
+                <p class="small muted"><code>malloc</code> holds garbage! Initialize before reading, or use <code>calloc</code> for zeros.</p>
+                <span class="trace-tag tag-warn">Mistake 5: int *p[3] vs int (*p)[3]</span>
+                <p class="small muted"><code>int *p[3]</code> is 3 pointers; <code>int (*p)[3]</code> is 1 pointer to a 3-int row.</p>
+                <span class="trace-tag tag-warn">Mistake 6: Wrong Free Order in 2D</span>
+                <p class="small muted">Always <code>free(matrix[r])</code> in a loop <b>before</b> <code>free(matrix)</code>!</p>
+              </div>
+            </div>
+            <div class="box highlight ${b(cur,3)}" style="margin-top:12px;">
+              <strong>Compiler Tip:</strong> Compile with <code>gcc -std=c17 -Wall -Wextra</code> (and try <code>-fsanitize=address</code> when testing Heap bugs!).
+            </div>
+          </div>`
+      },
+      {
+        short: "13. Lab & Quiz",
+        subtitle: "Hands-On Mini-Lab, 5-Question Exit Check & Day 12 Homework",
+        time: "87–90 min",
+        beats: 3,
+        notes: "Have students compile and run demo1 through demo6, run the 5-question verbal exit quiz, and assign the 4 short homework programs.",
+        question: "Ready for the 5-question exit check? Question 1: Which header gives us malloc, calloc, realloc, and free?",
+        render: (cur) => `
+          <div>
+            <h2>Mini-Lab, Exit Quiz &amp; Day 12 Homework</h2>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="box ${b(cur,1)}">
+                <strong style="color:var(--primary);">In-Class Mini-Lab</strong>
+                <pre class="codeblock xs" style="margin-top:6px;">gcc -std=c17 -Wall -Wextra PointerToPointerDemo.c -o demo1 &amp;&amp; ./demo1
+gcc -std=c17 -Wall -Wextra PointersWithFunctionsDemo.c -o demo2 &amp;&amp; ./demo2
+gcc -std=c17 -Wall -Wextra PointersFor2DArraysDemo.c -o demo3 &amp;&amp; ./demo3
+gcc -std=c17 -Wall -Wextra MallocCallocFreeDemo.c -o demo4 &amp;&amp; ./demo4
+gcc -std=c17 -Wall -Wextra DynamicArrayReallocDemo.c -o demo5 &amp;&amp; ./demo5
+gcc -std=c17 -Wall -Wextra Dynamic2DArrayDemo.c -o demo6 &amp;&amp; ./demo6</pre>
+              </div>
+              <div class="box ${b(cur,2)}">
+                <strong style="color:var(--c2);">5-Question Verbal Exit Quiz</strong>
+                <ol class="small muted" style="padding-left:18px;margin-top:6px;">
+                  <li>Which header provides <code>malloc</code> and <code>free</code>? (<code>&lt;stdlib.h&gt;</code>)</li>
+                  <li>Why pass <code>int **</code> to a function? (To change where caller's pointer points)</li>
+                  <li>In <code>int (*p)[3] = grid;</code>, what does <code>p + 1</code> skip? (1 full row / 3 ints)</li>
+                  <li>Which allocator sets all bytes to <code>0</code>? (<code>calloc</code>)</li>
+                  <li>What order do we free a dynamic 2D <code>int **</code> matrix? (Rows first, then outer array)</li>
+                </ol>
+              </div>
+            </div>
+            <div class="box ${b(cur,3)}" style="margin-top:12px;">
+              <strong style="color:var(--c3);">Day 12 Homework (4 Short C Programs)</strong>
+              <ul class="small muted">
+                <li><code>swap_pointers.c</code>: Write <code>void swapPtrs(int **a, int **b)</code> to swap where two <code>int *</code> pointers point.</li>
+                <li><code>matrix_row_sum.c</code>: Pass a <code>3x4</code> 2D array to a function using <code>int (*mat)[4]</code> and print each row's sum.</li>
+                <li><code>dynamic_avg.c</code>: Ask user for <code>n</code>, allocate a <code>float</code> array with <code>malloc</code>, read scores, print average, and <code>free</code>.</li>
+                <li><code>grow_list.c</code>: Start with <code>calloc(2, sizeof(int))</code>, grow to 5 ints using <code>realloc</code> + <code>temp</code>, print all 5, and <code>free</code>.</li>
+              </ul>
+            </div>
+          </div>`
+      }
+    ];
+
+    let slideIdx = 0;
+    let beatIdx = 1;
+    let isPlaying = false;
+    let timer = null;
+    let showNotes = true;
+    let showTabs = true;
+
+    const stage = document.getElementById("stage");
+    const slideSubtitle = document.getElementById("slideSubtitle");
+    const progressBar = document.getElementById("progressBar");
+    const beatCounter = document.getElementById("beatCounter");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesBody = document.getElementById("notesBody");
+    const notesQuestion = document.getElementById("notesQuestion");
+    const timeBadge = document.getElementById("timeBadge");
+    const mainArea = document.getElementById("mainArea");
+    const slideNav = document.getElementById("slideNav");
+    const playIcon = document.getElementById("playIcon");
+    const playLabel = document.getElementById("playLabel");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function renderCodeLines(lines, activeLine) {
+      return lines.map((line, i) =>
+        `<span class="code-line ${i === activeLine ? 'active-line' : ''}">${i === activeLine ? '▶ ' : '  '}${esc(line)}</span>`
+      ).join("");
+    }
+
+    function bindLab1() {
+      const lockerBox = document.getElementById("lab1LockerBox");
+      const codeBox = document.getElementById("lab1CodeBox");
+      const stateBox = document.getElementById("lab1StateBox");
+      if (!lockerBox || !codeBox || !stateBox) return;
+
+      const modeBtns = document.querySelectorAll("[data-lab1-mode]");
+      const update = () => {
+        const mode = lab1Modes[lab1Mode];
+        const cur = mode.steps[lab1StepIdx];
+        modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.lab1Mode === lab1Mode));
+
+        lockerBox.innerHTML = cur.boxes.map((bx) => `
+          <div class="locker ${bx.cls}">
+            <div class="locker-idx">${esc(bx.idx)}</div>
+            <div class="locker-val">${esc(bx.val)}</div>
+            <div class="locker-addr">${esc(bx.addr)}</div>
+          </div>`).join("");
+
+        codeBox.innerHTML = renderCodeLines(mode.lines, cur.line);
+        stateBox.innerHTML = `
+          <div class="box small">
+            <b>Step ${lab1StepIdx + 1} / ${mode.steps.length}:</b>
+            <span class="muted">${esc(cur.msg)}</span>
+          </div>
+          <div class="box small" style="border-color:var(--primary);">
+            <b>Console Output:</b> <code>${esc(cur.out)}</code>
+          </div>`;
+      };
+
+      modeBtns.forEach(btn => btn.onclick = () => { lab1Mode = btn.dataset.lab1Mode; lab1StepIdx = 0; update(); });
+      document.getElementById("btnLab1Step").onclick = () => {
+        const max = lab1Modes[lab1Mode].steps.length - 1;
+        if (lab1StepIdx < max) lab1StepIdx++;
+        update();
+      };
+      document.getElementById("btnLab1All").onclick = () => { lab1StepIdx = lab1Modes[lab1Mode].steps.length - 1; update(); };
+      document.getElementById("btnLab1Reset").onclick = () => { lab1StepIdx = 0; update(); };
+      update();
+    }
+
+    function bindHeapLab() {
+      const box = document.getElementById("heapLabBox");
+      if (!box) return;
+
+      const btns = document.querySelectorAll("[data-heap]");
+      const update = () => {
+        const item = heapCards[selectedHeap];
+        btns.forEach(btn => btn.classList.toggle("active", btn.dataset.heap === selectedHeap));
+
+        const lockers = item.boxes.map((bx) => `
+          <div class="locker ${bx.cls}">
+            <div class="locker-idx">${esc(bx.idx)}</div>
+            <div class="locker-val">${esc(bx.val)}</div>
+            <div class="locker-addr">${esc(bx.addr)}</div>
+          </div>`).join("");
+
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="color:var(--primary);">${esc(item.title)}</strong>
+          </div>
+          <div class="locker-row">${lockers}</div>
+          <div class="grid-2" style="align-items:start;">
+            <pre class="codeblock xs">${esc(item.code)}</pre>
+            <div class="box small"><b>Key Takeaway:</b><p class="muted">${esc(item.note)}</p></div>
+          </div>`;
+      };
+
+      btns.forEach(btn => btn.onclick = () => { selectedHeap = btn.dataset.heap; update(); });
+      update();
+    }
+
+    function render() {
+      const s = slides[slideIdx];
+      slideSubtitle.textContent = `Slide ${slideIdx + 1} of ${slides.length} — ${s.subtitle}`;
+      progressBar.style.width = `${((slideIdx + 1) / slides.length) * 100}%`;
+      beatCounter.textContent = `Step ${beatIdx} / ${s.beats}`;
+      stage.innerHTML = s.render(beatIdx);
+      bindLab1();
+      bindHeapLab();
+      notesBody.textContent = s.notes;
+      notesQuestion.textContent = s.question;
+      timeBadge.textContent = s.time;
+      notesPanel.style.display = showNotes ? "flex" : "none";
+      mainArea.classList.toggle("with-notes", showNotes);
+      slideNav.style.display = showTabs ? "flex" : "none";
+      slideNav.innerHTML = slides.map((x, i) => `<button class="${i===slideIdx?'active':''}" data-i="${i}">${x.short}</button>`).join("");
+      slideNav.querySelectorAll("button").forEach(btn => btn.onclick = () => { slideIdx = +btn.dataset.i; beatIdx = 1; render(); });
+      if (showTabs) {
+        const activeBtn = slideNav.querySelector("button.active");
+        if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function nextStep() {
+      if (beatIdx < slides[slideIdx].beats) beatIdx++;
+      else if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; }
+      else stopPlay();
+      render();
+    }
+    function prevStep() {
+      if (beatIdx > 1) beatIdx--;
+      else if (slideIdx > 0) { slideIdx--; beatIdx = slides[slideIdx].beats; }
+      render();
+    }
+    function startPlay() {
+      isPlaying = true; playIcon.textContent = "⏸"; playLabel.textContent = "Pause";
+      clearInterval(timer); timer = setInterval(nextStep, +speedSelect.value);
+    }
+    function stopPlay() {
+      isPlaying = false; playIcon.textContent = "▶"; playLabel.textContent = "Auto-Play";
+      clearInterval(timer); timer = null;
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.getElementById("btnPlay").onclick = () => isPlaying ? stopPlay() : startPlay();
+    speedSelect.onchange = () => { if (isPlaying) startPlay(); };
+    document.getElementById("btnNext").onclick = () => { stopPlay(); nextStep(); };
+    document.getElementById("btnPrev").onclick = () => { stopPlay(); prevStep(); };
+    document.getElementById("btnNextSlide").onclick = () => { stopPlay(); if (slideIdx < slides.length - 1) { slideIdx++; beatIdx = 1; render(); } };
+    document.getElementById("btnPrevSlide").onclick = () => { stopPlay(); if (slideIdx > 0) { slideIdx--; beatIdx = 1; render(); } };
+    document.getElementById("btnRevealAll").onclick = () => { stopPlay(); beatIdx = slides[slideIdx].beats; render(); };
+    document.getElementById("btnTabs").onclick = () => { showTabs = !showTabs; render(); };
+    document.getElementById("btnNotes").onclick = () => { showNotes = !showNotes; render(); };
+    document.getElementById("btnTheme").onclick = () => { document.body.classList.toggle("dark"); };
+    document.getElementById("btnFullscreen").onclick = toggleFullscreen;
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if ((tag === "INPUT" || tag === "SELECT") && (e.code === "ArrowLeft" || e.code === "ArrowRight")) return;
+      if (e.code === "Space") { e.preventDefault(); isPlaying ? stopPlay() : startPlay(); }
+      else if (e.code === "ArrowRight") { stopPlay(); nextStep(); }
+      else if (e.code === "ArrowLeft") { stopPlay(); prevStep(); }
+      else if (e.key.toLowerCase() === "n") { showNotes = !showNotes; render(); }
+      else if (e.key.toLowerCase() === "t") { showTabs = !showTabs; render(); }
+      else if (e.key.toLowerCase() === "f") { toggleFullscreen(); }
+    });
+    render();
+  </script>
+</body>
+</html>

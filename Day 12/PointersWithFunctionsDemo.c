@@ -2,7 +2,7 @@
 
 /* Day 12 - Demo 2: Pointers with Functions (int * and int **) */
 
-/* 1. Return MULTIPLE results using pointer parameters */
+/* 1. Return MULTIPLE results using pointer parameters pass by reference*/
 void getMinMax(const int *arr, int n, int *minOut, int *maxOut) {
     *minOut = arr[0];
     *maxOut = arr[0];
@@ -14,6 +14,21 @@ void getMinMax(const int *arr, int n, int *minOut, int *maxOut) {
             *maxOut = arr[i];
         }
     }
+}
+
+void getMinMaxValue(int arr[], int n, int minOut, int maxOut){
+    minOut = arr[0];
+    maxOut = arr[0];
+
+    for(int i = 0; i < n; i++){
+        if (arr[i] < minOut) {
+            minOut = arr[i];
+        }
+        if (arr[i] > maxOut) {
+            maxOut = arr[i];
+        }
+    }
+   printf("Min = %d, Max = %d\n", minOut, maxOut); 
 }
 
 /* 2. Pass an array via pointer and modify elements in-place */
@@ -36,9 +51,11 @@ void safeReset(int **pp) {
 int main(void) {
     int scores[4] = {12, 45, 8, 30};
     int low = 0, high = 0;
+    int scores[] = {5, 9, 8, 9, 0}; // memory wastage 
 
     /* Multiple outputs via int * */
-    getMinMax(scores, 4, &low, &high);
+    getMinMax(scores, 4, &low, &high); //pass by reference i.e need to pass address 
+    // getMinMaxValue(scores,4,low,high); //call by value i.e value passing not address
     printf("Min = %d, Max = %d\n", low, high);
 
     /* Modify array via int * */

@@ -25,7 +25,7 @@ int main(void) {
     }
 
     /* 4. Update names[0] to point to a new string via *pp */
-    **pp = 'Z';
+    **pp = "Z";
     printf("\n=== After *pp = \"Zara\" ===\n");
     printf("names[0] = %s | *pp = %s | **pp = '%c'\n", names[0], *pp, **pp);
 

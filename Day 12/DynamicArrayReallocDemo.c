@@ -26,6 +26,7 @@ int main(void) {
     for (int i = 0; i < n; i++) {
         printf("%d ", arr[i]);
     }
+    printf("Size of arr pointer = %zu bytes\n", sizeof(arr));
     printf("\n");
 
     /* 2. Grow the array by 2 more slots using realloc (with temp pointer!) */
@@ -36,7 +37,9 @@ int main(void) {
         free(arr);
         return 1;
     }
+
     arr = temp; /* Safe to update arr now */
+    printf("Size of arr pointer = %zu bytes\n", sizeof(temp));
 
     /* Initialize only the 2 newly added slots; old slots stay intact! */
     for (int i = n; i < newSize; i++) {

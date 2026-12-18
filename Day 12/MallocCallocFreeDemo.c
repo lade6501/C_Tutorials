@@ -24,18 +24,26 @@ int main(void) {
     }
 
     /* 2. calloc: allocates AND automatically sets every byte to 0! */
-    int *cArr = calloc((size_t)count, sizeof(int));
+    int *cArr = calloc((size_t)count, sizeof(int)); // calloc(10, 4)
     if (cArr == NULL) {
         printf("calloc failed!\n");
         free(mArr);
         return 1;
     }
 
-    printf("\n=== calloc Array (starts cleanly at 0) ===\n");
+    printf("\n===Before calloc Array (starts cleanly at 0) ===\n");
     for (int i = 0; i < count; i++) {
         printf("cArr[%d] = %d  (addr %p)\n", i, cArr[i], (void *)&cArr[i]);
     }
 
+    for (int i = 0; i < count; i++) {
+        cArr[i] = (i + 1) * 20; /* 10, 20, 30 */
+    }
+
+    printf("\n===After calloc Array (starts cleanly at 0) ===\n");
+    for (int i = 0; i < count; i++) {
+        printf("cArr[%d] = %d  (addr %p)\n", i, cArr[i], (void *)&cArr[i]);
+    }
     /* 3. Always free Heap memory and reset pointers to NULL! */
     free(mArr);
     mArr = NULL;
